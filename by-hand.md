@@ -16,7 +16,7 @@ Drag each part onto the diagram, then set its name and values.
 |---|---|---|---|
 | 4 | `AircraftSupply` | `supply` | `V_drop = 70` |
 | 5 | `ElectricalComponents.Analog.Basic.Ground` | `ground` | |
-| 6 | `StrokeCommand` | `command` | |
+| 6 | `StrokeCommand` | `command` | `x_start = -0.0525` |
 | 7 | `ActuatorController` | `controller` | `field_weakening = false` |
 | 8 | `ElectricDriveComponents.CurrentControlledPMSM` | `machine` | `digital = true` |
 | 9 | `RotationalComponents.Components.Fixed` | `fixed` | |
@@ -50,9 +50,9 @@ For step 10, set `friction_law = ElectricDriveComponents.FrictionModel.Coulomb(t
 29. Add these four lines under `relations`:
 
 ```dyad
-  initial screw_drive.carriage_mass.s = 0
+  initial screw_drive.carriage_mass.s = -0.0525
   initial screw_drive.carriage_mass.v = 0
-  initial surface.delta = 0
+  initial surface.delta = -0.525
   initial surface.w = 0
 ```
 

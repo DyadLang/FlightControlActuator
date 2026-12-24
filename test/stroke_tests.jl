@@ -1,18 +1,25 @@
-# Acceptance numbers, set before any run. The steady rate is read 0.7 s into the move.
+# Acceptance numbers, set before any run. The steady rate is read 0.7 s after the move starts.
+# These hand calculations solve the same d/q equations as the model, but separately.
+const POLES, RS, LS, PSI = 4, 0.2, 0.5e-3, 0.052
+const SCREW = 2pi * 5 / 0.005    # motor radians per metre
+const I_Q = (20e3 * 0.005 / 2pi + 1.8) / 5 / (1.5POLES * PSI)
 
-"Steady ram rate without field weakening, from the steady-state d/q equations."
-function rate_limit(V_dc)
-    p, Rs, L, psi = 4, 0.2, 0.5e-3, 0.052
-    v_max = 0.95V_dc / sqrt(3)
-    i_q = (20e3 * 0.005 / 2pi + 1.8) / 5 / (1.5p * psi)
-    volts(w) = hypot(p * w * L * i_q, Rs * i_q + p * w * psi)
-    lo, hi = 0.0, 2000.0
+voltage(w, i_d, i_q) = hypot(RS * i_d - POLES * w * LS * i_q, RS * i_q + POLES * w * (LS * i_d + PSI))
+
+"Zero of an increasing function by bisection."
+function solve_for(f, lo, hi)
     for _ in 1:60
         mid = (lo + hi) / 2
-        volts(mid) < v_max ? (lo = mid) : (hi = mid)
+        f(mid) < 0 ? (lo = mid) : (hi = mid)
     end
-    return 1000 * lo / 5 * 0.005 / 2pi
+    return lo
 end
+
+"Steady ram rate (mm/s) that the supply allows without field weakening."
+rate_limit(V_dc) = 1000 / SCREW * solve_for(w -> voltage(w, 0, I_Q) - 0.95V_dc / sqrt(3), 0, 2000)
+
+"d-axis current that holds 100 mm/s with 98 % of the available voltage."
+weakening_current(V_dc) = solve_for(i -> voltage(0.1SCREW, i, I_Q) - 0.98 * 0.95V_dc / sqrt(3), -60, 0)
 
 function check_run(r)
     m, s = symbolic_container(r), r.sol
@@ -20,13 +27,15 @@ function check_run(r)
     @test maximum(s[m.machine.motor.v_s] ./ s[m.machine.inverter.v_max]) <= 1 + 1e-9
     supply, load, loss, stored = s(s.t[end], idxs = [m.E_supply, m.E_load, m.E_loss, m.E_stored])
     @test supply ≈ load + loss + stored rtol = 5e-3
-    @test s[m.x_mm][end] ≈ 105 atol = 0.05
+    @test s[m.x_mm][end] ≈ 52.5 atol = 0.05
+    @test abs(s[m.surface.delta_deg][end]) < 31
     return s(0.9, idxs = m.rate_mm_s), m, s
 end
 
-@testset "Hand-calculated rate limit" begin
+@testset "Hand calculations" begin
     @test rate_limit(250) ≈ 102.6 atol = 0.1
     @test rate_limit(200) ≈ 81.7 atol = 0.1
+    @test weakening_current(200) ≈ -21.5 atol = 0.1
 end
 
 @testset "Normal supply" begin
@@ -35,6 +44,9 @@ end
         @test rate >= 99.5
         @test maximum(s[m.machine.motor.i_s]) <= 40
         @test maximum(s[m.voltage_use]) <= 1 + 1e-9
+        # The overshoot at the start of the move stays below the controller's 110 mm/s speed limit
+        @test maximum(s[m.rate_mm_s]) < 110
+        @test maximum(s[m.lag_mm]) < 1
     end
 end
 
@@ -52,11 +64,29 @@ end
     rate, m, s = check_run(FCA.RecoveredTransient())
     @test rate >= 98
     @test maximum(s[m.machine.motor.i_s]) <= 40
-    @test s(0.9, idxs = m.machine.motor.i_d) ≈ -21.5 atol = 1
+    @test s(0.9, idxs = m.machine.motor.i_d) ≈ weakening_current(200) atol = 0.2
     @test 3.5 < s(0.9, idxs = m.machine.motor.P_cu) / copper < 5
     # The command uses a voltage sample up to 1.5 periods old, so it passes the limit while the
     # supply falls. The inverter clips it, as the check on the motor voltage in check_run shows.
     over = s.t[s[m.voltage_use] .> 1 + 1e-9]
     @test all(0.5 .<= over .<= 0.5015)
     @test maximum(s[m.voltage_use]) < 1.05
+end
+
+@testset "The supply returns during the move" begin
+    for field_weakening in (false, true)
+        rate, m, s = check_run(FCA.SupplyReturnsTransient(; field_weakening))
+        after = s.t .> 0.8
+        @test maximum(s[m.machine.motor.i_s][after]) <= 40
+        @test maximum(s[m.rate_mm_s][after]) < 115
+        # Without field weakening the ram is behind, and catches up at the 110 mm/s speed limit
+        @test s(1.2, idxs = m.rate_mm_s) ≈ (field_weakening ? 100 : 110) atol = 1
+    end
+end
+
+@testset "A deeper sag degrades gradually" begin
+    # 170 V needs more current than the 35 A limit allows. The rate falls only a little.
+    r = FCA.RecoveredTransient(V_drop = 100.0)
+    m = symbolic_container(r)
+    @test 97 < r.sol(0.9, idxs = m.rate_mm_s) < 100
 end

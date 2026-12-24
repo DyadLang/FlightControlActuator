@@ -15,6 +15,7 @@ const CONTROLLER_CODE = normpath(@__DIR__, "..", "c")
 const CONTROLLER_PERIOD = 5e-4
 const CONTROLLER_INPUTS = (:x_ref, :v_ref, :x, :w, :v_dc)
 const CONTROLLER_OUTPUTS = (:i_d_ref, :i_q_ref)
+const CONTROLLER_SETTINGS = (:field_weakening, :w_pos, :w_speed, :v_max, :i_max, :k_screw, :J_total, :p, :Rs, :Ls, :psi_m)
 
 # The compiled node lives in a newer world than this code
 _in_node_world(f, node, args...; kw...) = Base.invoke_in_world(node.world, f, args...; kw...)
@@ -57,6 +58,8 @@ function generate_controller_code(dir = CONTROLLER_CODE)
     config = _in_node_world(Config, node)
     fields = ["    .$(SynchToolkit.SynchJulia.mangle_ident(f)) = $(getfield(config, f)),"
               for f in fieldnames(Config)]
+    setters = ["    config->$s = settings[$(i - 1)]$(s === :field_weakening ? " > 0.5" : "");"
+               for (i, s) in enumerate(CONTROLLER_SETTINGS)]
     write(joinpath(dir, "actuator_controller_config.c"), """
         /* Default parameters of the Dyad component OuterController. */
         #include "actuator_controller.h"
@@ -68,11 +71,11 @@ function generate_controller_code(dir = CONTROLLER_CODE)
             return config;
         }
 
-        /* Defaults with the two values that the actuator model sets. */
-        void actuator_controller_configure(Config *config, bool field_weakening, double i_max) {
+        /* Sets every value that the actuator model passes. The order is CONTROLLER_SETTINGS in
+         * dyad/generated_controller.jl. */
+        void actuator_controller_configure(Config *config, const double *settings) {
             *config = actuator_controller_config();
-            config->field_weakening = field_weakening;
-            config->i_max = i_max;
+        $(join(setters, "\n"))
         }
 
         size_t actuator_controller_config_size(void) { return sizeof(Config); }
@@ -116,14 +119,15 @@ end
 ControllerSession() = ControllerSession(C_NULL, UInt64[], UInt64[], Ref(0.0), Ref(0.0))
 
 "Load the C and return it to its power-on state, so that a model can be solved again."
-begin_controller!(s::ControllerSession, field_weakening, i_max) =
-    begin_controller!(s, field_weakening, i_max, controller_library())
-function begin_controller!(s::ControllerSession, field_weakening, i_max, library)
+begin_controller!(s::ControllerSession, settings::AbstractVector) =
+    begin_controller!(s, settings, controller_library())
+function begin_controller!(s::ControllerSession, settings::AbstractVector, library)
+    length(settings) == length(CONTROLLER_SETTINGS) || error("expected $(length(CONTROLLER_SETTINGS)) settings")
     lib = Libdl.dlopen(library)
     s.memory = zeros(UInt64, cld(unsafe_load(Ptr{Csize_t}(Libdl.dlsym(lib, :actuator_controller_state_size))), 8))
     s.config = zeros(UInt64, cld(ccall(Libdl.dlsym(lib, :actuator_controller_config_size), Csize_t, ()), 8))
-    ccall(Libdl.dlsym(lib, :actuator_controller_configure), Cvoid, (Ptr{UInt64}, Bool, Float64),
-        s.config, field_weakening > 0.5, i_max)
+    ccall(Libdl.dlsym(lib, :actuator_controller_configure), Cvoid, (Ptr{UInt64}, Ptr{Float64}),
+        s.config, collect(Float64, settings))
     ccall(Libdl.dlsym(lib, :actuator_controller_reset), Cvoid, (Ptr{UInt64},), s.memory)
     s.step = Libdl.dlsym(lib, :actuator_controller_step_c)
     return 1.0
@@ -144,27 +148,27 @@ end
 controller_i_d(s::ControllerSession, done) = s.i_d_ref[]
 controller_i_q(s::ControllerSession, done) = s.i_q_ref[]
 
-@register_symbolic begin_controller!(s::ControllerSession, field_weakening, i_max)::Real
+@register_symbolic begin_controller!(s::ControllerSession, settings::AbstractVector)::Real
 @register_symbolic step_controller!(s::ControllerSession, x_ref, v_ref, x, w, v_dc, ready)::Real
 @register_symbolic controller_i_d(s::ControllerSession, done)::Real
 @register_symbolic controller_i_q(s::ControllerSession, done)::Real
 
-function GeneratedOuterController(; name, field_weakening = false, i_max = 36.0)
+function GeneratedOuterController(; name, field_weakening, w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m)
     k = ShiftIndex(Clock(CONTROLLER_PERIOD))
     start = ShiftIndex(SynchToolkit.InitClock())
     t = t_nounits
     @variables x_ref(t) [input = true] v_ref(t) [input = true] x(t) [input = true]
     @variables w(t) [input = true] v_dc(t) [input = true]
     @variables i_d_ref(t) [output = true] i_q_ref(t) [output = true] ready(t) done(t)
-    fw, imax = field_weakening, i_max
-    @parameters field_weakening::Bool = fw i_max = imax
+    values = [ifelse(field_weakening, 1.0, 0.0), w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m]
+    @parameters settings[1:length(CONTROLLER_SETTINGS)] = values
     @parameters (session::ControllerSession) = ControllerSession() [tunable = false]
     eqs = Equation[
-        ready(start) ~ begin_controller!(session, field_weakening, i_max),
+        ready(start) ~ begin_controller!(session, settings),
         done(k) ~ step_controller!(session, x_ref(k), v_ref(k), x(k), w(k), v_dc(k),
             SynchToolkit.Latest()(ready, 0.0)),
         i_d_ref(k) ~ controller_i_d(session, done(k)),
         i_q_ref(k) ~ controller_i_q(session, done(k))]
     return System(eqs, t, [x_ref, v_ref, x, w, v_dc, i_d_ref, i_q_ref, ready, done],
-        [field_weakening, i_max, session]; name)
+        [settings, session]; name)
 end

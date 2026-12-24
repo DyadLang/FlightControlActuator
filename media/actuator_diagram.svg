@@ -26,7 +26,7 @@
 </svg></g>
     <text x="500" y="1100" transform="rotate(0, 0, 600)" fill="black" font-size="200" dominant-baseline="central" text-anchor="middle">supply</text>
     </svg></g>
-<g filter="url(#drop-shadow)" transform="translate(-300 290) rotate(0) scale(0.06 0.06)" transform-origin="center center"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 1000"
+<g filter="url(#drop-shadow)" transform="translate(-240 290) rotate(0) scale(0.06 0.06)" transform-origin="center center"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 1000"
     overflow="visible" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
     <style>
     text {
@@ -50,7 +50,7 @@
 </svg></g>
     <text x="500" y="1005" transform="rotate(0, 0, 505)" fill="black" font-size="200" dominant-baseline="central" text-anchor="middle">ground</text>
     </svg></g>
-<g filter="url(#drop-shadow)" transform="translate(-390 -260) rotate(0) scale(0.1 0.1)" transform-origin="center center"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 1000"
+<g filter="url(#drop-shadow)" transform="translate(-390 -295) rotate(0) scale(0.1 0.1)" transform-origin="center center"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 1000"
     overflow="visible" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
     <style>
     text {
@@ -203,8 +203,8 @@
 </svg></g>
 <g transform="translate(200 -550) rotate(90) scale(0.1 0.1)" transform-origin="center center"><svg baseProfile="full" height="210" version="1.1" viewBox="0 0 210 210" width="210" xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink"><defs /><polygon fill="rgb(0,0,127)" fill-opacity="1" points="5.0,5.0 205.0,105.0 5.0,205.0" stroke="rgb(0,0,127)" stroke-width="2mm" /><defs /></svg></g>
     <text x="500" y="1100" transform="rotate(0, 0, 600)" fill="black" font-size="200" dominant-baseline="central" text-anchor="middle">screw_drive</text>
-    <text x="500" y="1250" transform="rotate(0, 0, 750)" fill="#555" font-size="110" dominant-baseline="central" text-anchor="middle">i = 5, lead = 0.005 m</text>
-    <text x="500" y="1380" transform="rotate(0, 0, 880)" fill="#555" font-size="110" dominant-baseline="central" text-anchor="middle">m = 5 kg</text>
+    <text x="500" y="1250" transform="rotate(0, 0, 750)" fill="#555" font-size="110" dominant-baseline="central" text-anchor="middle">i = gear_ratio, lead = lead m</text>
+    <text x="500" y="1380" transform="rotate(0, 0, 880)" fill="#555" font-size="110" dominant-baseline="central" text-anchor="middle">m = m_ram kg</text>
     </svg></g>
 <g filter="url(#drop-shadow)" transform="translate(145 -65) rotate(0) scale(0.07 0.07)" transform-origin="center center"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 1000"
     overflow="visible" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
@@ -281,9 +281,9 @@
     <text x="500" y="1100" transform="rotate(0, 0, 600)" fill="black" font-size="200" dominant-baseline="central" text-anchor="middle">load</text>
     </svg></g>
     <path d="M 160 580 L 280 580 L 280 562 L 400 562 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,255)" vector-effect="non-scaling-stroke"/>
-    <path d="M 160 640 L 200 640 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,255)" vector-effect="non-scaling-stroke"/>
-    <path d="M 200 640 L 200 658 L 400 658 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,255)" vector-effect="non-scaling-stroke"/>
-    <path d="M 200 640 L 200 760 L 200 760 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,255)" vector-effect="non-scaling-stroke"/>
+    <path d="M 160 640 L 260 640 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,255)" vector-effect="non-scaling-stroke"/>
+    <path d="M 260 640 L 260 658 L 400 658 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,255)" vector-effect="non-scaling-stroke"/>
+    <path d="M 260 640 L 260 760 L 260 760 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,255)" vector-effect="non-scaling-stroke"/>
     <path d="M 560 610 L 640 610 " stroke-stroke="4" fill="transparent" stroke="#aaa" vector-effect="non-scaling-stroke"/>
     <path d="M 480 690 L 480 820 L 480 780 " stroke-stroke="4" fill="transparent" stroke="#aaa" vector-effect="non-scaling-stroke"/>
     <path d="M 683.5 435 L 738 435 L 738 533 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
@@ -291,13 +291,13 @@
     <path d="M 820 610 L 860 610 " stroke-stroke="4" fill="transparent" stroke="#2a661f" vector-effect="non-scaling-stroke"/>
     <path d="M 820 610 L 820 780 L 840 780 " stroke-stroke="4" fill="transparent" stroke="#2a661f" vector-effect="non-scaling-stroke"/>
     <path d="M 904 420 L 930 420 L 930 533 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
-    <path d="M 165 223.3 L 200 223 L 200 186 L 232 186.56 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
-    <path d="M 165 256.6 L 190 256 L 190 213 L 232 213.28 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
+    <path d="M 165 188.3 L 200 188 L 200 186 L 232 186.56 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
+    <path d="M 165 221.6 L 190 221 L 190 213 L 232 213.28 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
     <path d="M 920 780 L 960 780 L 960 880 L 180 880 L 180 240 L 232 240 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
     <path d="M 568 562 L 600 562 L 600 360 L 210 360 L 210 266 L 232 266.56 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
     <path d="M 568 658 L 590 658 L 590 345 L 225 345 L 225 293 L 232 293.28 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
     <path d="M 408 213.28 L 430 213 L 430 470 L 360 470 L 360 594 L 392 594 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
     <path d="M 408 266.56 L 450 266 L 450 490 L 375 490 L 375 626 L 392 626 " stroke-stroke="4" fill="transparent" stroke="rgb(0,0,127)" vector-effect="non-scaling-stroke"/>
-    <circle cx="200" cy="640" r="5" fill="rgb(0,0,255)" />
+    <circle cx="260" cy="640" r="5" fill="rgb(0,0,255)" />
     <circle cx="820" cy="610" r="5" fill="#2a661f" />
       </svg>

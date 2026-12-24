@@ -3,7 +3,8 @@
 #
 #     julia +dyad-3.6.0 -O0 --project=. scripts/save_runs.jl rated
 #
-# Cases: rated, low_supply, sag, recovered, generated_c, step, step_twin, margins.
+# Cases: rated, low_supply, sag, recovered, supply_returns, flux_error, generated_c, step,
+# step_twin, sweep, margins.
 # After all of them, `scripts/run_record.py` collects the metrics in runs/run_record.json.
 using FlightControlActuator
 using DyadInterface: symbolic_container
@@ -16,6 +17,8 @@ const CASES = Dict(
     "low_supply" => (F.LowSupplyTransient, "ElectromechanicalActuator", (V_nominal = 250.0,)),
     "sag" => (F.SagTransient, "ElectromechanicalActuator", (V_drop = 70.0, field_weakening = false)),
     "recovered" => (F.RecoveredTransient, "ElectromechanicalActuator", (V_drop = 70.0, field_weakening = true)),
+    "supply_returns" => (F.SupplyReturnsTransient, "ElectromechanicalActuator", (V_drop = 70.0, t_recover = 0.8, field_weakening = true)),
+    "flux_error" => (F.FluxErrorTransient, "ElectromechanicalActuator", (V_drop = 70.0, field_weakening = true, flux_error = 0.05)),
     "generated_c" => (F.RecoveredGeneratedCTransient, "ElectromechanicalActuatorGeneratedC", (V_drop = 70.0, field_weakening = true)),
     "step" => (F.SurfaceStepTransient, "ElectromechanicalActuator", (step_deg = 5.0,)),
     "step_twin" => (F.SurfaceStepTwinTransient, "ElectromechanicalActuatorTwin", (step_deg = 5.0,)))
@@ -56,6 +59,9 @@ function save_run(name)
             "steady_i_d" => metric(s(0.9, idxs = motor.i_d), "A"), "steady_i_q" => metric(s(0.9, idxs = motor.i_q), "A"),
             "steady_voltage_use" => metric(s(0.9, idxs = m.voltage_use), "of the limit"),
             "steady_copper_loss" => metric(s(0.9, idxs = motor.P_cu), "W"),
+            "largest_rate" => metric(maximum(s[m.rate_mm_s]), "mm/s"),
+            "lowest_supply_current" => metric(minimum(s[m.machine.inverter.i_dc]), "A"),
+            "supply_current" => metric(s(0.9, idxs = m.machine.inverter.i_dc), "A"),
             "largest_lag" => metric(maximum(s[m.lag_mm]), "mm"),
             "energy_from_supply" => metric(supply, "J"),
             "energy_error" => metric(100abs(supply - load - loss - stored) / supply, "%")))
@@ -68,6 +74,24 @@ function save_run(name)
     end
     save_metrics(name, model, inputs, metrics)
     println(name, ": ", join(sort(["$k = $(round(v["value"], sigdigits = 6))" for (k, v) in metrics]), ", "))
+end
+
+"Steady rate and cost with field weakening for deeper and deeper sags."
+function save_sweep()
+    metrics = Dict{String, Any}()
+    open(joinpath(RUNS, "sweep.csv"), "w") do io
+        println(io, "supply_V,rate_mm_s,i_d_A,i_q_A,copper_loss_W,voltage_use,peak_current_A")
+        for V_drop in (40.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0)
+            r = F.RecoveredTransient(; V_drop)
+            s, m = r.sol, symbolic_container(r)
+            motor = m.machine.motor
+            row = [270 - V_drop; s(0.9, idxs = [m.rate_mm_s, motor.i_d, motor.i_q, motor.P_cu, m.voltage_use]); maximum(s[motor.i_s])]
+            println(io, join((round(x, sigdigits = 6) for x in row), ","))
+            metrics["rate_$(Int(270 - V_drop))V"] = metric(row[2], "mm/s")
+        end
+    end
+    save_metrics("sweep", "ElectromechanicalActuator", (V_drop = "40 to 120", field_weakening = true), metrics)
+    print(read(joinpath(RUNS, "sweep.csv"), String))
 end
 
 function save_margins()
@@ -87,4 +111,4 @@ function save_margins()
 end
 
 mkpath(RUNS)
-ARGS[1] == "margins" ? save_margins() : save_run(ARGS[1])
+ARGS[1] == "margins" ? save_margins() : ARGS[1] == "sweep" ? save_sweep() : save_run(ARGS[1])

@@ -5,13 +5,15 @@
     angle_a = blocks.sol(t, idxs = a.surface.delta_deg).u
     angle_b = code.sol(t, idxs = b.surface.delta_deg).u
     @test maximum(abs.(angle_a .- angle_b)) <= 0.01
-    @test maximum(angle_a) > 50
+    @test maximum(angle_a) - minimum(angle_a) > 50
 end
 
 "Run a compiled controller over a fixed input sequence and return both outputs at each tick."
 function drive(dir; field_weakening, i_max)
     code = FCA.ControllerSession()
-    FCA.begin_controller!(code, field_weakening, i_max, FCA.compile_controller_code(dir))
+    settings = (; field_weakening, w_pos = 2pi * 5, w_speed = 2pi * 40, v_max = 0.11, i_max, k_screw = 2pi * 5 / 0.005,
+        J_total = 2.08e-4, p = 4, Rs = 0.2, Ls = 0.5e-3, psi_m = 0.052)
+    FCA.begin_controller!(code, [Float64(settings[s]) for s in FCA.CONTROLLER_SETTINGS], FCA.compile_controller_code(dir))
     return map(0:3999) do n
         t = n * FCA.CONTROLLER_PERIOD
         # A stroke with tracking error, speed ripple and a sag, so that every branch runs

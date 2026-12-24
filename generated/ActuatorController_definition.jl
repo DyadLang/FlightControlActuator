@@ -21,7 +21,7 @@ with the same gains and the average sampling delay if `digital = false`.
 | `w_pos`         | Position-loop bandwidth                         | rad/s  |   2 * pi * 5 |
 | `w_speed`         | Speed-loop bandwidth                         | rad/s  |   2 * pi * 40 |
 | `v_max`         | Ram speed limit                         | m/s  |   0.11 |
-| `i_max`         | Largest peak phase current reference                         | A  |   36 |
+| `i_max`         | Largest peak phase current reference                         | A  |   35 |
 | `k_screw`         | Motor turns in radians per metre of ram travel                         | --  |   2 * pi * 5 / 0.005 |
 | `J_total`         | Inertia at the motor shaft, including everything it moves                         | kg.m2  |   2.08e-4 |
 | `p`         | Number of pole pairs                         | --  |   4 |
@@ -40,7 +40,7 @@ with the same gains and the average sampling delay if `digital = false`.
  * `i_d_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `i_q_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function ActuatorController(; name = nothing, var"digital"=true, var"generated_c"=false, var"Ts"=0.0005, var"field_weakening"=false, var"w_pos"=2 * pi * 5, var"w_speed"=2 * pi * 40, var"v_max"=0.11, var"i_max"=Float64(36), var"k_screw"=2 * pi * 5 / 0.005, var"J_total"=0.000208, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"i_q0"=Float64(0), __overrides = Dict{String, Any}())
+@component function ActuatorController(; name = nothing, var"digital"=true, var"generated_c"=false, var"Ts"=0.0005, var"field_weakening"=false, var"w_pos"=2 * pi * 5, var"w_speed"=2 * pi * 40, var"v_max"=0.11, var"i_max"=Float64(35), var"k_screw"=2 * pi * 5 / 0.005, var"J_total"=0.000208, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"i_q0"=Float64(0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:

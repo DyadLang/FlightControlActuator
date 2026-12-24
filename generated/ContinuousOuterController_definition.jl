@@ -25,7 +25,7 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
 | `w_pos`         | Position-loop bandwidth                         | rad/s  |   2 * pi * 5 |
 | `w_speed`         | Speed-loop bandwidth                         | rad/s  |   2 * pi * 40 |
 | `v_max`         | Ram speed limit                         | m/s  |   0.11 |
-| `i_max`         | Largest peak phase current reference                         | A  |   36 |
+| `i_max`         | Largest peak phase current reference                         | A  |   35 |
 | `k_screw`         | Motor turns in radians per metre of ram travel                         | --  |   2 * pi * 5 / 0.005 |
 | `J_total`         | Inertia at the motor shaft, including everything it moves                         | kg.m2  |   2.08e-4 |
 | `p`         | Number of pole pairs                         | --  |   4 |
@@ -48,12 +48,11 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
 
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
-| `v_cmd`         | Commanded ram speed after the limit                         | m/s  |
 | `e_w`         | Motor speed error                         | rad/s  |
 | `x_i`         | Integrator of the speed loop                         | A  |
 | `i_u`         | Current request before the limit                         | A  |
 """
-@component function ContinuousOuterController(; name = nothing, var"Ts"=0.0005, var"field_weakening"=false, var"w_pos"=2 * pi * 5, var"w_speed"=2 * pi * 40, var"v_max"=0.11, var"i_max"=Float64(36), var"k_screw"=2 * pi * 5 / 0.005, var"J_total"=0.000208, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"i_q0"=Float64(0), __overrides = Dict{String, Any}())
+@component function ContinuousOuterController(; name = nothing, var"Ts"=0.0005, var"field_weakening"=false, var"w_pos"=2 * pi * 5, var"w_speed"=2 * pi * 40, var"v_max"=0.11, var"i_max"=Float64(35), var"k_screw"=2 * pi * 5 / 0.005, var"J_total"=0.000208, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"i_q0"=Float64(0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -152,15 +151,11 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
   append!(__vars, @variables (i_q_ref(t)::Real), [output = true])
 
   ### Variables (declarations)
-  append!(__vars, @variables (v_cmd(t)::Real), [description = "Commanded ram speed after the limit"])
   append!(__vars, @variables (e_w(t)::Real), [description = "Motor speed error"])
   append!(__vars, @variables (x_i(t)::Real), [description = "Integrator of the speed loop"])
   append!(__vars, @variables (i_u(t)::Real), [description = "Current request before the limit"])
 
   ### Variables (assignments)
-  __ovr_v_cmd = pop!(__overrides, "v_cmd", nothing); isnothing(__ovr_v_cmd) || push!(__eqs, v_cmd ~ __ovr_v_cmd)
-  __ovr_v_cmd__initial = pop!(__overrides, "v_cmd.initial", nothing); isnothing(__ovr_v_cmd__initial) || (__initial_conditions[v_cmd] = __ovr_v_cmd__initial)
-  __ovr_v_cmd__guess = pop!(__overrides, "v_cmd.guess", nothing)
   __ovr_e_w = pop!(__overrides, "e_w", nothing); isnothing(__ovr_e_w) || push!(__eqs, e_w ~ __ovr_e_w)
   __ovr_e_w__initial = pop!(__overrides, "e_w.initial", nothing); isnothing(__ovr_e_w__initial) || (__initial_conditions[e_w] = __ovr_e_w__initial)
   __ovr_e_w__guess = pop!(__overrides, "e_w.guess", nothing)
@@ -176,9 +171,12 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
   __constants = Any[]
 
   ### Components
+  # Subcomponent position_loop of type FlightControlActuator.PositionLoop
+  __sub_position_loop_overrides = __pop_subcomponent_overrides!(__overrides, "position_loop")
+  push!(__systems, @named position_loop = FlightControlActuator.PositionLoop(; w_pos=w_pos, v_max=v_max, k_screw=k_screw, __overrides = __sub_position_loop_overrides))
   # Subcomponent weakening of type ElectricDriveComponents.FieldWeakeningReference
   __sub_weakening_overrides = __pop_subcomponent_overrides!(__overrides, "weakening")
-  push!(__systems, @named weakening = ElectricDriveComponents.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ld=Ls, Lq=Ls, psi_m=psi_m, __overrides = __sub_weakening_overrides))
+  push!(__systems, @named weakening = ElectricDriveComponents.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, __overrides = __sub_weakening_overrides))
   # Subcomponent delay_d of type BlockComponents.Nonlinear.PadeDelay
   __sub_delay_d_overrides = __pop_subcomponent_overrides!(__overrides, "delay_d")
   push!(__systems, @named delay_d = BlockComponents.Nonlinear.PadeDelay(; n=2, delayTime=1.5 * Ts, __overrides = __sub_delay_d_overrides))
@@ -190,7 +188,6 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
-  isnothing(__ovr_v_cmd__guess) || (__guesses[v_cmd] = __ovr_v_cmd__guess)
   isnothing(__ovr_e_w__guess) || (__guesses[e_w] = __ovr_e_w__guess)
   isnothing(__ovr_x_i__guess) || (__guesses[x_i] = __ovr_x_i__guess)
   isnothing(__ovr_i_u__guess) || (__guesses[i_u] = __ovr_i_u__guess)
@@ -201,11 +198,13 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
   __assertions = []
 
   ### Equations
-  push!(__eqs, v_cmd ~ min(max(v_ref + w_pos * (x_ref - x), -v_max), v_max))
-  push!(__eqs, e_w ~ k_screw * v_cmd - w)
+  push!(__eqs, e_w ~ position_loop.w_ref - w)
   push!(__eqs, i_u ~ kp * e_w + x_i)
   push!(__eqs, weakening.i_q_in ~ min(max(i_u, -i_max), i_max))
   push!(__eqs, ModelingToolkit.D_nounits(x_i) ~ ki * e_w + w_speed * (weakening.i_q_in - i_u))
+  push!(__eqs, connect(x_ref, position_loop.x_ref))
+  push!(__eqs, connect(v_ref, position_loop.v_ref))
+  push!(__eqs, connect(x, position_loop.x))
   push!(__eqs, connect(w, weakening.w))
   push!(__eqs, connect(v_dc, weakening.v_dc))
   push!(__eqs, connect(weakening.i_d_ref, delay_d.u))

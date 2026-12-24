@@ -24,7 +24,7 @@ This component has no continuous-time parts, so it can be exported as C.
 | `w_pos`         | Position-loop bandwidth                         | rad/s  |   2 * pi * 5 |
 | `w_speed`         | Speed-loop bandwidth                         | rad/s  |   2 * pi * 40 |
 | `v_max`         | Ram speed limit                         | m/s  |   0.11 |
-| `i_max`         | Largest peak phase current reference                         | A  |   36 |
+| `i_max`         | Largest peak phase current reference                         | A  |   35 |
 | `k_screw`         | Motor turns in radians per metre of ram travel                         | --  |   2 * pi * 5 / 0.005 |
 | `J_total`         | Inertia at the motor shaft, including everything it moves                         | kg.m2  |   2.08e-4 |
 | `p`         | Number of pole pairs                         | --  |   4 |
@@ -41,14 +41,8 @@ This component has no continuous-time parts, so it can be exported as C.
  * `v_dc` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `i_d_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `i_q_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
-
-## Variables
-
-| Name         | Description                         | Units  | 
-| ------------ | ----------------------------------- | ------ |
-| `v_cmd`         | Commanded ram speed after the limit                         | m/s  |
 """
-@component function OuterController(; name = nothing, var"field_weakening"=false, var"w_pos"=2 * pi * 5, var"w_speed"=2 * pi * 40, var"v_max"=0.11, var"i_max"=Float64(36), var"k_screw"=2 * pi * 5 / 0.005, var"J_total"=0.000208, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, __overrides = Dict{String, Any}())
+@component function OuterController(; name = nothing, var"field_weakening"=false, var"w_pos"=2 * pi * 5, var"w_speed"=2 * pi * 40, var"v_max"=0.11, var"i_max"=Float64(35), var"k_screw"=2 * pi * 5 / 0.005, var"J_total"=0.000208, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -142,29 +136,27 @@ This component has no continuous-time parts, so it can be exported as C.
   append!(__vars, @variables (i_q_ref(t)::Real), [output = true])
 
   ### Variables (declarations)
-  append!(__vars, @variables (v_cmd(t)::Real), [description = "Commanded ram speed after the limit"])
 
   ### Variables (assignments)
-  __ovr_v_cmd = pop!(__overrides, "v_cmd", nothing); isnothing(__ovr_v_cmd) || push!(__eqs, v_cmd ~ __ovr_v_cmd)
-  __ovr_v_cmd__initial = pop!(__overrides, "v_cmd.initial", nothing); isnothing(__ovr_v_cmd__initial) || (__initial_conditions[v_cmd] = __ovr_v_cmd__initial)
-  __ovr_v_cmd__guess = pop!(__overrides, "v_cmd.guess", nothing)
 
   ### Constants
   __constants = Any[]
 
   ### Components
+  # Subcomponent position_loop of type FlightControlActuator.PositionLoop
+  __sub_position_loop_overrides = __pop_subcomponent_overrides!(__overrides, "position_loop")
+  push!(__systems, @named position_loop = FlightControlActuator.PositionLoop(; w_pos=w_pos, v_max=v_max, k_screw=k_screw, __overrides = __sub_position_loop_overrides))
   # Subcomponent speed_pi of type DiscreteComponents.DiscretePIDParallel
   __sub_speed_pi_overrides = __pop_subcomponent_overrides!(__overrides, "speed_pi")
   push!(__systems, @named speed_pi = DiscreteComponents.DiscretePIDParallel(; with_D=false, kp=kp, ki=ki, y_max=i_max, __overrides = __sub_speed_pi_overrides))
   # Subcomponent weakening of type ElectricDriveComponents.FieldWeakeningReference
   __sub_weakening_overrides = __pop_subcomponent_overrides!(__overrides, "weakening")
-  push!(__systems, @named weakening = ElectricDriveComponents.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ld=Ls, Lq=Ls, psi_m=psi_m, __overrides = __sub_weakening_overrides))
+  push!(__systems, @named weakening = ElectricDriveComponents.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, __overrides = __sub_weakening_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
-  isnothing(__ovr_v_cmd__guess) || (__guesses[v_cmd] = __ovr_v_cmd__guess)
 
   ### Initialization Equations
 
@@ -172,8 +164,10 @@ This component has no continuous-time parts, so it can be exported as C.
   __assertions = []
 
   ### Equations
-  push!(__eqs, v_cmd ~ min(max(v_ref + w_pos * (x_ref - x), -v_max), v_max))
-  push!(__eqs, speed_pi.u_s ~ k_screw * v_cmd)
+  push!(__eqs, connect(x_ref, position_loop.x_ref))
+  push!(__eqs, connect(v_ref, position_loop.v_ref))
+  push!(__eqs, connect(x, position_loop.x))
+  push!(__eqs, connect(position_loop.w_ref, speed_pi.u_s))
   push!(__eqs, connect(w, speed_pi.u_m, weakening.w))
   push!(__eqs, connect(speed_pi.y, weakening.i_q_in))
   push!(__eqs, connect(v_dc, weakening.v_dc))

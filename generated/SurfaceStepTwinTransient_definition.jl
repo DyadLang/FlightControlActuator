@@ -126,7 +126,7 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   ### Components
   # Subcomponent model of type FlightControlActuator.ElectromechanicalActuatorTwin
   __sub_model_overrides = __pop_subcomponent_overrides!(__overrides, "model")
-  push!(__systems, @named model = FlightControlActuator.ElectromechanicalActuatorTwin(; stroke=0.1 * 5 * pi / 180, rate=Float64(1000.0), with_feedforward=false, F_load=Float64(0), K_aero=Float64(5700), __overrides = __sub_model_overrides))
+  push!(__systems, @named model = FlightControlActuator.ElectromechanicalActuatorTwin(; x_start=Float64(0), stroke=0.1 * 5 * pi / 180, rate=Float64(1000.0), t_accel=0.001, with_feedforward=false, F_load=Float64(0), K_aero=Float64(5700), __overrides = __sub_model_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -192,8 +192,10 @@ end
 function __dyad_base_analysis_spec(spec::SurfaceStepTwinTransient__Spec)
   overrides = Dict{SymbolicT, SymbolicT}()
   no_namespace_model = toggle_namespacing(spec.model, false)
+  push!(overrides, no_namespace_model.x_start => 0)
   push!(overrides, no_namespace_model.stroke => 0.1 * 5 * pi / 180)
   push!(overrides, no_namespace_model.rate => 1000.0)
+  push!(overrides, no_namespace_model.t_accel => 0.001)
   push!(overrides, no_namespace_model.with_feedforward => false)
   push!(overrides, no_namespace_model.F_load => 0)
   push!(overrides, no_namespace_model.K_aero => 5700)

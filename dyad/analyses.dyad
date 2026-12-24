@@ -27,16 +27,30 @@ analysis RecoveredTransient
   extends SagTransient(field_weakening = true)
 end
 
+"The supply returns to 270 V after 0.3 s."
+analysis SupplyReturnsTransient
+  extends TransientAnalysis(stop = 1.8, abstol = 1e-6, reltol = 1e-6, saveat = 1e-3)
+  parameter field_weakening::Boolean = true
+  model = ElectromechanicalActuator(V_drop = 70, t_recover = 0.8, field_weakening = field_weakening)
+end
+
+"The recovered sag with motor flux 5 % above the value that the controller assumes."
+analysis FluxErrorTransient
+  extends TransientAnalysis(stop = 1.8, abstol = 1e-6, reltol = 1e-6, saveat = 1e-3)
+  parameter flux_error::Real = 0.05
+  model = ElectromechanicalActuator(V_drop = 70, field_weakening = true, flux_error = flux_error)
+end
+
 "A 5 degree surface step with aerodynamic stiffness and no constant load."
 analysis SurfaceStepTransient
   extends TransientAnalysis(stop = 0.7, abstol = 1e-6, reltol = 1e-6, saveat = 1e-3)
-  model = ElectromechanicalActuator(stroke = 0.1 * 5 * pi / 180, rate = 1e3, with_feedforward = false, F_load = 0, K_aero = 5700)
+  model = ElectromechanicalActuator(x_start = 0, stroke = 0.1 * 5 * pi / 180, rate = 1e3, t_accel = 1e-3, with_feedforward = false, F_load = 0, K_aero = 5700)
 end
 
 "The same step with the continuous twin."
 analysis SurfaceStepTwinTransient
   extends TransientAnalysis(stop = 0.7, abstol = 1e-7, reltol = 1e-7, saveat = 1e-3)
-  model = ElectromechanicalActuatorTwin(stroke = 0.1 * 5 * pi / 180, rate = 1e3, with_feedforward = false, F_load = 0, K_aero = 5700)
+  model = ElectromechanicalActuatorTwin(x_start = 0, stroke = 0.1 * 5 * pi / 180, rate = 1e3, t_accel = 1e-3, with_feedforward = false, F_load = 0, K_aero = 5700)
 end
 
 "The sag with field weakening, flown by the generated C."

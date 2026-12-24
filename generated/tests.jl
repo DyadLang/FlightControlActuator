@@ -29,5 +29,6 @@ include("ElectromechanicalActuatorTwin_test.jl")
 include("ElectromechanicalActuator_test.jl")
 include("GeneratedOuterController_test.jl")
 include("OuterController_test.jl")
+include("PositionLoop_test.jl")
 include("StrokeCommand_test.jl")
 end

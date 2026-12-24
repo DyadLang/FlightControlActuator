@@ -5,28 +5,38 @@
 
 
 @doc Markdown.doc"""
-   StrokeCommand(; name, stroke, rate, t_start, with_feedforward, __overrides)
+   StrokeCommand(; name, x_start, stroke, rate, t_start, t_accel, with_feedforward, __overrides)
 
-Ram position command: a ramp of `stroke` at a constant `rate`, starting at `t_start`.
+Ram position command: a move of `stroke` from `x_start` at a constant `rate`.
 
-`v_ref` is the matching speed for feedforward. Set `with_feedforward = false` and a very high
-rate for a step.
+The speed rises and falls over `t_accel`, so the motor isn't asked for a sudden jump. `v_ref` is
+the matching speed for feedforward. For a step, set a very high rate, a very short `t_accel` and
+`with_feedforward = false`.
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
+| `x_start`         | Position before the move                         | m  |   0 |
 | `stroke`         | Length of the move                         | m  |   0.105 |
 | `rate`         | Commanded speed                         | m/s  |   0.1 |
 | `t_start`         | Start of the move                         | s  |   0.2 |
+| `t_accel`         | Time to reach full speed, and to stop                         | s  |   0.05 |
 | `with_feedforward`         | Sends the commanded speed to the controller as well                         | --  |   true |
 
 ## Connectors
 
  * `x_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `v_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+
+## Variables
+
+| Name         | Description                         | Units  | 
+| ------------ | ----------------------------------- | ------ |
+| `t_up`         | Time since the speed starts to rise                         | s  |
+| `t_down`         | Time since the speed starts to fall                         | s  |
 """
-@component function StrokeCommand(; name = nothing, var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"with_feedforward"=true, __overrides = Dict{String, Any}())
+@component function StrokeCommand(; name = nothing, var"x_start"=Float64(0), var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"t_accel"=0.05, var"with_feedforward"=true, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -45,9 +55,11 @@ rate for a step.
   __bindings = Dict{Symbolics.SymbolicT, Symbolics.SymbolicT}()
 
   ### Keyword argument overrides
+  haskey(__overrides, "x_start") && (x_start = pop!(__overrides, "x_start"))
   haskey(__overrides, "stroke") && (stroke = pop!(__overrides, "stroke"))
   haskey(__overrides, "rate") && (rate = pop!(__overrides, "rate"))
   haskey(__overrides, "t_start") && (t_start = pop!(__overrides, "t_start"))
+  haskey(__overrides, "t_accel") && (t_accel = pop!(__overrides, "t_accel"))
   haskey(__overrides, "with_feedforward") && (with_feedforward = pop!(__overrides, "with_feedforward"))
 
   ### Structural Parameters (functions)
@@ -63,6 +75,9 @@ rate for a step.
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
+  __local__x_start = x_start
+  append!(__params, @parameters (x_start::Real), [description = "Position before the move"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, x_start, __local__x_start)
   __local__stroke = stroke
   append!(__params, @parameters (stroke::Real), [description = "Length of the move"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, stroke, __local__stroke)
@@ -72,6 +87,9 @@ rate for a step.
   __local__t_start = t_start
   append!(__params, @parameters (t_start::Real), [description = "Start of the move"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, t_start, __local__t_start)
+  __local__t_accel = t_accel
+  append!(__params, @parameters (t_accel::Real), [description = "Time to reach full speed, and to stop"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, t_accel, __local__t_accel)
   __local__with_feedforward = with_feedforward
   append!(__params, @parameters (with_feedforward::Bool), [description = "Sends the commanded speed to the controller as well"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, with_feedforward, __local__with_feedforward)
@@ -83,8 +101,16 @@ rate for a step.
   append!(__vars, @variables (v_ref(t)::Real), [output = true])
 
   ### Variables (declarations)
+  append!(__vars, @variables (t_up(t)::Real), [description = "Time since the speed starts to rise"])
+  append!(__vars, @variables (t_down(t)::Real), [description = "Time since the speed starts to fall"])
 
   ### Variables (assignments)
+  __ovr_t_up = pop!(__overrides, "t_up", nothing); isnothing(__ovr_t_up) || push!(__eqs, t_up ~ __ovr_t_up)
+  __ovr_t_up__initial = pop!(__overrides, "t_up.initial", nothing); isnothing(__ovr_t_up__initial) || (__initial_conditions[t_up] = __ovr_t_up__initial)
+  __ovr_t_up__guess = pop!(__overrides, "t_up.guess", nothing)
+  __ovr_t_down = pop!(__overrides, "t_down", nothing); isnothing(__ovr_t_down) || push!(__eqs, t_down ~ __ovr_t_down)
+  __ovr_t_down__initial = pop!(__overrides, "t_down.initial", nothing); isnothing(__ovr_t_down__initial) || (__initial_conditions[t_down] = __ovr_t_down__initial)
+  __ovr_t_down__guess = pop!(__overrides, "t_down.guess", nothing)
 
   ### Constants
   __constants = Any[]
@@ -95,6 +121,8 @@ rate for a step.
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
+  isnothing(__ovr_t_up__guess) || (__guesses[t_up] = __ovr_t_up__guess)
+  isnothing(__ovr_t_down__guess) || (__guesses[t_down] = __ovr_t_down__guess)
 
   ### Initialization Equations
 
@@ -102,8 +130,10 @@ rate for a step.
   __assertions = []
 
   ### Equations
-  push!(__eqs, x_ref ~ min(max(rate * (t - t_start), 0), stroke))
-  push!(__eqs, v_ref ~ ifelse(with_feedforward, ifelse(t > t_start, ifelse(t < t_start + stroke / rate, rate, 0), 0), 0))
+  push!(__eqs, t_up ~ max(t - t_start, 0))
+  push!(__eqs, t_down ~ max(t - t_start - stroke / rate, 0))
+  push!(__eqs, x_ref ~ x_start + rate * (ifelse(t_up < t_accel, t_up ^ 2 / (2 * t_accel), t_up - t_accel / 2) - ifelse(t_down < t_accel, t_down ^ 2 / (2 * t_accel), t_down - t_accel / 2)))
+  push!(__eqs, v_ref ~ ifelse(with_feedforward, rate * (min(t_up / t_accel, 1) - min(t_down / t_accel, 1)), 0))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

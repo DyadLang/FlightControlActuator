@@ -5,7 +5,9 @@ The surface angle is `delta`, and the horn turns ram travel into angle: `s = r_h
 for a stiff attachment. The air pushes back with a hinge moment `K_aero*delta`, plus the
 moment of `f_load`, a force given at the ram that opposes extension.
 
-The horn is linear in angle, which overstates the angle for long strokes.
+The horn is linear in angle. A simple crank would follow `s = r_horn*sin(delta)`, so this
+understates the angle by about 1.6 degrees at 30 degrees. The part is written as equations
+to keep the hinge, horn and attachment in one place.
 """
 component ControlSurface
   "Attachment to the ram"

@@ -7,7 +7,7 @@ Config actuator_controller_config(void) {
         .Ls = 0.0005,
         .Rs = 0.2,
         .field_weakening = false,
-        .i_max = 36.0,
+        .i_max = 35.0,
         .k_screw = 6283.185307179586,
         .p = 4.0,
         .psi_m = 0.052,
@@ -23,11 +23,21 @@ Config actuator_controller_config(void) {
     return config;
 }
 
-/* Defaults with the two values that the actuator model sets. */
-void actuator_controller_configure(Config *config, bool field_weakening, double i_max) {
+/* Sets every value that the actuator model passes. The order is CONTROLLER_SETTINGS in
+ * dyad/generated_controller.jl. */
+void actuator_controller_configure(Config *config, const double *settings) {
     *config = actuator_controller_config();
-    config->field_weakening = field_weakening;
-    config->i_max = i_max;
+    config->field_weakening = settings[0] > 0.5;
+    config->w_pos = settings[1];
+    config->w_speed = settings[2];
+    config->v_max = settings[3];
+    config->i_max = settings[4];
+    config->k_screw = settings[5];
+    config->J_total = settings[6];
+    config->p = settings[7];
+    config->Rs = settings[8];
+    config->Ls = settings[9];
+    config->psi_m = settings[10];
 }
 
 size_t actuator_controller_config_size(void) { return sizeof(Config); }
