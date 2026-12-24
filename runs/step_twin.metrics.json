@@ -1,0 +1,1 @@
+{"id": "step_twin", "component": "FlightControlActuator.ElectromechanicalActuatorTwin", "metrics": {"max_motor_voltage": {"unit": "of the limit", "value": 0.9765635}, "peak_current": {"unit": "A", "value": 35.00144}, "max_voltage_command": {"unit": "of the limit", "value": 0.9765635}, "final_surface": {"unit": "deg", "value": 4.865611}}, "inputs": {"step_deg": 5.0}}

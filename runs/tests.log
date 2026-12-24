@@ -1,0 +1,14 @@
+Test Summary:              | Pass  Total  Time
+Hand-calculated rate limit |    2      2  0.1s
+Test Summary: | Pass  Total     Time
+Normal supply |   14     14  2m00.8s
+Test Summary: | Pass  Total   Time
+Sag to 200 V  |   18     18  33.9s
+Test Summary:                                  | Pass  Total     Time
+Generated C flies the sag like the Dyad blocks |    2      2  2m43.1s
+Test Summary:                           | Pass  Total     Time
+The committed C matches the Dyad source |    9      9  1m22.5s
+Test Summary:                             | Pass  Total     Time
+Loop margins over the normal supply range |   12     12  1m06.7s
+Test Summary:                                                  | Pass  Total     Time
+Sampled controller and continuous twin agree on a surface step |    2      2  1m07.5s

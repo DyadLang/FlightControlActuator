@@ -1,0 +1,33 @@
+"""
+Ram position command: a ramp of `stroke` at a constant `rate`, starting at `t_start`.
+
+`v_ref` is the matching speed for feedforward. Set `with_feedforward = false` and a very high
+rate for a step.
+"""
+component StrokeCommand
+  "Ram position command"
+  x_ref = RealOutput() {^x_ref}
+  "Ram speed command"
+  v_ref = RealOutput() {^v_ref}
+  "Length of the move"
+  parameter stroke::Length = 0.105
+  "Commanded speed"
+  parameter rate::Velocity = 0.1
+  "Start of the move"
+  parameter t_start::Time = 0.2
+  "Sends the commanded speed to the controller as well"
+  parameter with_feedforward::Boolean = true
+relations
+  x_ref = min(max(rate * (time - t_start), 0), stroke)
+  v_ref = ifelse(with_feedforward, ifelse(time > t_start, ifelse(time < t_start + stroke / rate, rate, 0), 0), 0)
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuator/StrokeCommand.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": 1100, "rot": 0}]
+  },
+  "_links": {
+    "x_ref": {"Dyad": {"placement": {"icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383}}}},
+    "v_ref": {"Dyad": {"placement": {"icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716}}}}
+  }
+}
+end

@@ -1,0 +1,169 @@
+"""
+Electromechanical flight-control actuator, from the DC supply to the control surface.
+
+A 270 V supply feeds an inverter and a permanent-magnet motor. The motor turns a 5:1 gearbox
+and a 5 mm lead screw, and the ram moves the surface through a horn. Cascaded position, speed
+and d/q current loops follow the stroke command while a load force pushes back.
+
+`digital = true` samples the outer controller at 2 kHz and the current controller at 20 kHz.
+`digital = false` is the continuous twin with the same gains and average delays, for loop
+margins.
+"""
+component ElectromechanicalActuator
+  supply = AircraftSupply(V_nominal = V_nominal, V_drop = V_drop, t_sag = t_sag, t_recover = t_recover) {^supply}
+  ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
+  command = StrokeCommand(stroke = stroke, rate = rate, t_start = t_start, with_feedforward = with_feedforward) {^command}
+  controller = ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, i_q0 = i_q0) {^controller}
+  machine = ElectricDriveComponents.CurrentControlledPMSM(digital = digital, with_delay = !digital, i_q0 = i_q0) {^machine}
+  fixed = RotationalComponents.Components.Fixed() {^fixed}
+  screw_drive = ElectricDriveComponents.LeadScrewDriveTrain(friction_law = ElectricDriveComponents.FrictionModel.Coulomb(tau_C = tau_friction, d = 0.0), gear_ratio = 5, lead = 0.005, m_carriage = 5, d_guide = 0) {^screw_drive}
+  no_ram_force = BlockComponents.Sources.Constant(k = 0) {^no_ram_force}
+  ram_position = TranslationalComponents.Sensors.PositionSensor() {^ram_position}
+  surface = ControlSurface(K_aero = K_aero, delta = initial (s0 - stretch0) / 0.1, w = initial v0 / 0.1) {^surface}
+  load = BlockComponents.Sources.Ramp(height = F_load, duration = 0.05, start_time = 0.02) {^load}
+  "Samples both controllers if true, uses the continuous twin if false"
+  structural parameter digital::Boolean = true
+  "Runs the outer controller as generated C"
+  structural parameter generated_c::Boolean = false
+  "Adds up the energy flows"
+  structural parameter with_energy::Boolean = true
+  "Coulomb friction torque at the screw, 90 % efficiency at 20 kN"
+  structural parameter tau_friction::Real = 1.8
+  "Normal supply voltage"
+  parameter V_nominal::Voltage = 270
+  "Fall in supply voltage during the sag"
+  parameter V_drop::Voltage = 0
+  "Start of the sag"
+  parameter t_sag::Time = 0.5
+  "End of the sag"
+  parameter t_recover::Time = 1e6
+  "Turns field weakening on"
+  parameter field_weakening::Boolean = false
+  "Peak phase current the motor and inverter are rated for"
+  parameter i_rated::Current = 40
+  "Largest current reference, 12.5 % under the rating to leave room for overshoot"
+  parameter i_ref_max::Current = 0.875 * i_rated
+  "Load force referred to the ram, positive opposing extension"
+  parameter F_load::Dyad.Force = 20e3
+  "Aerodynamic hinge stiffness"
+  parameter K_aero::RotationalSpringConstant = 0
+  "Commanded ram travel"
+  parameter stroke::Length = 0.105
+  "Commanded ram speed"
+  parameter rate::Velocity = 0.1
+  "Start of the move"
+  parameter t_start::Time = 0.2
+  "Sends the commanded speed to the controller as well"
+  parameter with_feedforward::Boolean = true
+  "Initial ram position"
+  parameter s0::Length = 0
+  "Initial ram speed"
+  parameter v0::Velocity = 0
+  "Initial stretch of the attachment"
+  parameter stretch0::Length = 0
+  "Initial quadrature-axis current"
+  parameter i_q0::Current = 0
+  "Ram position"
+  variable x_ram::Length = initial s0
+  "Ram speed"
+  variable v_ram::Velocity = initial v0
+  "Ram speed in mm/s"
+  variable rate_mm_s::Real
+  "Ram position in mm"
+  variable x_mm::Real
+  "Distance behind the command in mm"
+  variable lag_mm::Real
+  "Commanded phase voltage over the available one"
+  variable voltage_use::Real
+  "Energy taken from the supply"
+  variable E_supply::Energy if with_energy
+  "Energy delivered against the load and the hinge stiffness"
+  variable E_load::Energy if with_energy
+  "Energy lost in the windings, the screw and the attachment"
+  variable E_loss::Energy if with_energy
+  "Energy stored in moving parts, windings and the attachment"
+  variable E_stored::Energy if with_energy
+relations
+  connect(supply.dc_p, machine.dc_p) {^c1}
+  connect(supply.dc_n, machine.dc_n, ground.g) {^c2}
+  connect(machine.shaft, screw_drive.shaft) {^c3}
+  connect(machine.housing, fixed.spline) {^c4}
+  connect(no_ram_force.y, screw_drive.f_load) {^c5}
+  connect(screw_drive.carriage, surface.rod, ram_position.flange) {^c6}
+  connect(load.y, surface.f_load) {^c7}
+  position: analysis_point(ram_position.s, controller.x)
+  speed: analysis_point(machine.w, controller.w)
+  connect(command.x_ref, controller.x_ref) {^d1}
+  connect(command.v_ref, controller.v_ref) {^d2}
+  connect(ram_position.s, controller.x) {^d3}
+  connect(machine.w, controller.w) {^d4}
+  connect(machine.v_dc, controller.v_dc) {^d5}
+  connect(controller.i_d_ref, machine.i_d_ref) {^d6}
+  connect(controller.i_q_ref, machine.i_q_ref) {^d7}
+  x_ram = screw_drive.carriage_mass.s
+  v_ram = screw_drive.carriage_mass.v
+  rate_mm_s = 1000 * v_ram
+  x_mm = 1000 * x_ram
+  lag_mm = 1000 * command.x_ref - x_mm
+  voltage_use = machine.inverter.v_cmd / machine.inverter.v_max
+  if with_energy
+    initial E_supply = 0
+    initial E_load = 0
+    initial E_loss = 0
+    der(E_supply) = supply.v * machine.inverter.i_dc
+    der(E_load) = (surface.r_horn * load.y + surface.K_aero * surface.delta) * surface.w
+    der(E_loss) = machine.motor.P_cu + machine.motor.P_fe + machine.inverter.P_loss + screw_drive.friction.tau_f * screw_drive.friction.w + (surface.f - surface.k_attach * surface.stretch) * der(surface.stretch)
+    E_stored = 0.5 * machine.motor.J * machine.motor.w ^ 2 + 0.5 * screw_drive.J_screw * screw_drive.friction.w ^ 2 + 0.5 * screw_drive.m_carriage * screw_drive.carriage_mass.v ^ 2 + 0.5 * surface.J * surface.w ^ 2 + 0.5 * surface.k_attach * surface.stretch ^ 2 + 0.75 * machine.motor.Ld * (machine.motor.i_d ^ 2 + machine.motor.i_q ^ 2)
+  end
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuator/ElectromechanicalActuator.svg"}
+  },
+  "_links": {
+    "supply": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 60, "y1": 560, "x2": 160, "y2": 660, "rot": 0}}}},
+    "ground": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 170, "y1": 760, "x2": 230, "y2": 820, "rot": 0}}}},
+    "command": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 60, "y1": 190, "x2": 160, "y2": 290, "rot": 0}}}},
+    "controller": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 240, "y1": 160, "x2": 400, "y2": 320, "rot": 0}}}},
+    "machine": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 400, "y1": 530, "x2": 560, "y2": 690, "rot": 0}}}},
+    "fixed": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 440, "y1": 780, "x2": 520, "y2": 860, "rot": 0}}}},
+    "screw_drive": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 640, "y1": 540, "x2": 780, "y2": 680, "rot": 0}}}},
+    "no_ram_force": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 610, "y1": 400, "x2": 680, "y2": 470, "rot": 0}}}},
+    "ram_position": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 840, "y1": 740, "x2": 920, "y2": 820, "rot": 0}}}},
+    "surface": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 860, "y1": 540, "x2": 1000, "y2": 680, "rot": 0}}}},
+    "load": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 820, "y1": 380, "x2": 900, "y2": 460, "rot": 0}}}},
+    "d1": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 200, "y": 223}, {"x": 200, "y": 186}], "E": 2}], "renderStyle": "standard"}},
+    "d2": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 190, "y": 256}, {"x": 190, "y": 213}], "E": 2}], "renderStyle": "standard"}},
+    "d3": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 960, "y": 780}, {"x": 960, "y": 880}, {"x": 180, "y": 880}, {"x": 180, "y": 240}], "E": 2}], "renderStyle": "standard"}},
+    "d4": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 600, "y": 562}, {"x": 600, "y": 360}, {"x": 210, "y": 360}, {"x": 210, "y": 266}], "E": 2}], "renderStyle": "standard"}},
+    "d5": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 590, "y": 658}, {"x": 590, "y": 345}, {"x": 225, "y": 345}, {"x": 225, "y": 293}], "E": 2}], "renderStyle": "standard"}},
+    "d6": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 430, "y": 213}, {"x": 430, "y": 470}, {"x": 360, "y": 470}, {"x": 360, "y": 594}], "E": 2}], "renderStyle": "standard"}},
+    "d7": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 450, "y": 266}, {"x": 450, "y": 490}, {"x": 375, "y": 490}, {"x": 375, "y": 626}], "E": 2}], "renderStyle": "standard"}},
+    "c1": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 280, "y": 580}, {"x": 280, "y": 562}], "E": 2}], "renderStyle": "standard"}},
+    "c2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 200, "y": 658}], "E": 2}, {"S": -1, "M": [{"x": 200, "y": 760}], "E": 3}], "junctions": [{"x": 200, "y": 640}], "renderStyle": "standard"}},
+    "c3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "c4": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 480, "y": 820}], "E": 2}], "renderStyle": "standard"}},
+    "c5": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 738, "y": 435}], "E": 2}], "renderStyle": "standard"}},
+    "c6": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 820, "y": 780}], "E": 3}], "junctions": [{"x": 820, "y": 610}], "renderStyle": "standard"}},
+    "c7": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 930, "y": 420}], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end
+
+"Continuous twin of the actuator, for loop margins."
+component ElectromechanicalActuatorTwin
+  extends ElectromechanicalActuator(digital = false)
+end
+
+"The actuator with its outer controller running as C generated from the same blocks."
+component ElectromechanicalActuatorGeneratedC
+  extends ElectromechanicalActuator(generated_c = true)
+end
+
+"""
+The continuous twin in the middle of the stroke, at 100 mm/s against 20 kN. This is the operating
+point for loop margins: at standstill the smoothed friction would add damping that a moving
+actuator doesn't have. The motor current balances the load and the screw friction.
+"""
+component ElectromechanicalActuatorCruise
+  extends ElectromechanicalActuator(digital = false, with_energy = false, s0 = 0.07, v0 = 0.1, stretch0 = 1e-3, i_q0 = 11.356)
+end
