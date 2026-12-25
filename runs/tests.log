@@ -1,18 +1,22 @@
 Test Summary:     | Pass  Total  Time
-Hand calculations |    3      3  0.1s
+Hand calculations |    6      6  0.2s
 Test Summary: | Pass  Total     Time
-Normal supply |   20     20  1m34.8s
+Normal supply |   20     20  2m21.3s
 Test Summary: | Pass  Total   Time
-Sag to 200 V  |   20     20  30.2s
+Sag to 200 V  |   19     19  36.1s
 Test Summary:                      | Pass  Total   Time
-The supply returns during the move |   16     16  24.5s
-Test Summary:                   | Pass  Total   Time
-A deeper sag degrades gradually |    1      1  12.9s
+The supply returns during the move |   16     16  31.5s
+Test Summary: | Pass  Total   Time
+Deeper sags   |    5      5  58.6s
+Test Summary:                         | Pass  Total   Time
+Wrong magnet flux in both controllers |    7      7  44.7s
 Test Summary:                                  | Pass  Total     Time
-Generated C flies the sag like the Dyad blocks |    2      2  2m34.1s
+Generated C flies the sag like the Dyad blocks |    2      2  3m33.0s
+Test Summary:                                      | Pass  Total  Time
+The C runs only at the period it was generated for |    1      1  0.7s
 Test Summary:                           | Pass  Total     Time
-The committed C matches the Dyad source |    9      9  1m23.1s
+The committed C matches the Dyad source |    9      9  1m39.5s
 Test Summary:                             | Pass  Total     Time
-Loop margins over the normal supply range |   12     12  1m02.7s
-Test Summary:                                                  | Pass  Total   Time
-Sampled controller and continuous twin agree on a surface step |    2      2  56.3s
+Loop margins over the normal supply range |   12     12  1m27.6s
+Test Summary:                                                  | Pass  Total     Time
+Sampled controller and continuous twin agree on a surface step |    2      2  1m14.8s

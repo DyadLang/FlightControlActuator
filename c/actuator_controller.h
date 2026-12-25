@@ -24,6 +24,7 @@ double Rs;
 bool field_weakening;
 double i_max;
 double k_screw;
+double m_max;
 double p;
 double psi_m;
 double speed_pi_Ni;
@@ -33,7 +34,6 @@ double v_max;
 double w_pos;
 double w_speed;
 double weakening_k_v;
-double weakening_m_max;
 };
 
 typedef struct {

@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   ElectromechanicalActuator(; name, digital, generated_c, with_energy, tau_friction, V_nominal, V_drop, t_sag, t_recover, field_weakening, p, Rs, Ls, psi_m, flux_error, J_motor, gear_ratio, lead, J_screw, m_ram, J_surface, r_horn, k_attach, i_rated, i_ref_max, F_load, K_aero, x_start, stroke, rate, t_start, t_accel, with_feedforward, travel0, v0, stretch0, i_q0, __overrides)
+   ElectromechanicalActuator(; name, digital, generated_c, with_energy, tau_friction, V_nominal, V_drop, t_sag, t_recover, field_weakening, p, Rs, Ls, psi_m, flux_error, m_max, J_motor, gear_ratio, lead, J_screw, m_ram, J_surface, r_horn, k_attach, i_rated, i_ref_max, F_load, K_aero, x_start, stroke, rate, t_start, t_accel, with_feedforward, travel0, v0, stretch0, i_q0, __overrides)
 
 Electromechanical flight-control actuator, from the DC supply to the control surface.
 
@@ -34,11 +34,12 @@ margins.
 | `Rs`         | Phase resistance                         | Ω  |   0.2 |
 | `Ls`         | Phase inductance                         | H  |   0.5e-3 |
 | `psi_m`         | Magnet flux linkage, peak                         | Wb  |   0.052 |
-| `flux_error`         | Motor flux above the value that the outer controller assumes, as a fraction                         | --  |   0 |
+| `flux_error`         | Motor flux above the value that both controllers assume, as a fraction                         | --  |   0 |
+| `m_max`         | Usable part of the inverter's linear modulation range                         | --  |   0.95 |
 | `J_motor`         | Rotor inertia                         | kg.m2  |   2e-4 |
 | `gear_ratio`         | Motor speed over screw speed                         | --  |   5 |
 | `lead`         | Ram travel per screw turn                         | m  |   0.005 |
-| `J_screw`         | Screw inertia                         | kg.m2  |   1e-6 |
+| `J_screw`         | Screw inertia                         | kg.m2  |   6e-5 |
 | `m_ram`         | Ram mass                         | kg  |   5 |
 | `J_surface`         | Surface inertia about the hinge                         | kg.m2  |   3 |
 | `r_horn`         | Horn radius                         | m  |   0.1 |
@@ -73,7 +74,7 @@ margins.
 | `E_loss`         | Energy lost in the windings, the screw and the attachment                         | J  |
 | `E_stored`         | Energy stored in moving parts, windings and the attachment                         | J  |
 """
-@component function ElectromechanicalActuator(; name = nothing, var"digital"=true, var"generated_c"=false, var"with_energy"=true, var"tau_friction"=1.8, var"V_nominal"=Float64(270), var"V_drop"=Float64(0), var"t_sag"=0.5, var"t_recover"=Float64(1000000.0), var"field_weakening"=false, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"flux_error"=Float64(0), var"J_motor"=0.0002, var"gear_ratio"=Float64(5), var"lead"=0.005, var"J_screw"=0.000001, var"m_ram"=Float64(5), var"J_surface"=Float64(3), var"r_horn"=0.1, var"k_attach"=Float64(20000000.0), var"i_rated"=Float64(40), var"F_load"=Float64(20000.0), var"K_aero"=Float64(0), var"x_start"=-0.0525, var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"t_accel"=0.05, var"with_feedforward"=true, var"travel0"=Float64(0), var"v0"=Float64(0), var"stretch0"=Float64(0), var"i_q0"=Float64(0), var"i_ref_max"=nothing, __overrides = Dict{String, Any}())
+@component function ElectromechanicalActuator(; name = nothing, var"digital"=true, var"generated_c"=false, var"with_energy"=true, var"tau_friction"=1.8, var"V_nominal"=Float64(270), var"V_drop"=Float64(0), var"t_sag"=0.5, var"t_recover"=Float64(1000000.0), var"field_weakening"=false, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"flux_error"=Float64(0), var"m_max"=0.95, var"J_motor"=0.0002, var"gear_ratio"=Float64(5), var"lead"=0.005, var"J_screw"=0.00006, var"m_ram"=Float64(5), var"J_surface"=Float64(3), var"r_horn"=0.1, var"k_attach"=Float64(20000000.0), var"i_rated"=Float64(40), var"F_load"=Float64(20000.0), var"K_aero"=Float64(0), var"x_start"=-0.0525, var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"t_accel"=0.05, var"with_feedforward"=true, var"travel0"=Float64(0), var"v0"=Float64(0), var"stretch0"=Float64(0), var"i_q0"=Float64(0), var"i_ref_max"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -106,6 +107,7 @@ margins.
   haskey(__overrides, "Ls") && (Ls = pop!(__overrides, "Ls"))
   haskey(__overrides, "psi_m") && (psi_m = pop!(__overrides, "psi_m"))
   haskey(__overrides, "flux_error") && (flux_error = pop!(__overrides, "flux_error"))
+  haskey(__overrides, "m_max") && (m_max = pop!(__overrides, "m_max"))
   haskey(__overrides, "J_motor") && (J_motor = pop!(__overrides, "J_motor"))
   haskey(__overrides, "gear_ratio") && (gear_ratio = pop!(__overrides, "gear_ratio"))
   haskey(__overrides, "lead") && (lead = pop!(__overrides, "lead"))
@@ -175,8 +177,11 @@ margins.
   append!(__params, @parameters (psi_m::Real), [description = "Magnet flux linkage, peak"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, psi_m, __local__psi_m)
   __local__flux_error = flux_error
-  append!(__params, @parameters (flux_error::Real), [description = "Motor flux above the value that the outer controller assumes, as a fraction"])
+  append!(__params, @parameters (flux_error::Real), [description = "Motor flux above the value that both controllers assume, as a fraction"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, flux_error, __local__flux_error)
+  __local__m_max = m_max
+  append!(__params, @parameters (m_max::Real), [description = "Usable part of the inverter's linear modulation range"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, m_max, __local__m_max)
   __local__J_motor = J_motor
   append!(__params, @parameters (J_motor::Real), [description = "Rotor inertia"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, J_motor, __local__J_motor)
@@ -327,10 +332,10 @@ margins.
   push!(__systems, @named command = FlightControlActuator.StrokeCommand(; x_start=x_start, t_accel=t_accel, stroke=stroke, rate=rate, t_start=t_start, with_feedforward=with_feedforward, __overrides = __sub_command_overrides))
   # Subcomponent controller of type FlightControlActuator.ActuatorController
   __sub_controller_overrides = __pop_subcomponent_overrides!(__overrides, "controller")
-  push!(__systems, @named controller = FlightControlActuator.ActuatorController(; digital=digital, generated_c=generated_c, field_weakening=field_weakening, i_max=i_ref_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, i_q0=i_q0, __overrides = __sub_controller_overrides))
+  push!(__systems, @named controller = FlightControlActuator.ActuatorController(; digital=digital, generated_c=generated_c, field_weakening=field_weakening, i_max=i_ref_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, i_q0=i_q0, __overrides = __sub_controller_overrides))
   # Subcomponent machine of type ElectricDriveComponents.CurrentControlledPMSM
   __sub_machine_overrides = __pop_subcomponent_overrides!(__overrides, "machine")
-  push!(__systems, @named machine = ElectricDriveComponents.CurrentControlledPMSM(; digital=digital, with_delay=!digital, p=p, Rs=Rs, Ld=Ls, Lq=Ls, psi_m=psi_m * (1 + flux_error), J=J_motor, i_q0=i_q0, __overrides = __sub_machine_overrides))
+  push!(__systems, @named machine = ElectricDriveComponents.CurrentControlledPMSM(; digital=digital, with_delay=!digital, p=p, Rs=Rs, Ld=Ls, Lq=Ls, psi_m=psi_m * (1 + flux_error), psi_m_control=psi_m, m_max=m_max, J=J_motor, i_q0=i_q0, __overrides = __sub_machine_overrides))
   # Subcomponent fixed of type RotationalComponents.Components.Fixed
   __sub_fixed_overrides = __pop_subcomponent_overrides!(__overrides, "fixed")
   push!(__systems, @named fixed = RotationalComponents.Components.Fixed(; __overrides = __sub_fixed_overrides))

@@ -59,6 +59,7 @@ function save_run(name)
             "steady_i_d" => metric(s(0.9, idxs = motor.i_d), "A"), "steady_i_q" => metric(s(0.9, idxs = motor.i_q), "A"),
             "steady_voltage_use" => metric(s(0.9, idxs = m.voltage_use), "of the limit"),
             "steady_copper_loss" => metric(s(0.9, idxs = motor.P_cu), "W"),
+            "lowest_rate_after_sag" => metric(minimum(s(0.5:1e-4:1.0, idxs = m.rate_mm_s).u), "mm/s"),
             "largest_rate" => metric(maximum(s[m.rate_mm_s]), "mm/s"),
             "lowest_supply_current" => metric(minimum(s[m.machine.inverter.i_dc]), "A"),
             "supply_current" => metric(s(0.9, idxs = m.machine.inverter.i_dc), "A"),
@@ -76,21 +77,24 @@ function save_run(name)
     println(name, ": ", join(sort(["$k = $(round(v["value"], sigdigits = 6))" for (k, v) in metrics]), ", "))
 end
 
-"Steady rate and cost with field weakening for deeper and deeper sags."
+"Steady rate, cost and peak current for deeper and deeper sags, without and with field weakening."
 function save_sweep()
     metrics = Dict{String, Any}()
     open(joinpath(RUNS, "sweep.csv"), "w") do io
-        println(io, "supply_V,rate_mm_s,i_d_A,i_q_A,copper_loss_W,voltage_use,peak_current_A")
-        for V_drop in (40.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0)
-            r = F.RecoveredTransient(; V_drop)
+        println(io, "field_weakening,supply_V,rate_mm_s,i_d_A,i_q_A,copper_loss_W,voltage_use,peak_current_A")
+        for field_weakening in (false, true), V_drop in (40.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0)
+            r = F.SagTransient(; V_drop, field_weakening)
             s, m = r.sol, symbolic_container(r)
             motor = m.machine.motor
             row = [270 - V_drop; s(0.9, idxs = [m.rate_mm_s, motor.i_d, motor.i_q, motor.P_cu, m.voltage_use]); maximum(s[motor.i_s])]
-            println(io, join((round(x, sigdigits = 6) for x in row), ","))
-            metrics["rate_$(Int(270 - V_drop))V"] = metric(row[2], "mm/s")
+            println(io, field_weakening, ",", join((round(x, sigdigits = 6) for x in row), ","))
+            case = "$(Int(270 - V_drop))V" * (field_weakening ? "_weakened" : "")
+            for (name, value, unit) in (("rate", row[2], "mm/s"), ("i_d", row[3], "A"), ("copper_loss", row[5], "W"), ("peak_current", row[7], "A"))
+                metrics["$(name)_$case"] = metric(value, unit)
+            end
         end
     end
-    save_metrics("sweep", "ElectromechanicalActuator", (V_drop = "40 to 120", field_weakening = true), metrics)
+    save_metrics("sweep", "ElectromechanicalActuator", (V_drop = "40 to 120", field_weakening = "false and true"), metrics)
     print(read(joinpath(RUNS, "sweep.csv"), String))
 end
 

@@ -6,7 +6,7 @@
 
 using DyadInterface
 using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
-@component function FluxErrorTransient__System(; name = nothing, var"alg"=ODEAlg.AutoImplicit(), var"start"=0, var"stop"=1.8, var"abstol"=0.000001, var"reltol"=0.000001, var"saveat"=0.001, var"dtmax"=0, var"dt"=0, var"tstops"=[], var"automatic_discontinuity_detection"=false, var"optimize"=OptimizationLevel.Aggressive(), var"progress"=true, var"respecialize"=false, var"specialization"=SpecializationLevel.Despecialize(), var"verbose"=DEVerbosity.Standard(), var"log_file"="", var"maxiters"=0, var"inline_linear_sccs"=true, var"flux_error"=0.05, __overrides = Dict{String, Any}())
+@component function FluxErrorTransient__System(; name = nothing, var"alg"=ODEAlg.AutoImplicit(), var"start"=0, var"stop"=1.8, var"abstol"=0.000001, var"reltol"=0.000001, var"saveat"=0.001, var"dtmax"=0, var"dt"=0, var"tstops"=[], var"automatic_discontinuity_detection"=false, var"optimize"=OptimizationLevel.Aggressive(), var"progress"=true, var"respecialize"=false, var"specialization"=SpecializationLevel.Despecialize(), var"verbose"=DEVerbosity.Standard(), var"log_file"="", var"maxiters"=0, var"inline_linear_sccs"=true, var"V_drop"=70, var"field_weakening"=true, var"flux_error"=0.05, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -43,6 +43,8 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   haskey(__overrides, "log_file") && (log_file = pop!(__overrides, "log_file"))
   haskey(__overrides, "maxiters") && (maxiters = pop!(__overrides, "maxiters"))
   haskey(__overrides, "inline_linear_sccs") && (inline_linear_sccs = pop!(__overrides, "inline_linear_sccs"))
+  haskey(__overrides, "V_drop") && (V_drop = pop!(__overrides, "V_drop"))
+  haskey(__overrides, "field_weakening") && (field_weakening = pop!(__overrides, "field_weakening"))
   haskey(__overrides, "flux_error") && (flux_error = pop!(__overrides, "flux_error"))
 
   ### Structural Parameters (functions)
@@ -112,8 +114,14 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   __local__inline_linear_sccs = inline_linear_sccs
   append!(__params, @parameters (inline_linear_sccs::Bool), [description = "Solve the model's linear algebraic loops inline during compilation. Turn this off if compilation fails because the equations have a cycle."])
   __dyad_seed_parameter!(__initial_conditions, __bindings, inline_linear_sccs, __local__inline_linear_sccs)
+  __local__V_drop = V_drop
+  append!(__params, @parameters (V_drop::Float64), [description = "Fall from 270 V, so the supply sags to 200 V"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, V_drop, __local__V_drop)
+  __local__field_weakening = field_weakening
+  append!(__params, @parameters (field_weakening::Bool))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, field_weakening, __local__field_weakening)
   __local__flux_error = flux_error
-  append!(__params, @parameters (flux_error::Float64))
+  append!(__params, @parameters (flux_error::Float64), [description = "Motor flux above the value that both controllers assume, as a fraction"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, flux_error, __local__flux_error)
 
   ### Final Parameters (assignments)
@@ -130,7 +138,7 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   ### Components
   # Subcomponent model of type FlightControlActuator.ElectromechanicalActuator
   __sub_model_overrides = __pop_subcomponent_overrides!(__overrides, "model")
-  push!(__systems, @named model = FlightControlActuator.ElectromechanicalActuator(; V_drop=Float64(70), field_weakening=true, flux_error=flux_error, __overrides = __sub_model_overrides))
+  push!(__systems, @named model = FlightControlActuator.ElectromechanicalActuator(; V_drop=V_drop, field_weakening=field_weakening, flux_error=flux_error, __overrides = __sub_model_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -188,6 +196,10 @@ export FluxErrorTransient__System
   var"maxiters"::Int = 0
   # Solve the model's linear algebraic loops inline during compilation. Turn this off if compilation fails because the equations have a cycle.
   var"inline_linear_sccs"::Bool = true
+  # Fall from 270 V, so the supply sags to 200 V
+  var"V_drop"::Float64 = 70
+  var"field_weakening"::Bool = true
+  # Motor flux above the value that both controllers assume, as a fraction
   var"flux_error"::Float64 = 0.05
   # Electromechanical flight-control actuator, from the DC supply to the control surface.
   # 
@@ -199,14 +211,14 @@ export FluxErrorTransient__System
   # `digital = false` is the continuous twin with the same gains and average delays, for loop
   # margins.
   var"model"::Union{Nothing, System} = FlightControlActuator.ElectromechanicalActuator(; name=:ElectromechanicalActuator)
-  __system::System = FluxErrorTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"dt"=var"dt", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file", var"maxiters"=var"maxiters", var"inline_linear_sccs"=var"inline_linear_sccs", var"flux_error"=var"flux_error")
+  __system::System = FluxErrorTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"dt"=var"dt", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file", var"maxiters"=var"maxiters", var"inline_linear_sccs"=var"inline_linear_sccs", var"V_drop"=var"V_drop", var"field_weakening"=var"field_weakening", var"flux_error"=var"flux_error")
 end
 
 function __dyad_base_analysis_spec(spec::FluxErrorTransient__Spec)
   overrides = Dict{SymbolicT, SymbolicT}()
   no_namespace_model = toggle_namespacing(spec.model, false)
-  push!(overrides, no_namespace_model.V_drop => 70)
-  push!(overrides, no_namespace_model.field_weakening => true)
+  push!(overrides, no_namespace_model.V_drop => spec.var"V_drop")
+  push!(overrides, no_namespace_model.field_weakening => spec.var"field_weakening")
   push!(overrides, no_namespace_model.flux_error => spec.var"flux_error")
   merge!(overrides, spec.__overrides)
   TransientAnalysisSpec(;

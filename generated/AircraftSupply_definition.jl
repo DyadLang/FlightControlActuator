@@ -11,7 +11,8 @@ Aircraft DC supply with an optional voltage sag.
 
 An ideal source holds `V_nominal`, falls by `V_drop` at `t_sag` and returns at `t_recover`.
 Each change is a ramp that takes `t_edge`. The source has no impedance, so the voltage
-doesn't depend on the current drawn.
+doesn't depend on the current drawn. The library has no DC source that
+sags and recovers.
 
 ## Parameters:
 

@@ -15,7 +15,7 @@ const CONTROLLER_CODE = normpath(@__DIR__, "..", "c")
 const CONTROLLER_PERIOD = 5e-4
 const CONTROLLER_INPUTS = (:x_ref, :v_ref, :x, :w, :v_dc)
 const CONTROLLER_OUTPUTS = (:i_d_ref, :i_q_ref)
-const CONTROLLER_SETTINGS = (:field_weakening, :w_pos, :w_speed, :v_max, :i_max, :k_screw, :J_total, :p, :Rs, :Ls, :psi_m)
+const CONTROLLER_SETTINGS = (:field_weakening, :w_pos, :w_speed, :v_max, :i_max, :k_screw, :J_total, :p, :Rs, :Ls, :psi_m, :m_max)
 
 # The compiled node lives in a newer world than this code
 _in_node_world(f, node, args...; kw...) = Base.invoke_in_world(node.world, f, args...; kw...)
@@ -153,14 +153,15 @@ controller_i_q(s::ControllerSession, done) = s.i_q_ref[]
 @register_symbolic controller_i_d(s::ControllerSession, done)::Real
 @register_symbolic controller_i_q(s::ControllerSession, done)::Real
 
-function GeneratedOuterController(; name, field_weakening, w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m)
+function GeneratedOuterController(; name, Ts, field_weakening, w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m, m_max)
+    Ts ≈ CONTROLLER_PERIOD || error("The C in c/ was generated for a period of $CONTROLLER_PERIOD s, not $Ts s. Change CONTROLLER_PERIOD and run scripts/generate_c.jl.")
     k = ShiftIndex(Clock(CONTROLLER_PERIOD))
     start = ShiftIndex(SynchToolkit.InitClock())
     t = t_nounits
     @variables x_ref(t) [input = true] v_ref(t) [input = true] x(t) [input = true]
     @variables w(t) [input = true] v_dc(t) [input = true]
     @variables i_d_ref(t) [output = true] i_q_ref(t) [output = true] ready(t) done(t)
-    values = [ifelse(field_weakening, 1.0, 0.0), w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m]
+    values = [ifelse(field_weakening, 1.0, 0.0), w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m, m_max]
     @parameters settings[1:length(CONTROLLER_SETTINGS)] = values
     @parameters (session::ControllerSession) = ControllerSession() [tunable = false]
     eqs = Equation[

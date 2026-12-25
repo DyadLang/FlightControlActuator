@@ -2,6 +2,6 @@ loop,supply_V,phase_margin_deg,gain_margin_dB,peak_sensitivity
 position,250.0,88.35,27.66,1.135
 position,270.0,88.35,27.66,1.135
 position,280.0,88.35,27.66,1.135
-speed,250.0,63.75,16.4,1.255
-speed,270.0,63.75,16.4,1.255
-speed,280.0,63.75,16.4,1.255
+speed,250.0,63.77,16.4,1.255
+speed,270.0,63.77,16.4,1.255
+speed,280.0,63.77,16.4,1.255

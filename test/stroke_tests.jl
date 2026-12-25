@@ -15,8 +15,11 @@ function solve_for(f, lo, hi)
     return lo
 end
 
-"Steady ram rate (mm/s) that the supply allows without field weakening."
-rate_limit(V_dc) = 1000 / SCREW * solve_for(w -> voltage(w, 0, I_Q) - 0.95V_dc / sqrt(3), 0, 2000)
+"Steady ram rate (mm/s) that the supply allows without field weakening, for the usable part `m` of the\nlinear modulation range and `turns` relative to the winding of the model."
+function rate_limit(V_dc; m = 0.95, turns = 1)
+    # Flux grows with the turns, resistance and inductance with their square
+    return 1000 / SCREW * solve_for(w -> turns * voltage(w, 0, I_Q) - m * V_dc / sqrt(3), 0, 2000)
+end
 
 "d-axis current that holds 100 mm/s with 98 % of the available voltage."
 weakening_current(V_dc) = solve_for(i -> voltage(0.1SCREW, i, I_Q) - 0.98 * 0.95V_dc / sqrt(3), -60, 0)
@@ -24,9 +27,10 @@ weakening_current(V_dc) = solve_for(i -> voltage(0.1SCREW, i, I_Q) - 0.98 * 0.95
 function check_run(r)
     m, s = symbolic_container(r), r.sol
     @test successful_retcode(s)
+    # This checks the clipping in the inverter model
     @test maximum(s[m.machine.motor.v_s] ./ s[m.machine.inverter.v_max]) <= 1 + 1e-9
     supply, load, loss, stored = s(s.t[end], idxs = [m.E_supply, m.E_load, m.E_loss, m.E_stored])
-    @test supply ≈ load + loss + stored rtol = 5e-3
+    @test supply ≈ load + loss + stored rtol = 1e-6
     @test s[m.x_mm][end] ≈ 52.5 atol = 0.05
     @test abs(s[m.surface.delta_deg][end]) < 31
     return s(0.9, idxs = m.rate_mm_s), m, s
@@ -36,6 +40,10 @@ end
     @test rate_limit(250) ≈ 102.6 atol = 0.1
     @test rate_limit(200) ≈ 81.7 atol = 0.1
     @test weakening_current(200) ≈ -21.5 atol = 0.1
+    # The other ways to recover the rate in the README
+    @test rate_limit(200; turns = 0.8) ≈ 102.6 atol = 0.1
+    @test rate_limit(200; m = 1.0) ≈ 86.1 atol = 0.1
+    @test rate_limit(200; m = 2sqrt(3) / pi) ≈ 95.1 atol = 0.1
 end
 
 @testset "Normal supply" begin
@@ -54,11 +62,8 @@ end
     rate, m, s = check_run(FCA.SagTransient())
     @test rate ≈ 82 atol = 3
     @test rate ≈ rate_limit(200) atol = 0.2
-    # With no field weakening, the back-EMF exceeds the voltage that is left. The motor brakes at
-    # just over its 40 A rating for about 1 ms, and stays below the rating after that.
-    i_s = s[m.machine.motor.i_s]
-    @test maximum(i_s) < 41
-    @test all(0.5 .< s.t[i_s .> 40] .< 0.504)
+    # With no field weakening, the back-EMF exceeds the voltage that is left, and the motor brakes
+    @test maximum(s[m.machine.motor.i_s]) <= 40
     copper = s(0.9, idxs = m.machine.motor.P_cu)
 
     rate, m, s = check_run(FCA.RecoveredTransient())
@@ -84,9 +89,31 @@ end
     end
 end
 
-@testset "A deeper sag degrades gradually" begin
+@testset "Deeper sags" begin
     # 170 V needs more current than the 35 A limit allows. The rate falls only a little.
     r = FCA.RecoveredTransient(V_drop = 100.0)
     m = symbolic_container(r)
     @test 97 < r.sol(0.9, idxs = m.rate_mm_s) < 100
+    # The lowest supplies that keep the current within the rating
+    for (analysis, V_drop) in ((FCA.SagTransient, 80.0), (FCA.RecoveredTransient, 110.0))
+        r = analysis(; V_drop)
+        @test maximum(r.sol[symbolic_container(r).machine.motor.i_s]) <= 40
+    end
+    # Below that, the back-EMF drives more current, but it doesn't run away
+    r = FCA.SagTransient(V_drop = 90.0)
+    m = symbolic_container(r)
+    @test 40 < maximum(r.sol[m.machine.motor.i_s]) < 60
+    @test minimum(r.sol(0.5:1e-4:1.0, idxs = m.rate_mm_s).u) > 50
+end
+
+@testset "Wrong magnet flux in both controllers" begin
+    for (flux_error, copper) in ((0.05, 221), (-0.05, 185))
+        r = FCA.FluxErrorTransient(; flux_error)
+        m, s = symbolic_container(r), r.sol
+        @test s(0.9, idxs = m.rate_mm_s) >= 98
+        @test maximum(s[m.machine.motor.i_s]) <= 40
+        @test s(0.9, idxs = m.machine.motor.P_cu) ≈ copper rtol = 0.03
+    end
+    r = FCA.FluxErrorTransient(flux_error = 0.10)
+    @test r.sol(0.9, idxs = symbolic_container(r).rate_mm_s) < 95
 end

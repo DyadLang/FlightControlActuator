@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   ContinuousOuterController(; name, Ts, field_weakening, w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m, i_q0, __overrides)
+   ContinuousOuterController(; name, Ts, field_weakening, w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m, m_max, i_q0, __overrides)
 
 Continuous twin of `DigitalOuterController`, for loop margins.
 
@@ -27,11 +27,12 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
 | `v_max`         | Ram speed limit                         | m/s  |   0.11 |
 | `i_max`         | Largest peak phase current reference                         | A  |   35 |
 | `k_screw`         | Motor turns in radians per metre of ram travel                         | --  |   2 * pi * 5 / 0.005 |
-| `J_total`         | Inertia at the motor shaft, including everything it moves                         | kg.m2  |   2.08e-4 |
+| `J_total`         | Inertia at the motor shaft, including everything it moves. The default is the actuator's value, rounded                         | kg.m2  |   2.1e-4 |
 | `p`         | Number of pole pairs                         | --  |   4 |
 | `Rs`         | Phase resistance                         | Ω  |   0.2 |
 | `Ls`         | Phase inductance                         | H  |   0.5e-3 |
 | `psi_m`         | Magnet flux linkage, peak                         | Wb  |   0.052 |
+| `m_max`         | Usable part of the linear modulation range, the same as in the current controller                         | --  |   0.95 |
 | `i_q0`         | Initial output of the speed loop                         | A  |   0 |
 
 ## Connectors
@@ -52,7 +53,7 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
 | `x_i`         | Integrator of the speed loop                         | A  |
 | `i_u`         | Current request before the limit                         | A  |
 """
-@component function ContinuousOuterController(; name = nothing, var"Ts"=0.0005, var"field_weakening"=false, var"w_pos"=2 * pi * 5, var"w_speed"=2 * pi * 40, var"v_max"=0.11, var"i_max"=Float64(35), var"k_screw"=2 * pi * 5 / 0.005, var"J_total"=0.000208, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"i_q0"=Float64(0), __overrides = Dict{String, Any}())
+@component function ContinuousOuterController(; name = nothing, var"Ts"=0.0005, var"field_weakening"=false, var"w_pos"=2 * pi * 5, var"w_speed"=2 * pi * 40, var"v_max"=0.11, var"i_max"=Float64(35), var"k_screw"=2 * pi * 5 / 0.005, var"J_total"=0.00021, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"m_max"=0.95, var"i_q0"=Float64(0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -83,6 +84,7 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
   haskey(__overrides, "Rs") && (Rs = pop!(__overrides, "Rs"))
   haskey(__overrides, "Ls") && (Ls = pop!(__overrides, "Ls"))
   haskey(__overrides, "psi_m") && (psi_m = pop!(__overrides, "psi_m"))
+  haskey(__overrides, "m_max") && (m_max = pop!(__overrides, "m_max"))
   haskey(__overrides, "i_q0") && (i_q0 = pop!(__overrides, "i_q0"))
 
   ### Structural Parameters (functions)
@@ -119,7 +121,7 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
   append!(__params, @parameters (k_screw::Real), [description = "Motor turns in radians per metre of ram travel"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, k_screw, __local__k_screw)
   __local__J_total = J_total
-  append!(__params, @parameters (J_total::Real), [description = "Inertia at the motor shaft, including everything it moves"])
+  append!(__params, @parameters (J_total::Real), [description = "Inertia at the motor shaft, including everything it moves. The default is the actuator's value, rounded"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, J_total, __local__J_total)
   __local__p = p
   append!(__params, @parameters (p::Real), [description = "Number of pole pairs"])
@@ -133,6 +135,9 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
   __local__psi_m = psi_m
   append!(__params, @parameters (psi_m::Real), [description = "Magnet flux linkage, peak"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, psi_m, __local__psi_m)
+  __local__m_max = m_max
+  append!(__params, @parameters (m_max::Real), [description = "Usable part of the linear modulation range, the same as in the current controller"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, m_max, __local__m_max)
   __local__i_q0 = i_q0
   append!(__params, @parameters (i_q0::Real), [description = "Initial output of the speed loop"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, i_q0, __local__i_q0)
@@ -176,7 +181,7 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
   push!(__systems, @named position_loop = FlightControlActuator.PositionLoop(; w_pos=w_pos, v_max=v_max, k_screw=k_screw, __overrides = __sub_position_loop_overrides))
   # Subcomponent weakening of type ElectricDriveComponents.FieldWeakeningReference
   __sub_weakening_overrides = __pop_subcomponent_overrides!(__overrides, "weakening")
-  push!(__systems, @named weakening = ElectricDriveComponents.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, __overrides = __sub_weakening_overrides))
+  push!(__systems, @named weakening = ElectricDriveComponents.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_weakening_overrides))
   # Subcomponent delay_d of type BlockComponents.Nonlinear.PadeDelay
   __sub_delay_d_overrides = __pop_subcomponent_overrides!(__overrides, "delay_d")
   push!(__systems, @named delay_d = BlockComponents.Nonlinear.PadeDelay(; n=2, delayTime=1.5 * Ts, __overrides = __sub_delay_d_overrides))

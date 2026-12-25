@@ -37,9 +37,16 @@ end
 "The recovered sag with motor flux 5 % above the value that the controller assumes."
 analysis FluxErrorTransient
   extends TransientAnalysis(stop = 1.8, abstol = 1e-6, reltol = 1e-6, saveat = 1e-3)
+  "Fall from 270 V, so the supply sags to 200 V"
+  parameter V_drop::Voltage = 70
+  parameter field_weakening::Boolean = true
+  "Motor flux above the value that both controllers assume, as a fraction"
   parameter flux_error::Real = 0.05
-  model = ElectromechanicalActuator(V_drop = 70, field_weakening = true, flux_error = flux_error)
+  model = ElectromechanicalActuator(V_drop = V_drop, field_weakening = field_weakening, flux_error = flux_error)
 end
+
+# The stroke of the step is the 0.1 m horn times 5 degrees in radians. The very high rate turns the
+# command into a step.
 
 "A 5 degree surface step with aerodynamic stiffness and no constant load."
 analysis SurfaceStepTransient

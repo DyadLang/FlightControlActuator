@@ -12,7 +12,7 @@ end
 function drive(dir; field_weakening, i_max)
     code = FCA.ControllerSession()
     settings = (; field_weakening, w_pos = 2pi * 5, w_speed = 2pi * 40, v_max = 0.11, i_max, k_screw = 2pi * 5 / 0.005,
-        J_total = 2.08e-4, p = 4, Rs = 0.2, Ls = 0.5e-3, psi_m = 0.052)
+        J_total = 2.1e-4, p = 4, Rs = 0.2, Ls = 0.5e-3, psi_m = 0.052, m_max = 0.95)
     FCA.begin_controller!(code, [Float64(settings[s]) for s in FCA.CONTROLLER_SETTINGS], FCA.compile_controller_code(dir))
     return map(0:3999) do n
         t = n * FCA.CONTROLLER_PERIOD
@@ -23,6 +23,10 @@ function drive(dir; field_weakening, i_max)
         FCA.step_controller!(code, x_ref, v_ref, x, w, 0.5 < t < 1.5 ? 200.0 : 270.0, 1.0)
         (code.i_d_ref[], code.i_q_ref[])
     end
+end
+
+@testset "The C runs only at the period it was generated for" begin
+    @test_throws "generated for a period" FCA.DigitalOuterController(name = :c, generated_c = true, Ts = 1e-3)
 end
 
 @testset "The committed C matches the Dyad source" begin

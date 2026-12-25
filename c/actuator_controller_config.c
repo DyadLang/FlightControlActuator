@@ -3,12 +3,13 @@
 
 Config actuator_controller_config(void) {
     Config config = {
-        .J_total = 0.000208,
+        .J_total = 0.00021,
         .Ls = 0.0005,
         .Rs = 0.2,
         .field_weakening = false,
         .i_max = 35.0,
         .k_screw = 6283.185307179586,
+        .m_max = 0.95,
         .p = 4.0,
         .psi_m = 0.052,
         .speed_pi_Ni = 0.9,
@@ -18,7 +19,6 @@ Config actuator_controller_config(void) {
         .w_pos = 31.41592653589793,
         .w_speed = 251.32741228718345,
         .weakening_k_v = 0.98,
-        .weakening_m_max = 0.95,
     };
     return config;
 }
@@ -38,6 +38,7 @@ void actuator_controller_configure(Config *config, const double *settings) {
     config->Rs = settings[8];
     config->Ls = settings[9];
     config->psi_m = settings[10];
+    config->m_max = settings[11];
 }
 
 size_t actuator_controller_config_size(void) { return sizeof(Config); }

@@ -13,10 +13,11 @@ component ElectromechanicalActuator
   supply = AircraftSupply(V_nominal = V_nominal, V_drop = V_drop, t_sag = t_sag, t_recover = t_recover) {^supply}
   ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
   command = StrokeCommand(x_start = x_start, t_accel = t_accel, stroke = stroke, rate = rate, t_start = t_start, with_feedforward = with_feedforward) {^command}
-  controller = ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, i_q0 = i_q0) {^controller}
-  machine = ElectricDriveComponents.CurrentControlledPMSM(digital = digital, with_delay = !digital, p = p, Rs = Rs, Ld = Ls, Lq = Ls, psi_m = psi_m * (1 + flux_error), J = J_motor, i_q0 = i_q0) {^machine}
+  controller = ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max, i_q0 = i_q0) {^controller}
+  machine = ElectricDriveComponents.CurrentControlledPMSM(digital = digital, with_delay = !digital, p = p, Rs = Rs, Ld = Ls, Lq = Ls, psi_m = psi_m * (1 + flux_error), psi_m_control = psi_m, m_max = m_max, J = J_motor, i_q0 = i_q0) {^machine}
   fixed = RotationalComponents.Components.Fixed() {^fixed}
   screw_drive = ElectricDriveComponents.LeadScrewDriveTrain(friction_law = ElectricDriveComponents.FrictionModel.Coulomb(tau_C = tau_friction, d = 0.0), gear_ratio = gear_ratio, lead = lead, J_screw = J_screw, m_carriage = m_ram, d_guide = 0) {^screw_drive}
+  "Unused load input of the screw drive: the load acts on the surface"
   no_ram_force = BlockComponents.Sources.Constant(k = 0) {^no_ram_force}
   ram_position = TranslationalComponents.Sensors.PositionSensor() {^ram_position}
   surface = ControlSurface(J = J_surface, r_horn = r_horn, k_attach = k_attach, K_aero = K_aero, delta = initial (x_start + travel0 - stretch0) / r_horn, w = initial v0 / r_horn) {^surface}
@@ -47,8 +48,10 @@ component ElectromechanicalActuator
   parameter Ls::Inductance = 0.5e-3
   "Magnet flux linkage, peak"
   parameter psi_m::MagneticFlux = 0.052
-  "Motor flux above the value that the outer controller assumes, as a fraction"
+  "Motor flux above the value that both controllers assume, as a fraction"
   parameter flux_error::Real = 0
+  "Usable part of the inverter's linear modulation range"
+  parameter m_max::Real = 0.95
   "Rotor inertia"
   parameter J_motor::MomentOfInertia = 2e-4
   "Motor speed over screw speed"
@@ -56,7 +59,7 @@ component ElectromechanicalActuator
   "Ram travel per screw turn"
   parameter lead::Length = 0.005
   "Screw inertia"
-  parameter J_screw::MomentOfInertia = 1e-6
+  parameter J_screw::MomentOfInertia = 6e-5
   "Ram mass"
   parameter m_ram::Dyad.Mass = 5
   "Surface inertia about the hinge"
@@ -199,5 +202,7 @@ point for loop margins: at standstill the smoothed friction would add damping th
 actuator doesn't have. The motor current balances the load and the screw friction.
 """
 component ElectromechanicalActuatorCruise
-  extends ElectromechanicalActuator(digital = false, with_energy = false, x_start = -rate * (0.9 - t_start - t_accel / 2), travel0 = rate * (0.9 - t_start - t_accel / 2), v0 = rate, stretch0 = F_load / k_attach, i_q0 = (F_load * lead / (2 * pi) + tau_friction) / (gear_ratio * 1.5 * p * psi_m))
+  extends ElectromechanicalActuator(digital = false, with_energy = false, x_start = -rate * (t_point - t_start - t_accel / 2), travel0 = rate * (t_point - t_start - t_accel / 2), v0 = rate, stretch0 = F_load / k_attach, i_q0 = (F_load * lead / (2 * pi) + tau_friction) / (gear_ratio * 1.5 * p * psi_m))
+  "Time of the operating point, `t` in the margin analyses"
+  parameter t_point::Time = 0.9
 end

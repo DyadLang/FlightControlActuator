@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   ElectromechanicalActuatorCruise(; name, digital, generated_c, with_energy, tau_friction, V_nominal, V_drop, t_sag, t_recover, field_weakening, p, Rs, Ls, psi_m, flux_error, J_motor, gear_ratio, lead, J_screw, m_ram, J_surface, r_horn, k_attach, i_rated, i_ref_max, F_load, K_aero, x_start, stroke, rate, t_start, t_accel, with_feedforward, travel0, v0, stretch0, i_q0, __overrides)
+   ElectromechanicalActuatorCruise(; name, digital, generated_c, with_energy, tau_friction, V_nominal, V_drop, t_sag, t_recover, field_weakening, p, Rs, Ls, psi_m, flux_error, m_max, J_motor, gear_ratio, lead, J_screw, m_ram, J_surface, r_horn, k_attach, i_rated, i_ref_max, F_load, K_aero, x_start, stroke, rate, t_start, t_accel, with_feedforward, travel0, v0, stretch0, i_q0, t_point, __overrides)
 
 The continuous twin in the middle of the stroke, at 100 mm/s against 20 kN. This is the operating
 point for loop margins: at standstill the smoothed friction would add damping that a moving
@@ -28,11 +28,12 @@ actuator doesn't have. The motor current balances the load and the screw frictio
 | `Rs`         | Phase resistance                         | Ω  |   0.2 |
 | `Ls`         | Phase inductance                         | H  |   0.5e-3 |
 | `psi_m`         | Magnet flux linkage, peak                         | Wb  |   0.052 |
-| `flux_error`         | Motor flux above the value that the outer controller assumes, as a fraction                         | --  |   0 |
+| `flux_error`         | Motor flux above the value that both controllers assume, as a fraction                         | --  |   0 |
+| `m_max`         | Usable part of the inverter's linear modulation range                         | --  |   0.95 |
 | `J_motor`         | Rotor inertia                         | kg.m2  |   2e-4 |
 | `gear_ratio`         | Motor speed over screw speed                         | --  |   5 |
 | `lead`         | Ram travel per screw turn                         | m  |   0.005 |
-| `J_screw`         | Screw inertia                         | kg.m2  |   1e-6 |
+| `J_screw`         | Screw inertia                         | kg.m2  |   6e-5 |
 | `m_ram`         | Ram mass                         | kg  |   5 |
 | `J_surface`         | Surface inertia about the hinge                         | kg.m2  |   3 |
 | `r_horn`         | Horn radius                         | m  |   0.1 |
@@ -41,16 +42,17 @@ actuator doesn't have. The motor current balances the load and the screw frictio
 | `i_ref_max`         | Largest current reference, 12.5 % under the rating to leave room for overshoot                         | A  |   0.875 * i_rated |
 | `F_load`         | Load force referred to the ram, positive opposing extension                         | N  |   20e3 |
 | `K_aero`         | Aerodynamic hinge stiffness                         | N.m/rad  |   0 |
-| `x_start`         | Ram position before the move, 0 at neutral                         | m  |   -(rate * (0...accel / 2)) |
+| `x_start`         | Ram position before the move, 0 at neutral                         | m  |   -(rate * (t...accel / 2)) |
 | `stroke`         | Commanded ram travel                         | m  |   0.105 |
 | `rate`         | Commanded ram speed                         | m/s  |   0.1 |
 | `t_start`         | Start of the move                         | s  |   0.2 |
 | `t_accel`         | Time to reach the commanded speed                         | s  |   0.05 |
 | `with_feedforward`         | Sends the commanded speed to the controller as well                         | --  |   true |
-| `travel0`         | Travel already made at the start, from `x_start`                         | m  |   rate * (0.9..._accel / 2) |
+| `travel0`         | Travel already made at the start, from `x_start`                         | m  |   rate * (t_p..._accel / 2) |
 | `v0`         | Initial ram speed                         | m/s  |   rate |
 | `stretch0`         | Initial stretch of the attachment                         | m  |   F_load / k_attach |
 | `i_q0`         | Initial quadrature-axis current                         | A  |   (F_load * l... p * psi_m) |
+| `t_point`         | Time of the operating point, `t` in the margin analyses                         | s  |   0.9 |
 
 ## Variables
 
@@ -67,7 +69,7 @@ actuator doesn't have. The motor current balances the load and the screw frictio
 | `E_loss`         | Energy lost in the windings, the screw and the attachment                         | J  |
 | `E_stored`         | Energy stored in moving parts, windings and the attachment                         | J  |
 """
-@component function ElectromechanicalActuatorCruise(; name = nothing, var"digital"=false, var"generated_c"=false, var"with_energy"=false, var"tau_friction"=1.8, var"V_nominal"=Float64(270), var"V_drop"=Float64(0), var"t_sag"=0.5, var"t_recover"=Float64(1000000.0), var"field_weakening"=false, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"flux_error"=Float64(0), var"J_motor"=0.0002, var"gear_ratio"=Float64(5), var"lead"=0.005, var"J_screw"=0.000001, var"m_ram"=Float64(5), var"J_surface"=Float64(3), var"r_horn"=0.1, var"k_attach"=Float64(20000000.0), var"i_rated"=Float64(40), var"F_load"=Float64(20000.0), var"K_aero"=Float64(0), var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"t_accel"=0.05, var"with_feedforward"=true, var"i_ref_max"=nothing, var"stretch0"=nothing, var"i_q0"=nothing, var"v0"=nothing, var"x_start"=nothing, var"travel0"=nothing, __overrides = Dict{String, Any}())
+@component function ElectromechanicalActuatorCruise(; name = nothing, var"digital"=false, var"generated_c"=false, var"with_energy"=false, var"tau_friction"=1.8, var"V_nominal"=Float64(270), var"V_drop"=Float64(0), var"t_sag"=0.5, var"t_recover"=Float64(1000000.0), var"field_weakening"=false, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"flux_error"=Float64(0), var"m_max"=0.95, var"J_motor"=0.0002, var"gear_ratio"=Float64(5), var"lead"=0.005, var"J_screw"=0.00006, var"m_ram"=Float64(5), var"J_surface"=Float64(3), var"r_horn"=0.1, var"k_attach"=Float64(20000000.0), var"i_rated"=Float64(40), var"F_load"=Float64(20000.0), var"K_aero"=Float64(0), var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"t_accel"=0.05, var"with_feedforward"=true, var"t_point"=0.9, var"i_ref_max"=nothing, var"stretch0"=nothing, var"i_q0"=nothing, var"v0"=nothing, var"x_start"=nothing, var"travel0"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -100,6 +102,7 @@ actuator doesn't have. The motor current balances the load and the screw frictio
   haskey(__overrides, "Ls") && (Ls = pop!(__overrides, "Ls"))
   haskey(__overrides, "psi_m") && (psi_m = pop!(__overrides, "psi_m"))
   haskey(__overrides, "flux_error") && (flux_error = pop!(__overrides, "flux_error"))
+  haskey(__overrides, "m_max") && (m_max = pop!(__overrides, "m_max"))
   haskey(__overrides, "J_motor") && (J_motor = pop!(__overrides, "J_motor"))
   haskey(__overrides, "gear_ratio") && (gear_ratio = pop!(__overrides, "gear_ratio"))
   haskey(__overrides, "lead") && (lead = pop!(__overrides, "lead"))
@@ -116,6 +119,7 @@ actuator doesn't have. The motor current balances the load and the screw frictio
   haskey(__overrides, "t_start") && (t_start = pop!(__overrides, "t_start"))
   haskey(__overrides, "t_accel") && (t_accel = pop!(__overrides, "t_accel"))
   haskey(__overrides, "with_feedforward") && (with_feedforward = pop!(__overrides, "with_feedforward"))
+  haskey(__overrides, "t_point") && (t_point = pop!(__overrides, "t_point"))
   haskey(__overrides, "i_ref_max") && (i_ref_max = pop!(__overrides, "i_ref_max"))
   haskey(__overrides, "stretch0") && (stretch0 = pop!(__overrides, "stretch0"))
   haskey(__overrides, "i_q0") && (i_q0 = pop!(__overrides, "i_q0"))
@@ -128,8 +132,8 @@ actuator doesn't have. The motor current balances the load and the screw frictio
   isnothing(stretch0) && (stretch0 = F_load / k_attach)
   isnothing(i_q0) && (i_q0 = (F_load * lead / (2 * pi) + tau_friction) / (gear_ratio * 1.5 * p * psi_m))
   isnothing(v0) && (v0 = rate)
-  isnothing(x_start) && (x_start = -(rate * (0.9 - t_start - t_accel / 2)))
-  isnothing(travel0) && (travel0 = rate * (0.9 - t_start - t_accel / 2))
+  isnothing(x_start) && (x_start = -(rate * (t_point - t_start - t_accel / 2)))
+  isnothing(travel0) && (travel0 = rate * (t_point - t_start - t_accel / 2))
 
   ### Structural Parameters (functions)
 
@@ -174,8 +178,11 @@ actuator doesn't have. The motor current balances the load and the screw frictio
   append!(__params, @parameters (psi_m::Real), [description = "Magnet flux linkage, peak"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, psi_m, __local__psi_m)
   __local__flux_error = flux_error
-  append!(__params, @parameters (flux_error::Real), [description = "Motor flux above the value that the outer controller assumes, as a fraction"])
+  append!(__params, @parameters (flux_error::Real), [description = "Motor flux above the value that both controllers assume, as a fraction"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, flux_error, __local__flux_error)
+  __local__m_max = m_max
+  append!(__params, @parameters (m_max::Real), [description = "Usable part of the inverter's linear modulation range"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, m_max, __local__m_max)
   __local__J_motor = J_motor
   append!(__params, @parameters (J_motor::Real), [description = "Rotor inertia"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, J_motor, __local__J_motor)
@@ -242,6 +249,9 @@ actuator doesn't have. The motor current balances the load and the screw frictio
   __local__i_q0 = i_q0
   append!(__params, @parameters (i_q0::Real), [description = "Initial quadrature-axis current"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, i_q0, __local__i_q0)
+  __local__t_point = t_point
+  append!(__params, @parameters (t_point::Real), [description = "Time of the operating point, `t` in the margin analyses"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, t_point, __local__t_point)
 
   ### Final Parameters (assignments)
   __bindings[k_screw] = 2 * pi * gear_ratio / lead
@@ -326,10 +336,10 @@ actuator doesn't have. The motor current balances the load and the screw frictio
   push!(__systems, @named command = FlightControlActuator.StrokeCommand(; x_start=x_start, t_accel=t_accel, stroke=stroke, rate=rate, t_start=t_start, with_feedforward=with_feedforward, __overrides = __sub_command_overrides))
   # Subcomponent controller of type FlightControlActuator.ActuatorController
   __sub_controller_overrides = __pop_subcomponent_overrides!(__overrides, "controller")
-  push!(__systems, @named controller = FlightControlActuator.ActuatorController(; digital=digital, generated_c=generated_c, field_weakening=field_weakening, i_max=i_ref_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, i_q0=i_q0, __overrides = __sub_controller_overrides))
+  push!(__systems, @named controller = FlightControlActuator.ActuatorController(; digital=digital, generated_c=generated_c, field_weakening=field_weakening, i_max=i_ref_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, i_q0=i_q0, __overrides = __sub_controller_overrides))
   # Subcomponent machine of type ElectricDriveComponents.CurrentControlledPMSM
   __sub_machine_overrides = __pop_subcomponent_overrides!(__overrides, "machine")
-  push!(__systems, @named machine = ElectricDriveComponents.CurrentControlledPMSM(; digital=digital, with_delay=!digital, p=p, Rs=Rs, Ld=Ls, Lq=Ls, psi_m=psi_m * (1 + flux_error), J=J_motor, i_q0=i_q0, __overrides = __sub_machine_overrides))
+  push!(__systems, @named machine = ElectricDriveComponents.CurrentControlledPMSM(; digital=digital, with_delay=!digital, p=p, Rs=Rs, Ld=Ls, Lq=Ls, psi_m=psi_m * (1 + flux_error), psi_m_control=psi_m, m_max=m_max, J=J_motor, i_q0=i_q0, __overrides = __sub_machine_overrides))
   # Subcomponent fixed of type RotationalComponents.Components.Fixed
   __sub_fixed_overrides = __pop_subcomponent_overrides!(__overrides, "fixed")
   push!(__systems, @named fixed = RotationalComponents.Components.Fixed(; __overrides = __sub_fixed_overrides))
