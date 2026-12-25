@@ -1,15 +1,15 @@
 Test Summary:     | Pass  Total  Time
-Hand calculations |    6      6  0.2s
+Hand calculations |    7      7  0.2s
 Test Summary: | Pass  Total     Time
-Normal supply |   20     20  2m21.3s
+Normal supply |   20     20  2m51.9s
 Test Summary: | Pass  Total   Time
-Sag to 200 V  |   19     19  36.1s
+Sag to 200 V  |   19     19  51.7s
 Test Summary:                      | Pass  Total   Time
-The supply returns during the move |   16     16  31.5s
-Test Summary: | Pass  Total   Time
-Deeper sags   |    5      5  58.6s
-Test Summary:                         | Pass  Total   Time
-Wrong magnet flux in both controllers |    7      7  44.7s
+The supply returns during the move |   16     16  52.7s
+Test Summary: | Pass  Total     Time
+Deeper sags   |    5      5  1m12.0s
+Test Summary:                         | Pass  Total     Time
+Wrong magnet flux in both controllers |    8      8  1m21.0s
 Test Summary:                                  | Pass  Total     Time
 Generated C flies the sag like the Dyad blocks |    2      2  3m33.0s
 Test Summary:                                      | Pass  Total  Time

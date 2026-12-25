@@ -15,7 +15,7 @@ At 200 V the inverter runs out of voltage and the actuator slows down. Field wea
 
 **The motor winding decides this result.** The magnet flux of 0.052 Wb is a design choice. It just meets the rate at 250 V, so a loss of rate at 200 V is expected. A winding with 18 % fewer turns wouldn't slow down at 200 V.
 
-The command moves the surface from −30° to +30°. Under load the attachment flexes, and the surface ends at 29.5°. The steady rate is read at 0.9 s, 0.4 s after the sag starts. The ram speeds up in 50 ms and overshoots to 106.8 mm/s, below the controller's 110 mm/s limit. Numbers from runs are in `runs/run_record.json`. Numbers marked as hand calculations are in `test/stroke_tests.jl`.
+The command moves the surface from −30° to +30°. Under load the attachment flexes, and the surface ends at 29.5°. The steady rate is read at 0.9 s, 0.4 s after the sag starts. The ram speeds up in 50 ms and overshoots to 106.8 mm/s, below the controller's 110 mm/s limit. The result tables come from `runs/run_record.json`. The main hand calculations are in `test/stroke_tests.jl`.
 
 ### How deep can the sag be?
 
@@ -29,9 +29,9 @@ The command moves the surface from −30° to +30°. Under load the attachment f
 | 160 V | 65.1 mm/s | **68.5 A** | 91.4 mm/s | −33.1 A | 368 W | 37.0 A |
 | 150 V | 60.9 mm/s | **77.3 A** | 85.5 mm/s | −33.1 A | 368 W | **40.3 A** |
 
-**Use the model down to 190 V without field weakening, and down to 160 V with it.** Below that, the current passes the 40 A rating when the supply falls (bold), and a real drive would trip. With field weakening, the rate holds down to about 175 V. Below that, the 35 A limit on the current reference is reached, and the rate falls gradually.
+**Use the model down to 200 V without field weakening, and down to 170 V with it.** In deeper sags the current reaches the 40 A rating when the supply falls, or passes it (bold), and a real drive would trip. With field weakening, the rate holds down to about 175 V. Below that, the 35 A limit on the current reference is reached, and the rate falls gradually.
 
-The peak currents also depend on how fast the supply falls, 1 ms here, and on how the controller shares the voltage between the two axes.
+The peak currents depend on how fast the supply falls, 1 ms here. A faster fall gives higher peaks. They also depend on how the controller shares the voltage between the two axes.
 
 ### Other ways to recover the rate
 
@@ -109,7 +109,7 @@ julia +dyad-3.6.0 --project=. scripts/generate_c.jl
 
 The hand calculations use the same d/q equations as the model, solved separately. They check the implementation, not the equations or real hardware. The same is true of the energy balance. We found no public measurement of an actuator during a supply sag.
 
-**If the controllers have the wrong motor data.** Field weakening is computed from motor data, without feedback from the voltage. With 5 % more magnet flux than both controllers assume, the rate at 200 V still holds at 100.0 mm/s, but the drive then uses all of its voltage and copper loss rises to 221 W. With 10 % more, the rate falls to 88 mm/s. Production drives usually add a voltage feedback loop for this.
+**If the controllers have the wrong motor data.** Field weakening is computed from motor data, without feedback from the voltage. With 5 % more magnet flux than both controllers assume, the rate at 200 V still holds at 100.0 mm/s, but the drive then uses all of its voltage and copper loss rises to 221 W. With 10 % more, the rate falls to 88 mm/s. In a deeper sag to 180 V, 5 % more is already enough to lower it, to 94 mm/s. Production drives usually add a voltage feedback loop for this.
 
 **One criterion isn't met as written.** The voltage command should never exceed the inverter limit. When the supply falls 70 V in 1 ms, the controller still uses a voltage sample from before the fall, so the command passes the limit by 3.5 % for less than 1 ms. The inverter clips it, and the motor voltage never exceeds the limit. The peak motor current stays below the 40 A rating in every case at 200 V.
 

@@ -42,6 +42,7 @@ end
     @test weakening_current(200) ≈ -21.5 atol = 0.1
     # The other ways to recover the rate in the README
     @test rate_limit(200; turns = 0.8) ≈ 102.6 atol = 0.1
+    @test rate_limit(200; turns = 0.82) ≈ 100 atol = 0.1
     @test rate_limit(200; m = 1.0) ≈ 86.1 atol = 0.1
     @test rate_limit(200; m = 2sqrt(3) / pi) ≈ 95.1 atol = 0.1
 end
@@ -115,5 +116,7 @@ end
         @test s(0.9, idxs = m.machine.motor.P_cu) ≈ copper rtol = 0.03
     end
     r = FCA.FluxErrorTransient(flux_error = 0.10)
-    @test r.sol(0.9, idxs = symbolic_container(r).rate_mm_s) < 95
+    @test r.sol(0.9, idxs = symbolic_container(r).rate_mm_s) ≈ 88 atol = 1
+    r = FCA.FluxErrorTransient(flux_error = 0.05, V_drop = 90.0)
+    @test r.sol(0.9, idxs = symbolic_container(r).rate_mm_s) ≈ 94 atol = 1
 end
