@@ -15,7 +15,9 @@
   "0.5 ms": "sample time of the C code, README",
   "0.000001°": "limit above the saved difference of 1.6e-8 degrees, runs/generated_c.metrics.json",
   "18 %": "hand calculation, test/stroke_tests.jl and README",
-  "0.9 s": "time of the steady reading, dyad/analyses.dyad"
+  "0.9 s": "time of the steady reading, dyad/analyses.dyad",
+  "MIL-STD-704F": "name of the standard, README",
+  "704": "name of the standard, README"
  },
  "slides": [
   {
@@ -25,6 +27,31 @@
    "presenter": "Dyad technical demonstration",
    "model": "ElectromechanicalActuator",
    "alt": "Dyad model of a flight-control actuator"
+  },
+  {
+   "type": "problem",
+   "eyebrow": "Motivation",
+   "title": "Ram rate of an actuator during a supply voltage sag",
+   "problem": "An electromechanical actuator moves a flight-control surface. The motor voltage increases with the ram rate. During a supply voltage sag, the necessary motor voltage can be more than the available voltage. The ram rate then decreases.",
+   "relation": {
+    "expr": "v_q = R_s i_q + ω_e ψ_m",
+    "say": "Motor voltage v_q with no d-axis current, from resistance R_s, torque current i_q, electrical speed ω_e and magnet flux ψ_m."
+   },
+   "requirement": "The ram rate must stay at 100 mm/s with a 20 kN load when the supply voltage decreases from 270 V to 200 V.",
+   "why": [
+    {
+     "name": "A low surface rate adds phase lag",
+     "say": "If the surface is slower than the command, the stability margin of the flight-control loop decreases."
+    },
+    {
+     "name": "The supply voltage is not constant",
+     "say": "MIL-STD-704F defines limits for abnormal voltage transients on a 270 V system."
+    },
+    {
+     "name": "A recovery method can increase the motor loss",
+     "say": "Field weakening adds d-axis current. The additional current heats the motor."
+    }
+   ]
   },
   {
    "type": "intro",
