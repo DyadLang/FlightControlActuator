@@ -21,28 +21,26 @@
   {
    "type": "title",
    "title": "Keep the actuator rate when the supply sags",
-   "subtitle": "A Dyad overview with a flight-control actuator",
-   "chart": {
-    "xlabel": "Time (s)",
-    "ylabel": "Ram rate (mm/s)",
-    "ymin": 0,
-    "ymax": 120,
-    "series": [
-     {
-      "run": "recovered",
-      "x": "time_s",
-      "y": "rate_mm_s",
-      "label": "With field weakening"
-     },
-     {
-      "run": "sag",
-      "x": "time_s",
-      "y": "rate_mm_s",
-      "label": "Without",
-      "muted": true
-     }
-    ]
-   }
+   "subtitle": "A flight-control actuator in Dyad",
+   "image": "media/diagrams/ElectromechanicalActuator.png",
+   "alt": "Diagram of the actuator model",
+   "intro": [
+    {
+     "name": "The model",
+     "say": [
+      "A 270 V supply, a motor with its controller, a screw drive and a control surface."
+     ]
+    },
+    {
+     "name": "The analyses",
+     "say": [
+      "A full stroke at 270 V",
+      "A supply sag to 200 V, with field weakening off and on",
+      "A sweep of the sag depth",
+      "The controller as C code"
+     ]
+    }
+   ]
   },
   {
    "type": "product",
@@ -459,12 +457,13 @@
   },
   {
    "type": "next",
-   "eyebrow": "Your turn",
-   "question": "Which actuator must keep its rate on a low supply?",
+   "eyebrow": "Conclusion",
+   "question": "Field weakening keeps the full rate down to 180 V",
    "points": [
-    "Send the motor data, the load, the rate and the supply limits",
-    "On the next call, run the sag in Dyad and read the rate and the current",
-    "Best test: an actuator with bench results, and an error limit that we agree first"
+    "At 200 V, the rate falls from {{rated.steady_rate|0}} to {{sag.steady_rate|0}} mm/s. The cause is the voltage limit of the motor.",
+    "Field weakening gives {{recovered.steady_rate|0}} mm/s again. The copper loss increases from {{sag.steady_copper_loss|0}} W to {{recovered.steady_copper_loss|0}} W.",
+    "Below 180 V, the rate falls again. At 170 V, it is {{sweep.rate_170V_weakened|0}} mm/s.",
+    "The model does not include the motor temperature. Do a check for long sags."
    ]
   }
  ]
