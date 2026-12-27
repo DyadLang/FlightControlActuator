@@ -14,7 +14,8 @@
   "230 V": "input of the sweep",
   "0.5 ms": "sample time of the C code, README",
   "0.000001°": "limit above the saved difference of 1.6e-8 degrees, runs/generated_c.metrics.json",
-  "18 %": "hand calculation, test/stroke_tests.jl and README"
+  "18 %": "hand calculation, test/stroke_tests.jl and README",
+  "0.9 s": "time of the steady reading, dyad/analyses.dyad"
  },
  "slides": [
   {
@@ -215,10 +216,9 @@
    ]
   },
   {
-   "type": "result",
-   "eyebrow": "Effect of field weakening",
-   "title": "Field weakening restores the ram rate at 200 V",
-   "start": 1,
+   "type": "live",
+   "eyebrow": "Live demonstration",
+   "title": "Effect of field weakening at a 200 V supply",
    "chart": {
     "xlabel": "Time (s)",
     "ylabel": "Ram rate (mm/s)",
@@ -226,32 +226,8 @@
     "ymax": 120,
     "variants": [
      {
-      "label": "270 V",
-      "say": "The ram rate agrees with the command of 100 mm/s.",
-      "metrics": [
-       {
-        "value": "{{rated.steady_rate|1}}",
-        "label": "Steady ram rate",
-        "unit": "mm/s"
-       },
-       {
-        "value": "{{rated.steady_copper_loss|0}}",
-        "label": "Motor copper loss",
-        "unit": "W"
-       }
-      ],
-      "series": [
-       {
-        "run": "rated",
-        "x": "time_s",
-        "y": "rate_mm_s",
-        "label": "270 V"
-       }
-      ]
-     },
-     {
-      "label": "200 V, off",
-      "say": "The supply voltage decreases during the stroke. The ram rate decreases.",
+      "label": "Before",
+      "say": "The ram rate is less than the command.",
       "metrics": [
        {
         "value": "{{sag.steady_rate|1}}",
@@ -281,8 +257,8 @@
       ]
      },
      {
-      "label": "200 V, on",
-      "say": "The ram rate returns to the command. The motor copper loss increases.",
+      "label": "After",
+      "say": "The ram rate returns to the command.",
       "metrics": [
        {
         "value": "{{recovered.steady_rate|1}}",
@@ -312,7 +288,9 @@
       ]
      }
     ]
-   }
+   },
+   "form": "agent",
+   "action": "In FlightControlActuator, run the transient analysis SagTransient. Set field_weakening to true and run the analysis again. For each run, report the ram rate and the motor copper loss at 0.9 s. Plot the two ram rates."
   },
   {
    "type": "result",
