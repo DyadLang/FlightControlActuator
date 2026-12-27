@@ -15,7 +15,7 @@ At 200 V the inverter runs out of voltage and the actuator slows down. Field wea
 
 **The motor winding decides this result.** The magnet flux of 0.052 Wb is a design choice. It just meets the rate at 250 V, so a loss of rate at 200 V is expected. With 0.8 times the turns, the actuator doesn't slow down at 200 V. See [other ways](#other-ways-to-recover-the-rate).
 
-The command moves the surface from −30° to +30°. Under load the attachment flexes, and the surface ends at 29.5°. The steady rate is read at 0.9 s, 0.4 s after the sag starts. The ram speeds up in 50 ms and overshoots to 106.8 mm/s, below the controller's 110 mm/s limit. The result tables come from `runs/run_record.json`. The main hand calculations are in `test/stroke_tests.jl`.
+The command moves the surface from −30° to +30°. Under load the attachment flexes, and the surface ends at 29.5°. The steady rate is read at 0.9 s, 0.4 s after the sag starts. The ram speeds up in 50 ms and overshoots to 106.8 mm/s, below the controller's 110 mm/s limit. The result tables come from `runs/run_record.json`.
 
 ### How deep can the sag be?
 
@@ -44,7 +44,7 @@ The peak currents depend on how fast the supply falls, 1 ms here. A faster fall 
   | 0.8 | 100.0 mm/s | 39 W | 14.2 A |
 
   With 0.8 times the turns, the motor runs cooler in the sag than with field weakening, at 39 W instead of 178 W. But it's a new motor. It needs 25 % more current for the same torque, also at 270 V, and gives 20 % less torque at 40 A.
-- **More of the inverter's voltage.** The controller uses 95 % of the linear range. All of it gives 86 mm/s, and six-step operation gives 95 mm/s, by hand calculation. Neither is enough alone.
+- **More of the inverter's voltage.** The controller uses 95 % of the linear range. All of it gives 86 mm/s, and six-step operation gives 95 mm/s, estimated from the motor equations. Neither is enough alone.
 
 Field weakening needs no new hardware, and it also covers sags that are too deep for the 0.8-turn winding.
 
@@ -103,18 +103,14 @@ julia +dyad-3.6.0 --project=. scripts/generate_c.jl
 
 `RecoveredGeneratedCTransient` compiles the C and runs it inside the actuator model, once per 0.5 ms tick. It needs a C compiler (`cc`, or the one in `CC`). The 20 kHz current controller isn't exported.
 
-## What was checked
+## Comparison with published data
 
-| Result | Checked against |
-|---|---|
-| Rate at 200 V: 81.7 mm/s | Hand calculation from the d/q equations: 81.7 mm/s |
-| d-axis current for recovery: −21.5 A | Hand calculation from the d/q equations: −21.5 A |
-| Highest torque inside both limits | Grid search, in the ElectricDriveComponents tests |
-| Motor equations | Another open-source simulator, in the ElectricDriveComponents tests |
-| Energy over the stroke | Supply energy equals load, loss and stored energy within 10⁻⁶ % |
-| Actuator size | NASA flight-test report, below. Same voltage and stroke, with a third of its maximum load |
+| | This model | Published |
+|---|---|---|
+| Supply voltage and stroke | 270 V, 105 mm | The same in the NASA flight-test report, below |
+| Load | 20 kN | About a third of the maximum load of that actuator |
 
-The hand calculations use the same d/q equations as the model, solved separately. They check the implementation, not the equations or real hardware. The same is true of the energy balance. We found no public measurement of an actuator during a supply sag.
+This shows that the sizes are realistic. It doesn't validate the rate during a sag: we found no public measurement of an actuator during a supply sag. The automated tests check only that the equations are implemented correctly.
 
 **If the controllers have the wrong motor data.** Field weakening is computed from motor data, without feedback from the voltage. With 5 % more magnet flux than both controllers assume, the rate at 200 V still holds at 100.0 mm/s, but the drive then uses all of its voltage and copper loss rises to 221 W. With 10 % more, the rate falls to 88 mm/s. In a deeper sag to 180 V, 5 % more is already enough to lower it, to 94 mm/s. Production drives usually add a voltage feedback loop for this.
 
@@ -154,4 +150,4 @@ PWM ripple, inverter losses, iron loss, supply impedance, motor heating, backlas
 
 ## Slides
 
-`deck/deck.html` opens in a browser and works offline. `deck/deck.pdf` is a copy. After `scripts/run_record.py`, run `scripts/deck_data.py` to add the separate calculation on the proof slide.
+`deck/deck.html` opens in a browser and works offline. `deck/deck.pdf` is a copy. After `scripts/run_record.py`, run `scripts/deck_data.py` to split the sweep for the charts.

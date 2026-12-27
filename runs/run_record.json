@@ -1642,22 +1642,6 @@
     "field_weakening": true
    },
    "metrics": {}
-  },
-  {
-   "id": "hand_calculation",
-   "csv": "hand_calculation.csv",
-   "kind": "reference",
-   "inputs": {},
-   "metrics": {
-    "largest_difference": {
-     "value": 0.02282050146976644,
-     "unit": "mm/s"
-    },
-    "rate_200V": {
-     "value": 81.72273192785141,
-     "unit": "mm/s"
-    }
-   }
   }
  ],
  "models": [

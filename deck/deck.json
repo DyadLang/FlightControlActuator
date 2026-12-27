@@ -20,7 +20,9 @@
   "25 %": "1/0.8: current for the same torque with 0.8 times the flux",
   "1.0, 0.9 and 0.8": "inputs of the runs",
   "0.8": "input of the run",
-  "5 %": "flux_error, input of the run"
+  "5 %": "flux_error, input of the run",
+  "105 mm": "stroke, NASA report, README",
+  "20010039533": "number of the NASA report"
  },
  "slides": [
   {
@@ -93,7 +95,6 @@
       "sweep",
       "sweep_off",
       "sweep_on",
-      "hand_calculation",
       "flux_error_180V"
      ]
     },
@@ -445,17 +446,22 @@
   },
   {
    "type": "proof",
-   "eyebrow": "Verification",
-   "title": "Independent calculation of the ram rate",
+   "eyebrow": "Data and limits",
+   "title": "Source of the actuator data and limits of the analysis",
    "metrics": [
     {
-     "value": "{{hand_calculation.largest_difference|2}}",
-     "label": "Maximum difference, 150 V to 230 V",
-     "unit": "mm/s"
+     "value": "270 V",
+     "unit": "",
+     "label": "Supply voltage, as in the NASA flight test"
+    },
+    {
+     "value": "105 mm",
+     "unit": "",
+     "label": "Ram stroke, as in the NASA flight test"
     }
    ],
-   "reference": "A Python program with the same motor equations and no Dyad code.",
-   "limits": "The comparison is for field weakening off. No hardware test data. The motor data are examples. With 5 % more magnet flux than the controller data, the rate at 180 V is {{flux_error_180V.steady_rate|0}} mm/s.",
+   "reference": "NASA flight-test report NTRS 20010039533 for the size. MIL-STD-704F for the supply limits.",
+   "limits": "No measured data for a voltage sag. The motor data are examples. With 5 % more magnet flux than the controller data, the rate at 180 V is {{flux_error_180V.steady_rate|0}} mm/s.",
    "chart": {
     "xlabel": "Supply voltage during the sag (V)",
     "ylabel": "Steady ram rate (mm/s)",
@@ -466,14 +472,13 @@
       "run": "sweep_off",
       "x": "supply_V",
       "y": "rate_mm_s",
-      "label": "Dyad, field weakening off"
+      "label": "Field weakening off"
      },
      {
-      "run": "hand_calculation",
+      "run": "sweep_on",
       "x": "supply_V",
       "y": "rate_mm_s",
-      "label": "Python calculation",
-      "points_only": true
+      "label": "Field weakening on"
      }
     ]
    }
