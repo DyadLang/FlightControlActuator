@@ -144,3 +144,7 @@ PWM ripple, inverter losses, iron loss, supply impedance, motor heating, backlas
 
 - Jensen, Jenney, Raymond and Dawson, *Flight Test Experience with an Electromechanical Actuator on the F-18 Systems Research Aircraft*, NASA, [NTRS 20010039533](https://ntrs.nasa.gov/citations/20010039533). Used only to check that the sizes are realistic.
 - MIL-STD-704F, *Aircraft Electric Power Characteristics*.
+
+## Slides
+
+`deck/deck.html` opens in a browser and works offline. `deck/deck.pdf` is a copy. After `scripts/run_record.py`, run `scripts/deck_data.py` to add the separate calculation on the proof slide.

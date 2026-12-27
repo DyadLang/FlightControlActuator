@@ -58,4 +58,7 @@ if git("status", "--porcelain"):
     print("WARNING: ElectricDriveComponents has changes that aren't committed")
 record = {"dyad_version": kernel, "library_commit": git("rev-parse", "HEAD"), "library_clean": not git("status", "--porcelain"), "platform": platform.system(), "date": datetime.date.today().isoformat(),
           "tests": tests, "acceptance": acceptance, "runs": runs, "models": models}
+for m in models:
+    m["screenshots"] = next((o["screenshots"] for o in old.get("models", []) if o["id"] == m["id"]), [])
 (RUNS / "run_record.json").write_text(json.dumps(record, indent=1) + "\n")
+print("Now run scripts/deck_data.py, which adds the data that only the deck needs")

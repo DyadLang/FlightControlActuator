@@ -1293,6 +1293,42 @@
    "model": "ElectromechanicalActuatorCruise",
    "csv": "margins.csv",
    "model_hash": "b57be2958488165e3a75d57ca168ce23d8dd2aeeb9455293043a623c34015213"
+  },
+  {
+   "id": "sweep_off",
+   "csv": "sweep_off.csv",
+   "model": "ElectromechanicalActuator",
+   "model_hash": "b57be2958488165e3a75d57ca168ce23d8dd2aeeb9455293043a623c34015213",
+   "inputs": {
+    "field_weakening": false
+   },
+   "metrics": {}
+  },
+  {
+   "id": "sweep_on",
+   "csv": "sweep_on.csv",
+   "model": "ElectromechanicalActuator",
+   "model_hash": "b57be2958488165e3a75d57ca168ce23d8dd2aeeb9455293043a623c34015213",
+   "inputs": {
+    "field_weakening": true
+   },
+   "metrics": {}
+  },
+  {
+   "id": "hand_calculation",
+   "csv": "hand_calculation.csv",
+   "kind": "reference",
+   "inputs": {},
+   "metrics": {
+    "largest_difference": {
+     "value": 0.02282050146976644,
+     "unit": "mm/s"
+    },
+    "rate_200V": {
+     "value": 81.72273192785141,
+     "unit": "mm/s"
+    }
+   }
   }
  ],
  "models": [
@@ -1300,13 +1336,17 @@
    "id": "ElectromechanicalActuator",
    "component": "FlightControlActuator.ElectromechanicalActuator",
    "library": ".",
-   "screenshots": []
+   "screenshots": [
+    "media/diagrams/ElectromechanicalActuator.png"
+   ]
   },
   {
    "id": "ElectromechanicalActuatorGeneratedC",
    "component": "FlightControlActuator.ElectromechanicalActuatorGeneratedC",
    "library": ".",
-   "screenshots": []
+   "screenshots": [
+    "media/diagrams/ElectromechanicalActuatorGeneratedC.png"
+   ]
   },
   {
    "id": "ElectromechanicalActuatorTwin",
