@@ -8,48 +8,86 @@
   "20 kN": "F_load, dyad/actuator.dyad",
   "100 mm/s": "rate, dyad/actuator.dyad",
   "40 A": "i_rated, dyad/actuator.dyad",
+  "150 V": "input of the sweep",
   "170 V": "input of the sweep",
   "180 V": "input of the sweep",
+  "230 V": "input of the sweep",
   "0.5 ms": "sample time of the C code, README",
   "0.000001°": "limit above the saved difference of 1.6e-8 degrees, runs/generated_c.metrics.json",
-  "18 %": "hand calculation, test/stroke_tests.jl and README",
-  "5 %": "flux_error run",
-  "150 V": "input of the sweep",
-  "230 V": "input of the sweep"
+  "18 %": "hand calculation, test/stroke_tests.jl and README"
  },
  "slides": [
   {
    "type": "title",
-   "title": "Keep the actuator rate when the supply sags",
-   "subtitle": "A flight-control actuator in Dyad",
-   "image": "media/diagrams/ElectromechanicalActuator.png",
-   "alt": "Diagram of the actuator model",
-   "intro": [
+   "title": "Supply Voltage Sag Analysis of a Flight-Control Actuator",
+   "subtitle": "System simulation of the supply, motor, controller, screw drive and control surface",
+   "presenter": "Dyad technical demonstration",
+   "model": "ElectromechanicalActuator",
+   "alt": "Dyad model of a flight-control actuator"
+  },
+  {
+   "type": "intro",
+   "eyebrow": "Model and analyses",
+   "title": "System model and scope of analysis",
+   "views": [
     {
-     "name": "The model",
-     "say": [
-      "A 270 V supply, a motor with its controller, a screw drive and a control surface."
+     "name": "Actuator",
+     "model": "ElectromechanicalActuator",
+     "image": "media/diagrams/ElectromechanicalActuator.png",
+     "say": "A 270 V supply feeds a permanent-magnet motor. The motor drives a control surface through a gear and a screw. The controller contains position, speed and current loops.",
+     "alt": "The actuator model"
+    },
+    {
+     "name": "Actuator with C code",
+     "model": "ElectromechanicalActuatorGeneratedC",
+     "image": "media/diagrams/ElectromechanicalActuatorGeneratedC.png",
+     "say": "The top level is the same. In the controller, C code replaces the position loop, the speed loop and field weakening.",
+     "alt": "The actuator model with the generated C code"
+    }
+   ],
+   "analyses": [
+    {
+     "name": "Full stroke at 270 V",
+     "say": "Transient simulation at 100 mm/s with a 20 kN load.",
+     "runs": [
+      "rated"
      ]
     },
     {
-     "name": "The analyses",
-     "say": [
-      "A full stroke at 270 V",
-      "A supply sag to 200 V, with field weakening off and on",
-      "A sweep of the sag depth",
-      "The controller as C code"
+     "name": "Voltage sag to 200 V",
+     "say": "The same stroke, with field weakening off and on.",
+     "runs": [
+      "sag",
+      "recovered"
+     ]
+    },
+    {
+     "name": "Sweep of the sag voltage",
+     "say": "Steady ram rate from 150 V to 230 V.",
+     "runs": [
+      "sweep",
+      "sweep_off",
+      "sweep_on",
+      "hand_calculation"
+     ]
+    },
+    {
+     "name": "Test of the C code",
+     "say": "The 200 V sag with the generated controller code.",
+     "runs": [
+      "generated_c"
      ]
     }
    ]
   },
   {
    "type": "product",
-   "eyebrow": "What Dyad is",
-   "title": "One actuator, as a diagram and as text",
+   "eyebrow": "Model representation",
+   "title": "The diagram and the source code define the same model",
    "model": "ElectromechanicalActuator",
    "image": "media/diagrams/ElectromechanicalActuator.png",
    "source": "dyad/actuator.dyad",
-   "alt": "Dyad model of an actuator with supply, controller, motor, screw drive and control surface",
+   "alt": "Dyad model of the actuator",
    "parts": [
     {
      "name": "Supply",
@@ -59,9 +97,9 @@
       11.5,
       18
      ],
-     "say": "The supply gives 270 V. One value sets the depth of the sag.",
+     "say": "Supplies 270 V. The parameter V_drop sets the depth of the voltage sag.",
      "code": "supply = AircraftSupply(V_nominal = V_nominal, V_drop = V_drop, t_sag = t_sag, t_recover = t_recover) {^supply}",
-     "ask": "Make the supply fall to 200 V during the stroke."
+     "ask": "Decrease the supply voltage to 200 V during the stroke."
     },
     {
      "name": "Controller",
@@ -71,40 +109,40 @@
       15.5,
       25.5
      ],
-     "say": "The controller holds the position loop, the speed loop and field weakening. The controller runs on a clock.",
+     "say": "Contains the position loop, the speed loop and field weakening. The controller operates at a fixed sample time.",
      "code": "controller = ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max, i_q0 = i_q0) {^controller}",
-     "ask": "Show me where the controller uses the supply voltage."
+     "ask": "Show where the controller uses the supply voltage."
     },
     {
-     "name": "Mechanics",
+     "name": "Mechanical parts",
      "box": [
       53,
       50,
       36,
       28
      ],
-     "say": "The motor turns a gearbox and a screw. The ram moves the control surface.",
+     "say": "The motor turns the gear and the screw. The ram moves the control surface.",
      "code": "connect(screw_drive.carriage, surface.rod, ram_position.flange) {^c6}",
-     "ask": "Change the lead of the screw and run the stroke again."
+     "ask": "Change the lead of the screw and repeat the simulation."
     }
    ]
   },
   {
    "type": "workflow",
-   "eyebrow": "How you work in Dyad",
-   "title": "Go from the requirement to the cause in four steps",
+   "eyebrow": "Modeling workflow",
+   "title": "From component models to the voltage limit",
    "steps": [
     {
-     "name": "Connect the parts",
+     "name": "Assemble the system",
      "feature": "Component libraries",
-     "say": "Connect the supply, motor, screw, surface and controller. We made some parts for this example.",
+     "say": "Connect the supply, motor, screw drive, control surface and controller. JuliaHub wrote some components for this demonstration.",
      "image": "media/diagrams/ElectromechanicalActuator.png",
-     "alt": "The connected actuator model"
+     "alt": "The assembled actuator model"
     },
     {
-     "name": "Run a full stroke",
+     "name": "Simulate the full stroke",
      "feature": "Transient analysis",
-     "say": "Move a 20 kN load. At 270 V, the ram holds {{rated.steady_rate|0}} mm/s.",
+     "say": "At 270 V, the steady ram rate is {{rated.steady_rate|0}} mm/s with a 20 kN load.",
      "chart": {
       "xlabel": "Time (s)",
       "ylabel": "Ram rate (mm/s)",
@@ -121,13 +159,13 @@
      }
     },
     {
-     "name": "Lower the supply",
-     "feature": "Parameters",
-     "say": "At 200 V, the motor needs all of the voltage. The voltage use is at its limit.",
+     "name": "Apply the voltage sag",
+     "feature": "Analysis parameters",
+     "say": "At 200 V, the motor uses all of the available voltage. The ram rate decreases.",
      "do": "SagTransient()",
      "chart": {
       "xlabel": "Time (s)",
-      "ylabel": "Share of the available voltage",
+      "ylabel": "Voltage use (fraction of available)",
       "ymin": 0,
       "ymax": 1.2,
       "series": [
@@ -135,7 +173,7 @@
         "run": "sag",
         "x": "time_s",
         "y": "voltage_use",
-        "label": "200 V sag"
+        "label": "Sag to 200 V"
        },
        {
         "run": "rated",
@@ -148,8 +186,8 @@
      }
     },
     {
-     "name": "Weaken the field",
-     "feature": "Same model, new value",
+     "name": "Enable field weakening",
+     "feature": "Parameter change, same model",
      "say": "The controller adds a negative d-axis current. The motor then needs less voltage.",
      "do": "SagTransient(field_weakening = true)",
      "chart": {
@@ -178,8 +216,8 @@
   },
   {
    "type": "result",
-   "eyebrow": "See the effect",
-   "title": "One parameter gives the rate back, and you see the cost",
+   "eyebrow": "Effect of field weakening",
+   "title": "Field weakening restores the ram rate at 200 V",
    "start": 1,
    "chart": {
     "xlabel": "Time (s)",
@@ -189,17 +227,17 @@
     "variants": [
      {
       "label": "270 V",
-      "say": "The ram follows the command of 100 mm/s against 20 kN.",
+      "say": "The ram rate agrees with the command of 100 mm/s.",
       "metrics": [
        {
         "value": "{{rated.steady_rate|1}}",
-        "unit": "mm/s",
-        "label": "Steady rate"
+        "label": "Steady ram rate",
+        "unit": "mm/s"
        },
        {
         "value": "{{rated.steady_copper_loss|0}}",
-        "unit": "W",
-        "label": "Copper loss in the motor"
+        "label": "Motor copper loss",
+        "unit": "W"
        }
       ],
       "series": [
@@ -212,18 +250,18 @@
       ]
      },
      {
-      "label": "200 V",
-      "say": "The supply sags during the stroke. The ram slows down.",
+      "label": "200 V, off",
+      "say": "The supply voltage decreases during the stroke. The ram rate decreases.",
       "metrics": [
        {
         "value": "{{sag.steady_rate|1}}",
-        "unit": "mm/s",
-        "label": "Steady rate"
+        "label": "Steady ram rate",
+        "unit": "mm/s"
        },
        {
         "value": "{{sag.steady_copper_loss|0}}",
-        "unit": "W",
-        "label": "Copper loss in the motor"
+        "label": "Motor copper loss",
+        "unit": "W"
        }
       ],
       "series": [
@@ -231,7 +269,7 @@
         "run": "sag",
         "x": "time_s",
         "y": "rate_mm_s",
-        "label": "Sag to 200 V"
+        "label": "200 V, field weakening off"
        },
        {
         "run": "rated",
@@ -243,18 +281,18 @@
       ]
      },
      {
-      "label": "Recovered",
-      "say": "Field weakening is on. The rate comes back during the sag. The motor makes more heat.",
+      "label": "200 V, on",
+      "say": "The ram rate returns to the command. The motor copper loss increases.",
       "metrics": [
        {
         "value": "{{recovered.steady_rate|1}}",
-        "unit": "mm/s",
-        "label": "Steady rate"
+        "label": "Steady ram rate",
+        "unit": "mm/s"
        },
        {
         "value": "{{recovered.steady_copper_loss|0}}",
-        "unit": "W",
-        "label": "Copper loss in the motor"
+        "label": "Motor copper loss",
+        "unit": "W"
        }
       ],
       "series": [
@@ -262,13 +300,13 @@
         "run": "recovered",
         "x": "time_s",
         "y": "rate_mm_s",
-        "label": "Field weakening on"
+        "label": "200 V, field weakening on"
        },
        {
         "run": "sag",
         "x": "time_s",
         "y": "rate_mm_s",
-        "label": "Off",
+        "label": "200 V, field weakening off",
         "muted": true
        }
       ]
@@ -278,8 +316,8 @@
   },
   {
    "type": "result",
-   "eyebrow": "Find the limit",
-   "title": "See how deep the supply can sag",
+   "eyebrow": "Operating limit",
+   "title": "Field weakening is sufficient down to 180 V",
    "start": 0,
    "chart": {
     "xlabel": "Supply voltage during the sag (V)",
@@ -288,18 +326,18 @@
     "ymax": 110,
     "variants": [
      {
-      "label": "Weakening off",
-      "say": "The rate falls with the supply. At 170 V, the peak current is above the 40 A rating of the motor.",
+      "label": "Field weakening off",
+      "say": "The ram rate decreases with the supply voltage. At 170 V, the peak current is more than the 40 A motor rating.",
       "metrics": [
        {
         "value": "{{sweep.rate_170V|0}}",
-        "unit": "mm/s",
-        "label": "Steady rate at 170 V"
+        "label": "Steady ram rate at 170 V",
+        "unit": "mm/s"
        },
        {
         "value": "{{sweep.peak_current_170V|0}}",
-        "unit": "A",
-        "label": "Peak current at 170 V"
+        "label": "Peak current at 170 V",
+        "unit": "A"
        }
       ],
       "series": [
@@ -312,18 +350,18 @@
       ]
      },
      {
-      "label": "Weakening on",
-      "say": "The rate holds down to 180 V, then falls slowly. The peak current stays below 40 A at 170 V.",
+      "label": "Field weakening on",
+      "say": "Below 180 V, the ram rate decreases. At 170 V, the peak current is less than the 40 A motor rating.",
       "metrics": [
        {
         "value": "{{sweep.rate_170V_weakened|0}}",
-        "unit": "mm/s",
-        "label": "Steady rate at 170 V"
+        "label": "Steady ram rate at 170 V",
+        "unit": "mm/s"
        },
        {
         "value": "{{sweep.peak_current_170V_weakened|0}}",
-        "unit": "A",
-        "label": "Peak current at 170 V"
+        "label": "Peak current at 170 V",
+        "unit": "A"
        }
       ],
       "series": [
@@ -337,7 +375,7 @@
         "run": "sweep_off",
         "x": "supply_V",
         "y": "rate_mm_s",
-        "label": "Off",
+        "label": "Field weakening off",
         "muted": true
        }
       ]
@@ -346,66 +384,45 @@
    }
   },
   {
-   "type": "model",
-   "eyebrow": "Look inside",
-   "title": "Every result comes from a model that you can open",
-   "views": [
-    {
-     "name": "Actuator",
-     "model": "ElectromechanicalActuator",
-     "image": "media/diagrams/ElectromechanicalActuator.png",
-     "say": "One model holds the electrical, mechanical and control parts.",
-     "alt": "The actuator model"
-    },
-    {
-     "name": "With generated C",
-     "model": "ElectromechanicalActuatorGeneratedC",
-     "image": "media/diagrams/ElectromechanicalActuatorGeneratedC.png",
-     "say": "The diagram is the same. Inside the controller block, the generated C code runs.",
-     "alt": "The actuator model that runs the generated C code"
-    }
-   ]
-  },
-  {
    "type": "usp",
-   "eyebrow": "Why Dyad",
-   "title": "Three reasons to do this in Dyad",
+   "eyebrow": "Dyad capabilities",
+   "title": "Dyad capabilities applied in this analysis",
    "items": [
     {
-     "name": "One model",
-     "claim": "The supply, the motor and the ram are in one run",
+     "name": "Unified system model",
+     "claim": "One simulation contains the electrical, mechanical and control equations",
      "metrics": [
       {
        "value": "{{sag.steady_rate|0}} mm/s",
-       "label": "Ram rate at 200 V"
+       "label": "Steady ram rate at 200 V"
       },
       {
        "value": "{{recovered.steady_i_d|0}} A",
-       "label": "d-axis current that recovers the rate"
+       "label": "d-axis current with field weakening"
       }
      ],
-     "say": "You see the cause and the effect on the same time axis. You do not copy results between tools.",
-     "proof": "The energy from the supply agrees with the load, the losses and the stored energy in each run."
+     "say": "The ram rate and the motor current are results of the same simulation. No data transfer between tools is necessary.",
+     "proof": "In each simulation, the supply energy agrees with the load work, the losses and the stored energy."
     },
     {
-     "name": "Change one value",
-     "claim": "You test a new case in the same model",
+     "name": "Parameter studies",
+     "claim": "Parameters define each test condition in one model",
      "metrics": [
       {
        "value": "{{recovered.steady_copper_loss|0}} W",
-       "label": "Copper loss with field weakening"
+       "label": "Copper loss, field weakening on"
       },
       {
        "value": "{{sag.steady_copper_loss|0}} W",
-       "label": "Copper loss without field weakening"
+       "label": "Copper loss, field weakening off"
       }
      ],
-     "say": "The sag depth and field weakening are parameters. The model, the load and the controller stay the same.",
-     "proof": "You saw the rate and the cost change with one parameter."
+     "say": "The sag voltage and field weakening are parameters. The motor, the load and the other controller data do not change.",
+     "proof": "The two results at 200 V are different only in the field weakening parameter."
     },
     {
-     "name": "Controller to C",
-     "claim": "The same controller becomes C code",
+     "name": "C code generation",
+     "claim": "The controller model is the source of the C code",
      "metrics": [
       {
        "value": "0.5 ms",
@@ -413,26 +430,27 @@
       },
       {
        "value": "0.000001°",
-       "label": "The surface angle differs by less than this"
+       "label": "Upper limit of the difference in surface angle"
       }
      ],
-     "say": "A script exports the position loop, the speed loop and field weakening. The C code then runs in the same actuator model.",
-     "proof": "A test compares the two in the 200 V sag. The current loop is not exported, and the C code is not certified."
+     "say": "A script generates C code for the position loop, the speed loop and field weakening. The C code then operates in the actuator model.",
+     "proof": "A test compares the C code with the Dyad controller in the 200 V sag. The C code does not include the current loop and is not certified."
     }
    ]
   },
   {
    "type": "proof",
-   "eyebrow": "Is it true?",
-   "title": "A separate calculation gives the same rate",
+   "eyebrow": "Verification",
+   "title": "Independent calculation of the ram rate",
    "metrics": [
     {
-     "value": "{{hand_calculation.largest_difference|2}} mm/s",
-     "label": "Largest difference, 150 V to 230 V"
+     "value": "{{hand_calculation.largest_difference|2}}",
+     "label": "Maximum difference, 150 V to 230 V",
+     "unit": "mm/s"
     }
    ],
-   "reference": "A Python program that uses no Dyad code. The program uses the same motor equations.",
-   "limits": "No hardware test. The supply is ideal. The motor data are examples: a winding with 18 % fewer turns keeps its rate at 200 V.",
+   "reference": "A Python program with the same motor equations and no Dyad code.",
+   "limits": "No hardware test data. The supply is ideal. The motor data are examples. A winding with 18 % fewer turns keeps the rate at 200 V.",
    "chart": {
     "xlabel": "Supply voltage during the sag (V)",
     "ylabel": "Steady ram rate (mm/s)",
@@ -456,15 +474,26 @@
    }
   },
   {
-   "type": "next",
-   "eyebrow": "Conclusion",
-   "question": "Field weakening keeps the full rate down to 180 V",
-   "points": [
-    "At 200 V, the rate falls from {{rated.steady_rate|0}} to {{sag.steady_rate|0}} mm/s. The cause is the voltage limit of the motor.",
-    "Field weakening gives {{recovered.steady_rate|0}} mm/s again. The copper loss increases from {{sag.steady_copper_loss|0}} W to {{recovered.steady_copper_loss|0}} W.",
-    "Below 180 V, the rate falls again. At 170 V, it is {{sweep.rate_170V_weakened|0}} mm/s.",
-    "The model does not include the motor temperature. Do a check for long sags."
-   ]
+   "type": "conclusion",
+   "title": "Field weakening keeps the commanded ram rate at supply voltages down to 180 V",
+   "findings": [
+    {
+     "value": "{{sag.steady_rate|0}}",
+     "label": "Steady ram rate at 200 V, field weakening off",
+     "unit": "mm/s"
+    },
+    {
+     "value": "{{recovered.steady_rate|0}}",
+     "label": "Steady ram rate at 200 V, field weakening on",
+     "unit": "mm/s"
+    },
+    {
+     "value": "{{recovered.steady_copper_loss|0}}",
+     "label": "Motor copper loss at 200 V, field weakening on",
+     "unit": "W"
+    }
+   ],
+   "meaning": "Without field weakening, the copper loss is {{sag.steady_copper_loss|0}} W at 200 V. The model does not calculate the motor temperature. Examine the temperature before you use field weakening for long sags."
   }
  ]
 }
