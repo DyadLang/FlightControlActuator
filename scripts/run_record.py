@@ -11,11 +11,12 @@ import datetime, json, pathlib, platform, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs"
-ORDER = ["rated", "low_supply", "sag", "recovered", "generated_c", "supply_returns", "flux_error", "step", "step_twin", "sweep", "margins"]
+ORDER = ["rated", "low_supply", "sag", "recovered", "generated_c", "supply_returns", "flux_error", "step", "step_twin", "sweep", "margins", "flux_error_180V", "winding_1_0", "winding_0_9", "winding_0_8"]
 CHECKS = [
     ("rated", "steady_rate", ">=", 99.5), ("low_supply", "steady_rate", ">=", 99.5),
     ("sag", "steady_rate", ">=", 79.0), ("sag", "steady_rate", "<=", 85.0),
     ("recovered", "steady_rate", ">=", 98.0), ("flux_error", "steady_rate", ">=", 98.0),
+    ("winding_0_8", "steady_rate", ">=", 99.5), ("winding_0_8", "steady_copper_loss", "<=", 45.0), ("winding_0_8", "peak_current", "<=", 40.0),
     ("sweep", "peak_current_190V", "<=", 40.0), ("sweep", "peak_current_160V_weakened", "<=", 40.0),
     ("generated_c", "largest_difference_from_blocks", "<=", 0.01),
     *[("margins", f"position_phase_margin_{v}V", ">=", 45.0) for v in (250, 270, 280)],

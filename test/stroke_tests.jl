@@ -79,6 +79,18 @@ end
     @test maximum(s[m.voltage_use]) < 1.05
 end
 
+@testset "Another motor winding at 200 V" begin
+    for turns in (0.9, 0.8)
+        rate, m, s = check_run(FCA.WindingTransient(; turns))
+        @test rate ≈ min(100, rate_limit(200; turns)) atol = 0.3
+        # The controller must use the data of the changed winding too
+        @test s(0.9, idxs = m.machine.motor.i_q) ≈ I_Q / turns rtol = 0.01
+        @test maximum(s[m.machine.motor.i_s]) <= 40
+        # Same torque and same copper volume, so about the same loss
+        @test 35 < s(0.9, idxs = m.machine.motor.P_cu) < 42
+    end
+end
+
 @testset "The supply returns during the move" begin
     for field_weakening in (false, true)
         rate, m, s = check_run(FCA.SupplyReturnsTransient(; field_weakening))

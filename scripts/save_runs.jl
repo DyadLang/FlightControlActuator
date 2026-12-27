@@ -3,8 +3,8 @@
 #
 #     julia +dyad-3.6.0 -O0 --project=. scripts/save_runs.jl rated
 #
-# Cases: rated, low_supply, sag, recovered, supply_returns, flux_error, generated_c, step,
-# step_twin, sweep, margins.
+# Cases: rated, low_supply, sag, recovered, supply_returns, flux_error, flux_error_180V, winding_1_0,
+# winding_0_9, winding_0_8, generated_c, step, step_twin, sweep, margins.
 # After all of them, `scripts/run_record.py` collects the metrics in runs/run_record.json.
 using FlightControlActuator
 using DyadInterface: symbolic_container
@@ -19,6 +19,10 @@ const CASES = Dict(
     "recovered" => (F.RecoveredTransient, "ElectromechanicalActuator", (V_drop = 70.0, field_weakening = true)),
     "supply_returns" => (F.SupplyReturnsTransient, "ElectromechanicalActuator", (V_drop = 70.0, t_recover = 0.8, field_weakening = true)),
     "flux_error" => (F.FluxErrorTransient, "ElectromechanicalActuator", (V_drop = 70.0, field_weakening = true, flux_error = 0.05)),
+    "flux_error_180V" => (() -> F.FluxErrorTransient(V_drop = 90.0), "ElectromechanicalActuator", (V_drop = 90.0, field_weakening = true, flux_error = 0.05)),
+    "winding_1_0" => (() -> F.WindingTransient(turns = 1.0), "ElectromechanicalActuator", (V_drop = 70.0, turns = 1.0)),
+    "winding_0_9" => (() -> F.WindingTransient(turns = 0.9), "ElectromechanicalActuator", (V_drop = 70.0, turns = 0.9)),
+    "winding_0_8" => (() -> F.WindingTransient(turns = 0.8), "ElectromechanicalActuator", (V_drop = 70.0, turns = 0.8)),
     "generated_c" => (F.RecoveredGeneratedCTransient, "ElectromechanicalActuatorGeneratedC", (V_drop = 70.0, field_weakening = true)),
     "step" => (F.SurfaceStepTransient, "ElectromechanicalActuator", (step_deg = 5.0,)),
     "step_twin" => (F.SurfaceStepTwinTransient, "ElectromechanicalActuatorTwin", (step_deg = 5.0,)))

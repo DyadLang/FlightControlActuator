@@ -14,10 +14,13 @@
   "230 V": "input of the sweep",
   "0.5 ms": "sample time of the C code, README",
   "0.000001°": "limit above the saved difference of 1.6e-8 degrees, runs/generated_c.metrics.json",
-  "18 %": "hand calculation, test/stroke_tests.jl and README",
   "0.9 s": "time of the steady reading, dyad/analyses.dyad",
   "MIL-STD-704F": "name of the standard, README",
-  "704": "name of the standard, README"
+  "704": "name of the standard, README",
+  "25 %": "1/0.8: current for the same torque with 0.8 times the flux",
+  "1.0, 0.9 and 0.8": "inputs of the runs",
+  "0.8": "input of the run",
+  "5 %": "flux_error, input of the run"
  },
  "slides": [
   {
@@ -34,10 +37,10 @@
    "title": "Ram rate of an actuator during a supply voltage sag",
    "problem": "An electromechanical actuator moves a flight-control surface. The motor voltage increases with the ram rate. During a supply voltage sag, the necessary motor voltage can be more than the available voltage. The ram rate then decreases.",
    "relation": {
-    "expr": "v_q = R_s i_q + ω_e ψ_m",
-    "say": "Motor voltage v_q with no d-axis current, from resistance R_s, torque current i_q, electrical speed ω_e and magnet flux ψ_m."
+    "expr": "v_q = R_s i_q + ω_e (ψ_m + L_s i_d)",
+    "say": "q-axis motor voltage v_q. The electrical speed ω_e increases with the ram rate. A negative i_d decreases v_q."
    },
-   "requirement": "The ram rate must stay at 100 mm/s with a 20 kN load when the supply voltage decreases from 270 V to 200 V.",
+   "requirement": "The steady ram rate must be 100 mm/s with a 20 kN load after the supply voltage decreases from 270 V to 200 V.",
    "why": [
     {
      "name": "A low surface rate adds phase lag",
@@ -82,26 +85,30 @@
      ]
     },
     {
-     "name": "Voltage sag to 200 V",
-     "say": "The same stroke, with field weakening off and on.",
+     "name": "Voltage sag",
+     "say": "The same stroke with a sag to 200 V, and a sweep from 150 V to 230 V.",
      "runs": [
       "sag",
-      "recovered"
-     ]
-    },
-    {
-     "name": "Sweep of the sag voltage",
-     "say": "Steady ram rate from 150 V to 230 V.",
-     "runs": [
+      "recovered",
       "sweep",
       "sweep_off",
       "sweep_on",
-      "hand_calculation"
+      "hand_calculation",
+      "flux_error_180V"
+     ]
+    },
+    {
+     "name": "Change of the motor winding",
+     "say": "The sag to 200 V with fewer winding turns.",
+     "runs": [
+      "winding_1_0",
+      "winding_0_9",
+      "winding_0_8"
      ]
     },
     {
      "name": "Test of the C code",
-     "say": "The 200 V sag with the generated controller code.",
+     "say": "The sag to 200 V with the generated controller code.",
      "runs": [
       "generated_c"
      ]
@@ -138,7 +145,7 @@
       25.5
      ],
      "say": "Contains the position loop, the speed loop and field weakening. The controller operates at a fixed sample time.",
-     "code": "controller = ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max, i_q0 = i_q0) {^controller}",
+     "code": "controller = ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs_turns, Ls = Ls_turns, psi_m = psi_turns, m_max = m_max, i_q0 = i_q0) {^controller}",
      "ask": "Show where the controller uses the supply voltage."
     },
     {
@@ -216,7 +223,7 @@
     {
      "name": "Enable field weakening",
      "feature": "Parameter change, same model",
-     "say": "The controller adds a negative d-axis current. The motor then needs less voltage.",
+     "say": "The controller adds a negative d-axis current. The motor then needs less voltage, and the steady ram rate returns to {{recovered.steady_rate|0}} mm/s.",
      "do": "SagTransient(field_weakening = true)",
      "chart": {
       "xlabel": "Time (s)",
@@ -245,71 +252,64 @@
   {
    "type": "live",
    "eyebrow": "Live demonstration",
-   "title": "Effect of field weakening at a 200 V supply",
+   "title": "Field weakening compared with a new motor winding",
    "chart": {
     "xlabel": "Time (s)",
-    "ylabel": "Ram rate (mm/s)",
+    "ylabel": "Motor copper loss (W)",
     "ymin": 0,
-    "ymax": 120,
+    "ymax": 250,
     "variants": [
      {
       "label": "Before",
-      "say": "The ram rate is less than the command.",
+      "say": "Original winding, field weakening on.",
       "metrics": [
        {
-        "value": "{{sag.steady_rate|1}}",
-        "label": "Steady ram rate",
-        "unit": "mm/s"
-       },
-       {
-        "value": "{{sag.steady_copper_loss|0}}",
-        "label": "Motor copper loss",
-        "unit": "W"
-       }
-      ],
-      "series": [
-       {
-        "run": "sag",
-        "x": "time_s",
-        "y": "rate_mm_s",
-        "label": "200 V, field weakening off"
-       },
-       {
-        "run": "rated",
-        "x": "time_s",
-        "y": "rate_mm_s",
-        "label": "270 V",
-        "muted": true
-       }
-      ]
-     },
-     {
-      "label": "After",
-      "say": "The ram rate returns to the command.",
-      "metrics": [
-       {
-        "value": "{{recovered.steady_rate|1}}",
-        "label": "Steady ram rate",
-        "unit": "mm/s"
+        "value": "{{recovered.steady_rate|0}}",
+        "unit": "mm/s",
+        "label": "Steady ram rate"
        },
        {
         "value": "{{recovered.steady_copper_loss|0}}",
-        "label": "Motor copper loss",
-        "unit": "W"
+        "unit": "W",
+        "label": "Motor copper loss"
        }
       ],
       "series": [
        {
         "run": "recovered",
         "x": "time_s",
-        "y": "rate_mm_s",
-        "label": "200 V, field weakening on"
+        "y": "copper_loss_W",
+        "label": "Field weakening"
+       }
+      ]
+     },
+     {
+      "label": "After",
+      "say": "0.8 times the turns, no field weakening.",
+      "metrics": [
+       {
+        "value": "{{winding_0_8.steady_rate|0}}",
+        "unit": "mm/s",
+        "label": "Steady ram rate"
        },
        {
-        "run": "sag",
+        "value": "{{winding_0_8.steady_copper_loss|0}}",
+        "unit": "W",
+        "label": "Motor copper loss"
+       }
+      ],
+      "series": [
+       {
+        "run": "winding_0_8",
         "x": "time_s",
-        "y": "rate_mm_s",
-        "label": "200 V, field weakening off",
+        "y": "copper_loss_W",
+        "label": "New winding"
+       },
+       {
+        "run": "recovered",
+        "x": "time_s",
+        "y": "copper_loss_W",
+        "label": "Field weakening",
         "muted": true
        }
       ]
@@ -317,12 +317,12 @@
     ]
    },
    "form": "agent",
-   "action": "In FlightControlActuator, run the transient analysis SagTransient. Set field_weakening to true and run the analysis again. For each run, report the ram rate and the motor copper loss at 0.9 s. Plot the two ram rates."
+   "action": "In FlightControlActuator, run WindingTransient with turns = 1.0, 0.9 and 0.8. For each run, report the ram rate and the motor copper loss at 0.9 s. Do not change the source files."
   },
   {
    "type": "result",
    "eyebrow": "Operating limit",
-   "title": "Field weakening is sufficient down to 180 V",
+   "title": "Field weakening keeps the steady ram rate down to 180 V",
    "start": 0,
    "chart": {
     "xlabel": "Supply voltage during the sag (V)",
@@ -332,17 +332,17 @@
     "variants": [
      {
       "label": "Field weakening off",
-      "say": "The ram rate decreases with the supply voltage. At 170 V, the peak current is more than the 40 A motor rating.",
+      "say": "The ram rate decreases with the supply voltage.",
       "metrics": [
        {
-        "value": "{{sweep.rate_170V|0}}",
-        "label": "Steady ram rate at 170 V",
-        "unit": "mm/s"
+        "value": "{{sweep.rate_180V|0}}",
+        "unit": "mm/s",
+        "label": "Steady ram rate at 180 V"
        },
        {
-        "value": "{{sweep.peak_current_170V|0}}",
-        "label": "Peak current at 170 V",
-        "unit": "A"
+        "value": "{{sweep.copper_loss_180V|0}}",
+        "unit": "W",
+        "label": "Copper loss at 180 V"
        }
       ],
       "series": [
@@ -356,17 +356,17 @@
      },
      {
       "label": "Field weakening on",
-      "say": "Below 180 V, the ram rate decreases. At 170 V, the peak current is less than the 40 A motor rating.",
+      "say": "Below 180 V, the ram rate decreases. The motor data in the controller are exact.",
       "metrics": [
        {
-        "value": "{{sweep.rate_170V_weakened|0}}",
-        "label": "Steady ram rate at 170 V",
-        "unit": "mm/s"
+        "value": "{{sweep.rate_180V_weakened|0}}",
+        "unit": "mm/s",
+        "label": "Steady ram rate at 180 V"
        },
        {
-        "value": "{{sweep.peak_current_170V_weakened|0}}",
-        "label": "Peak current at 170 V",
-        "unit": "A"
+        "value": "{{sweep.copper_loss_180V_weakened|0}}",
+        "unit": "W",
+        "label": "Copper loss at 180 V"
        }
       ],
       "series": [
@@ -407,23 +407,23 @@
       }
      ],
      "say": "The ram rate and the motor current are results of the same simulation. No data transfer between tools is necessary.",
-     "proof": "In each simulation, the supply energy agrees with the load work, the losses and the stored energy."
+     "proof": "In the 270 V and 200 V strokes, the supply energy agrees with the load work, the losses and the stored energy."
     },
     {
      "name": "Parameter studies",
-     "claim": "Parameters define each test condition in one model",
+     "claim": "One model compares a control change with a motor change",
      "metrics": [
       {
        "value": "{{recovered.steady_copper_loss|0}} W",
-       "label": "Copper loss, field weakening on"
+       "label": "Copper loss with field weakening"
       },
       {
-       "value": "{{sag.steady_copper_loss|0}} W",
-       "label": "Copper loss, field weakening off"
+       "value": "{{winding_0_8.steady_copper_loss|0}} W",
+       "label": "Copper loss with the new winding"
       }
      ],
-     "say": "The sag voltage and field weakening are parameters. The motor, the load and the other controller data do not change.",
-     "proof": "The two results at 200 V are different only in the field weakening parameter."
+     "say": "Field weakening and the winding turns are analysis parameters. The supply, the load and the mechanical parts do not change.",
+     "proof": "The steady ram rate is {{recovered.steady_rate|0}} mm/s in the two simulations."
     },
     {
      "name": "C code generation",
@@ -435,10 +435,10 @@
       },
       {
        "value": "0.000001°",
-       "label": "Upper limit of the difference in surface angle"
+       "label": "Upper limit of the angle difference in the saved 200 V simulation"
       }
      ],
-     "say": "A script generates C code for the position loop, the speed loop and field weakening. The C code then operates in the actuator model.",
+     "say": "A Julia script in this project generates the C code with the SynchToolkit package. The C code then operates in the actuator model.",
      "proof": "A test compares the C code with the Dyad controller in the 200 V sag. The C code does not include the current loop and is not certified."
     }
    ]
@@ -455,7 +455,7 @@
     }
    ],
    "reference": "A Python program with the same motor equations and no Dyad code.",
-   "limits": "No hardware test data. The supply is ideal. The motor data are examples. A winding with 18 % fewer turns keeps the rate at 200 V.",
+   "limits": "The comparison is for field weakening off. No hardware test data. The motor data are examples. With 5 % more magnet flux than the controller data, the rate at 180 V is {{flux_error_180V.steady_rate|0}} mm/s.",
    "chart": {
     "xlabel": "Supply voltage during the sag (V)",
     "ylabel": "Steady ram rate (mm/s)",
@@ -480,25 +480,25 @@
   },
   {
    "type": "conclusion",
-   "title": "Field weakening keeps the commanded ram rate at supply voltages down to 180 V",
+   "title": "Field weakening or a new winding keeps the steady ram rate of 100 mm/s at a 200 V supply",
    "findings": [
     {
      "value": "{{sag.steady_rate|0}}",
-     "label": "Steady ram rate at 200 V, field weakening off",
-     "unit": "mm/s"
-    },
-    {
-     "value": "{{recovered.steady_rate|0}}",
-     "label": "Steady ram rate at 200 V, field weakening on",
-     "unit": "mm/s"
+     "unit": "mm/s",
+     "label": "Steady ram rate at 200 V with the original design"
     },
     {
      "value": "{{recovered.steady_copper_loss|0}}",
-     "label": "Motor copper loss at 200 V, field weakening on",
-     "unit": "W"
+     "unit": "W",
+     "label": "Copper loss at 100 mm/s with field weakening"
+    },
+    {
+     "value": "{{winding_0_8.steady_copper_loss|0}}",
+     "unit": "W",
+     "label": "Copper loss at 100 mm/s with 0.8 times the winding turns"
     }
    ],
-   "meaning": "Without field weakening, the copper loss is {{sag.steady_copper_loss|0}} W at 200 V. The model does not calculate the motor temperature. Examine the temperature before you use field weakening for long sags."
+   "meaning": "With the original actuator, the rate decreases during the voltage sag with a 20 kN load. Field weakening keeps the motor but increases the motor loss. The new winding needs 25 % more current for the same torque. The model does not calculate the motor temperature."
   }
  ]
 }

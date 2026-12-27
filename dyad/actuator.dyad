@@ -13,8 +13,8 @@ component ElectromechanicalActuator
   supply = AircraftSupply(V_nominal = V_nominal, V_drop = V_drop, t_sag = t_sag, t_recover = t_recover) {^supply}
   ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
   command = StrokeCommand(x_start = x_start, t_accel = t_accel, stroke = stroke, rate = rate, t_start = t_start, with_feedforward = with_feedforward) {^command}
-  controller = ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max, i_q0 = i_q0) {^controller}
-  machine = ElectricDriveComponents.CurrentControlledPMSM(digital = digital, with_delay = !digital, p = p, Rs = Rs, Ld = Ls, Lq = Ls, psi_m = psi_m * (1 + flux_error), psi_m_control = psi_m, m_max = m_max, J = J_motor, i_q0 = i_q0) {^machine}
+  controller = ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs_turns, Ls = Ls_turns, psi_m = psi_turns, m_max = m_max, i_q0 = i_q0) {^controller}
+  machine = ElectricDriveComponents.CurrentControlledPMSM(digital = digital, with_delay = !digital, p = p, Rs = Rs_turns, Ld = Ls_turns, Lq = Ls_turns, psi_m = psi_turns * (1 + flux_error), psi_m_control = psi_turns, m_max = m_max, J = J_motor, i_q0 = i_q0) {^machine}
   fixed = RotationalComponents.Components.Fixed() {^fixed}
   screw_drive = ElectricDriveComponents.LeadScrewDriveTrain(friction_law = ElectricDriveComponents.FrictionModel.Coulomb(tau_C = tau_friction, d = 0.0), gear_ratio = gear_ratio, lead = lead, J_screw = J_screw, m_carriage = m_ram, d_guide = 0) {^screw_drive}
   "Unused load input of the screw drive: the load acts on the surface"
@@ -42,12 +42,20 @@ component ElectromechanicalActuator
   parameter field_weakening::Boolean = false
   "Number of pole pairs"
   parameter p::Real = 4
-  "Phase resistance"
+  "Number of winding turns, relative to the original motor. The copper volume stays the same"
+  parameter turns::Real = 1
+  "Phase resistance of the original winding"
   parameter Rs::Resistance = 0.2
-  "Phase inductance"
+  "Phase inductance of the original winding"
   parameter Ls::Inductance = 0.5e-3
-  "Magnet flux linkage, peak"
+  "Magnet flux linkage of the original winding, peak"
   parameter psi_m::MagneticFlux = 0.052
+  "Phase resistance with the changed number of turns"
+  final parameter Rs_turns::Resistance = Rs * turns ^ 2
+  "Phase inductance with the changed number of turns"
+  final parameter Ls_turns::Inductance = Ls * turns ^ 2
+  "Magnet flux linkage with the changed number of turns"
+  final parameter psi_turns::MagneticFlux = psi_m * turns
   "Motor flux above the value that both controllers assume, as a fraction"
   parameter flux_error::Real = 0
   "Usable part of the inverter's linear modulation range"

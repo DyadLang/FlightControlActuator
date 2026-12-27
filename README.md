@@ -13,7 +13,7 @@ A 270 V electromechanical actuator for a flight-control surface, in [Dyad](https
 
 At 200 V the inverter runs out of voltage and the actuator slows down. Field weakening is one parameter. It brings the rate back, and costs 139 W more copper loss on top of about 2.3 kW from the supply. For this stroke that is about 0.1 kJ. The C code generated from the same controller then flies the same sag, and the surface angle differs by less than 10⁻⁶ degrees.
 
-**The motor winding decides this result.** The magnet flux of 0.052 Wb is a design choice. It just meets the rate at 250 V, so a loss of rate at 200 V is expected. A winding with 18 % fewer turns wouldn't slow down at 200 V.
+**The motor winding decides this result.** The magnet flux of 0.052 Wb is a design choice. It just meets the rate at 250 V, so a loss of rate at 200 V is expected. With 0.8 times the turns, the actuator doesn't slow down at 200 V. See [other ways](#other-ways-to-recover-the-rate).
 
 The command moves the surface from −30° to +30°. Under load the attachment flexes, and the surface ends at 29.5°. The steady rate is read at 0.9 s, 0.4 s after the sag starts. The ram speeds up in 50 ms and overshoots to 106.8 mm/s, below the controller's 110 mm/s limit. The result tables come from `runs/run_record.json`. The main hand calculations are in `test/stroke_tests.jl`.
 
@@ -35,10 +35,16 @@ The peak currents depend on how fast the supply falls, 1 ms here. A faster fall 
 
 ### Other ways to recover the rate
 
-These are hand calculations with the same equations.
+- **A winding with fewer turns.** The parameter `turns` changes the winding and the data in both controllers. The resistance and the inductance follow its square, and the flux follows it directly. These are simulations of the sag to 200 V without field weakening:
 
-- **A winding with fewer turns.** With 0.8 times the turns, the ram reaches up to 102.6 mm/s at 200 V without field weakening. In the sag it runs cooler, at 39 W instead of 178 W. But it needs a new motor, draws 14.2 A instead of 11.4 A in normal operation, and gives 20 % less torque at 40 A.
-- **More of the inverter's voltage.** The controller uses 95 % of the linear range. All of it gives 86 mm/s, and six-step operation gives 95 mm/s. Neither is enough alone.
+  | Turns | Steady rate | Copper loss | q-axis current |
+  |---|---|---|---|
+  | 1.0 | 81.7 mm/s | 38 W | 11.3 A |
+  | 0.9 | 91.0 mm/s | 38 W | 12.6 A |
+  | 0.8 | 100.0 mm/s | 39 W | 14.2 A |
+
+  With 0.8 times the turns, the motor runs cooler in the sag than with field weakening, at 39 W instead of 178 W. But it's a new motor. It needs 25 % more current for the same torque, also at 270 V, and gives 20 % less torque at 40 A.
+- **More of the inverter's voltage.** The controller uses 95 % of the linear range. All of it gives 86 mm/s, and six-step operation gives 95 mm/s, by hand calculation. Neither is enough alone.
 
 Field weakening needs no new hardware, and it also covers sags that are too deep for the 0.8-turn winding.
 
@@ -66,6 +72,7 @@ RatedTransient()                          # 270 V
 SagTransient()                            # sag to 200 V
 SagTransient(field_weakening = true)      # recovered
 SagTransient(V_drop = 50)                 # a smaller sag
+WindingTransient(turns = 0.8)             # sag to 200 V with 0.8 times the winding turns
 SupplyReturnsTransient()                  # the supply comes back at 0.8 s
 FluxErrorTransient()                      # the motor has 5 % more flux than the controllers assume
 PositionLoopMargins(V_nominal = 250)      # stability margins

@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   ElectromechanicalActuatorGeneratedC(; name, digital, generated_c, with_energy, tau_friction, V_nominal, V_drop, t_sag, t_recover, field_weakening, p, Rs, Ls, psi_m, flux_error, m_max, J_motor, gear_ratio, lead, J_screw, m_ram, J_surface, r_horn, k_attach, i_rated, i_ref_max, F_load, K_aero, x_start, stroke, rate, t_start, t_accel, with_feedforward, travel0, v0, stretch0, i_q0, __overrides)
+   ElectromechanicalActuatorGeneratedC(; name, digital, generated_c, with_energy, tau_friction, V_nominal, V_drop, t_sag, t_recover, field_weakening, p, turns, Rs, Ls, psi_m, flux_error, m_max, J_motor, gear_ratio, lead, J_screw, m_ram, J_surface, r_horn, k_attach, i_rated, i_ref_max, F_load, K_aero, x_start, stroke, rate, t_start, t_accel, with_feedforward, travel0, v0, stretch0, i_q0, __overrides)
 
 The actuator with its outer controller running as C generated from the same blocks.
 
@@ -23,9 +23,10 @@ The actuator with its outer controller running as C generated from the same bloc
 | `t_recover`         | End of the sag                         | s  |   1e6 |
 | `field_weakening`         | Turns field weakening on                         | --  |   false |
 | `p`         | Number of pole pairs                         | --  |   4 |
-| `Rs`         | Phase resistance                         | Ω  |   0.2 |
-| `Ls`         | Phase inductance                         | H  |   0.5e-3 |
-| `psi_m`         | Magnet flux linkage, peak                         | Wb  |   0.052 |
+| `turns`         | Number of winding turns, relative to the original motor. The copper volume stays the same                         | --  |   1 |
+| `Rs`         | Phase resistance of the original winding                         | Ω  |   0.2 |
+| `Ls`         | Phase inductance of the original winding                         | H  |   0.5e-3 |
+| `psi_m`         | Magnet flux linkage of the original winding, peak                         | Wb  |   0.052 |
 | `flux_error`         | Motor flux above the value that both controllers assume, as a fraction                         | --  |   0 |
 | `m_max`         | Usable part of the inverter's linear modulation range                         | --  |   0.95 |
 | `J_motor`         | Rotor inertia                         | kg.m2  |   2e-4 |
@@ -66,7 +67,7 @@ The actuator with its outer controller running as C generated from the same bloc
 | `E_loss`         | Energy lost in the windings, the screw and the attachment                         | J  |
 | `E_stored`         | Energy stored in moving parts, windings and the attachment                         | J  |
 """
-@component function ElectromechanicalActuatorGeneratedC(; name = nothing, var"digital"=true, var"generated_c"=true, var"with_energy"=true, var"tau_friction"=1.8, var"V_nominal"=Float64(270), var"V_drop"=Float64(0), var"t_sag"=0.5, var"t_recover"=Float64(1000000.0), var"field_weakening"=false, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"flux_error"=Float64(0), var"m_max"=0.95, var"J_motor"=0.0002, var"gear_ratio"=Float64(5), var"lead"=0.005, var"J_screw"=0.00006, var"m_ram"=Float64(5), var"J_surface"=Float64(3), var"r_horn"=0.1, var"k_attach"=Float64(20000000.0), var"i_rated"=Float64(40), var"F_load"=Float64(20000.0), var"K_aero"=Float64(0), var"x_start"=-0.0525, var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"t_accel"=0.05, var"with_feedforward"=true, var"travel0"=Float64(0), var"v0"=Float64(0), var"stretch0"=Float64(0), var"i_q0"=Float64(0), var"i_ref_max"=nothing, __overrides = Dict{String, Any}())
+@component function ElectromechanicalActuatorGeneratedC(; name = nothing, var"digital"=true, var"generated_c"=true, var"with_energy"=true, var"tau_friction"=1.8, var"V_nominal"=Float64(270), var"V_drop"=Float64(0), var"t_sag"=0.5, var"t_recover"=Float64(1000000.0), var"field_weakening"=false, var"p"=Float64(4), var"turns"=Float64(1), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"flux_error"=Float64(0), var"m_max"=0.95, var"J_motor"=0.0002, var"gear_ratio"=Float64(5), var"lead"=0.005, var"J_screw"=0.00006, var"m_ram"=Float64(5), var"J_surface"=Float64(3), var"r_horn"=0.1, var"k_attach"=Float64(20000000.0), var"i_rated"=Float64(40), var"F_load"=Float64(20000.0), var"K_aero"=Float64(0), var"x_start"=-0.0525, var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"t_accel"=0.05, var"with_feedforward"=true, var"travel0"=Float64(0), var"v0"=Float64(0), var"stretch0"=Float64(0), var"i_q0"=Float64(0), var"i_ref_max"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -95,6 +96,7 @@ The actuator with its outer controller running as C generated from the same bloc
   haskey(__overrides, "t_recover") && (t_recover = pop!(__overrides, "t_recover"))
   haskey(__overrides, "field_weakening") && (field_weakening = pop!(__overrides, "field_weakening"))
   haskey(__overrides, "p") && (p = pop!(__overrides, "p"))
+  haskey(__overrides, "turns") && (turns = pop!(__overrides, "turns"))
   haskey(__overrides, "Rs") && (Rs = pop!(__overrides, "Rs"))
   haskey(__overrides, "Ls") && (Ls = pop!(__overrides, "Ls"))
   haskey(__overrides, "psi_m") && (psi_m = pop!(__overrides, "psi_m"))
@@ -135,6 +137,9 @@ The actuator with its outer controller running as C generated from the same bloc
   ### Path Parameters (non-final)
 
   ### Final Parameters (declarations)
+  append!(__params, @parameters (Rs_turns::Real), [description = "Phase resistance with the changed number of turns", misc = "final"])
+  append!(__params, @parameters (Ls_turns::Real), [description = "Phase inductance with the changed number of turns", misc = "final"])
+  append!(__params, @parameters (psi_turns::Real), [description = "Magnet flux linkage with the changed number of turns", misc = "final"])
   append!(__params, @parameters (k_screw::Real), [description = "Motor turns in radians per metre of ram travel", misc = "final"])
   append!(__params, @parameters (J_total::Real), [description = "Inertia at the motor shaft, including everything it moves", misc = "final"])
 
@@ -159,14 +164,17 @@ The actuator with its outer controller running as C generated from the same bloc
   __local__p = p
   append!(__params, @parameters (p::Real), [description = "Number of pole pairs"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, p, __local__p)
+  __local__turns = turns
+  append!(__params, @parameters (turns::Real), [description = "Number of winding turns, relative to the original motor. The copper volume stays the same"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, turns, __local__turns)
   __local__Rs = Rs
-  append!(__params, @parameters (Rs::Real), [description = "Phase resistance"])
+  append!(__params, @parameters (Rs::Real), [description = "Phase resistance of the original winding"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, Rs, __local__Rs)
   __local__Ls = Ls
-  append!(__params, @parameters (Ls::Real), [description = "Phase inductance"])
+  append!(__params, @parameters (Ls::Real), [description = "Phase inductance of the original winding"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, Ls, __local__Ls)
   __local__psi_m = psi_m
-  append!(__params, @parameters (psi_m::Real), [description = "Magnet flux linkage, peak"])
+  append!(__params, @parameters (psi_m::Real), [description = "Magnet flux linkage of the original winding, peak"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, psi_m, __local__psi_m)
   __local__flux_error = flux_error
   append!(__params, @parameters (flux_error::Real), [description = "Motor flux above the value that both controllers assume, as a fraction"])
@@ -242,6 +250,9 @@ The actuator with its outer controller running as C generated from the same bloc
   __dyad_seed_parameter!(__initial_conditions, __bindings, i_q0, __local__i_q0)
 
   ### Final Parameters (assignments)
+  __bindings[Rs_turns] = Rs * turns ^ 2
+  __bindings[Ls_turns] = Ls * turns ^ 2
+  __bindings[psi_turns] = psi_m * turns
   __bindings[k_screw] = 2 * pi * gear_ratio / lead
   __bindings[J_total] = J_motor + J_screw / gear_ratio ^ 2 + (m_ram + J_surface / r_horn ^ 2) / k_screw ^ 2
 
@@ -324,10 +335,10 @@ The actuator with its outer controller running as C generated from the same bloc
   push!(__systems, @named command = FlightControlActuator.StrokeCommand(; x_start=x_start, t_accel=t_accel, stroke=stroke, rate=rate, t_start=t_start, with_feedforward=with_feedforward, __overrides = __sub_command_overrides))
   # Subcomponent controller of type FlightControlActuator.ActuatorController
   __sub_controller_overrides = __pop_subcomponent_overrides!(__overrides, "controller")
-  push!(__systems, @named controller = FlightControlActuator.ActuatorController(; digital=digital, generated_c=generated_c, field_weakening=field_weakening, i_max=i_ref_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, i_q0=i_q0, __overrides = __sub_controller_overrides))
+  push!(__systems, @named controller = FlightControlActuator.ActuatorController(; digital=digital, generated_c=generated_c, field_weakening=field_weakening, i_max=i_ref_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs_turns, Ls=Ls_turns, psi_m=psi_turns, m_max=m_max, i_q0=i_q0, __overrides = __sub_controller_overrides))
   # Subcomponent machine of type ElectricDriveComponents.CurrentControlledPMSM
   __sub_machine_overrides = __pop_subcomponent_overrides!(__overrides, "machine")
-  push!(__systems, @named machine = ElectricDriveComponents.CurrentControlledPMSM(; digital=digital, with_delay=!digital, p=p, Rs=Rs, Ld=Ls, Lq=Ls, psi_m=psi_m * (1 + flux_error), psi_m_control=psi_m, m_max=m_max, J=J_motor, i_q0=i_q0, __overrides = __sub_machine_overrides))
+  push!(__systems, @named machine = ElectricDriveComponents.CurrentControlledPMSM(; digital=digital, with_delay=!digital, p=p, Rs=Rs_turns, Ld=Ls_turns, Lq=Ls_turns, psi_m=psi_turns * (1 + flux_error), psi_m_control=psi_turns, m_max=m_max, J=J_motor, i_q0=i_q0, __overrides = __sub_machine_overrides))
   # Subcomponent fixed of type RotationalComponents.Components.Fixed
   __sub_fixed_overrides = __pop_subcomponent_overrides!(__overrides, "fixed")
   push!(__systems, @named fixed = RotationalComponents.Components.Fixed(; __overrides = __sub_fixed_overrides))

@@ -1,22 +1,27 @@
+TEST_GROUP=Stroke
 Test Summary:     | Pass  Total  Time
-Hand calculations |    7      7  0.2s
+Hand calculations |    7      7  0.4s
 Test Summary: | Pass  Total     Time
-Normal supply |   20     20  2m51.9s
+Normal supply |   20     20  2m32.6s
 Test Summary: | Pass  Total   Time
-Sag to 200 V  |   19     19  51.7s
+Sag to 200 V  |   19     19  51.9s
+Test Summary:                  | Pass  Total   Time
+Another motor winding at 200 V |   18     18  47.0s
 Test Summary:                      | Pass  Total   Time
-The supply returns during the move |   16     16  52.7s
+The supply returns during the move |   16     16  48.2s
 Test Summary: | Pass  Total     Time
-Deeper sags   |    5      5  1m12.0s
+Deeper sags   |    5      5  1m34.6s
 Test Summary:                         | Pass  Total     Time
-Wrong magnet flux in both controllers |    8      8  1m21.0s
+Wrong magnet flux in both controllers |    8      8  1m35.5s
+TEST_GROUP=Code
 Test Summary:                                  | Pass  Total     Time
-Generated C flies the sag like the Dyad blocks |    2      2  3m33.0s
+Generated C flies the sag like the Dyad blocks |    2      2  3m15.8s
 Test Summary:                                      | Pass  Total  Time
-The C runs only at the period it was generated for |    1      1  0.7s
+The C runs only at the period it was generated for |    1      1  0.4s
 Test Summary:                           | Pass  Total     Time
-The committed C matches the Dyad source |    9      9  1m39.5s
+The committed C matches the Dyad source |    9      9  1m19.4s
+TEST_GROUP=Loops
 Test Summary:                             | Pass  Total     Time
-Loop margins over the normal supply range |   12     12  1m27.6s
+Loop margins over the normal supply range |   12     12  1m20.6s
 Test Summary:                                                  | Pass  Total     Time
-Sampled controller and continuous twin agree on a surface step |    2      2  1m14.8s
+Sampled controller and continuous twin agree on a surface step |    2      2  1m25.6s
