@@ -1,7 +1,7 @@
 module StrokeTests
 
-import FlightControlActuator as FCA
-using FlightControlActuator.Examples
+import FlightControlActuatorDemo as FCA
+using FlightControlActuatorDemo.Examples
 using Test
 using DyadInterface: symbolic_container
 using SciMLBase: successful_retcode

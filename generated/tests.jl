@@ -17,7 +17,7 @@ end
 
 include("test_internals.jl")
 
-@testset "`FlightControlActuator`" begin
+@testset "`FlightControlActuatorDemo`" begin
 end
 include("Components/tests.jl")
 include("Examples/tests.jl")

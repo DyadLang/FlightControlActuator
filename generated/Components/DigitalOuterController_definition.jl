@@ -162,15 +162,15 @@ C, and a hold on each output.
   # Subcomponent sample_v_dc of type DiscreteComponents.Sampler
   __sub_sample_v_dc_overrides = __pop_subcomponent_overrides!(__overrides, "sample_v_dc")
   push!(__systems, @named sample_v_dc = DiscreteComponents.Sampler(; __overrides = __sub_sample_v_dc_overrides))
-  # Subcomponent core of type FlightControlActuator.Components.OuterController
+  # Subcomponent core of type FlightControlActuatorDemo.Components.OuterController
   __sub_core_overrides = __pop_subcomponent_overrides!(__overrides, "core")
   if !generated_c
-    push!(__systems, @named core = FlightControlActuator.Components.OuterController(; field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_core_overrides))
+    push!(__systems, @named core = FlightControlActuatorDemo.Components.OuterController(; field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_core_overrides))
   end
-  # Subcomponent c_core of type FlightControlActuator.Components.GeneratedOuterController
+  # Subcomponent c_core of type FlightControlActuatorDemo.Components.GeneratedOuterController
   __sub_c_core_overrides = __pop_subcomponent_overrides!(__overrides, "c_core")
   if generated_c
-    push!(__systems, @named c_core = FlightControlActuator.Components.GeneratedOuterController(; Ts=Ts, field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __symbol_overrides(__sub_c_core_overrides)...))
+    push!(__systems, @named c_core = FlightControlActuatorDemo.Components.GeneratedOuterController(; Ts=Ts, field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __symbol_overrides(__sub_c_core_overrides)...))
   end
   # Subcomponent hold_d of type DiscreteComponents.ZeroOrderHold
   __sub_hold_d_overrides = __pop_subcomponent_overrides!(__overrides, "hold_d")

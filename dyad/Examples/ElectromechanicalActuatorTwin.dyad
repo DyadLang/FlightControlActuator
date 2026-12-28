@@ -8,7 +8,9 @@ example component ElectromechanicalActuatorTwin
 relations
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://FlightControlActuator/ElectromechanicalActuatorTwin.svg"},
+    "icons": {
+      "default": "dyad://FlightControlActuatorDemo/ElectromechanicalActuatorTwin.svg"
+    },
     "tests": {
       "case1": {
         "stop": 1.8,

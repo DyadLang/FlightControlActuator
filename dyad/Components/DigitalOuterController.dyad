@@ -85,7 +85,7 @@ relations
   end
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://FlightControlActuator/DigitalOuterController.svg"}
+    "icons": {"default": "dyad://FlightControlActuatorDemo/DigitalOuterController.svg"}
   },
   "_links": {
     "x_ref": {

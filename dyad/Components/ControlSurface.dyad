@@ -42,7 +42,7 @@ relations
   J * der(w) = r_horn * (f - f_load) - K_aero * delta
   delta_deg = delta * 180 / pi
 metadata {
-  "Dyad": {"icons": {"default": "dyad://FlightControlActuator/ControlSurface.svg"}},
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/ControlSurface.svg"}},
   "_links": {
     "rod": {
       "Dyad": {

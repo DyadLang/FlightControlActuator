@@ -32,7 +32,7 @@ relations
   x_ref = x_start + rate * (ifelse(t_up < t_accel, t_up ^ 2 / (2 * t_accel), t_up - t_accel / 2) - ifelse(t_down < t_accel, t_down ^ 2 / (2 * t_accel), t_down - t_accel / 2))
   v_ref = ifelse(with_feedforward, rate * (min(t_up / t_accel, 1) - min(t_down / t_accel, 1)), 0)
 metadata {
-  "Dyad": {"icons": {"default": "dyad://FlightControlActuator/StrokeCommand.svg"}},
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/StrokeCommand.svg"}},
   "_links": {
     "x_ref": {
       "Dyad": {

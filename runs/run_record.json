@@ -13,7 +13,7 @@
    "Loops"
   ],
   "log": "runs/tests.log",
-  "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+  "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
  },
  "acceptance": [
   {
@@ -507,7 +507,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "rated.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "low_supply",
@@ -582,7 +582,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "low_supply.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "sag",
@@ -658,7 +658,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "sag.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "recovered",
@@ -734,7 +734,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "recovered.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "generated_c",
@@ -814,7 +814,7 @@
    },
    "model": "ElectromechanicalActuatorGeneratedC",
    "csv": "generated_c.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "supply_returns",
@@ -891,7 +891,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "supply_returns.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "flux_error",
@@ -968,7 +968,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "flux_error.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "step",
@@ -995,7 +995,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "step.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "step_twin",
@@ -1022,7 +1022,7 @@
    },
    "model": "ElectromechanicalActuatorTwin",
    "csv": "step_twin.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "sweep",
@@ -1258,7 +1258,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "sweep.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "margins",
@@ -1317,7 +1317,7 @@
    },
    "model": "ElectromechanicalActuatorCruise",
    "csv": "margins.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "flux_error_180V",
@@ -1394,7 +1394,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "flux_error_180V.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "winding_1_0",
@@ -1470,7 +1470,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "winding_1_0.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "winding_0_9",
@@ -1546,7 +1546,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "winding_0_9.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "winding_0_8",
@@ -1622,13 +1622,13 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "winding_0_8.csv",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
   },
   {
    "id": "sweep_off",
    "csv": "sweep_off.csv",
    "model": "ElectromechanicalActuator",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1",
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab",
    "inputs": {
     "field_weakening": false
    },
@@ -1638,7 +1638,7 @@
    "id": "sweep_on",
    "csv": "sweep_on.csv",
    "model": "ElectromechanicalActuator",
-   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1",
+   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab",
    "inputs": {
     "field_weakening": true
    },
@@ -1648,7 +1648,7 @@
  "models": [
   {
    "id": "ElectromechanicalActuator",
-   "component": "FlightControlActuator.Examples.ElectromechanicalActuator",
+   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuator",
    "library": ".",
    "screenshots": [
     "media/diagrams/ElectromechanicalActuator.png"
@@ -1656,7 +1656,7 @@
   },
   {
    "id": "ElectromechanicalActuatorGeneratedC",
-   "component": "FlightControlActuator.Examples.ElectromechanicalActuatorGeneratedC",
+   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorGeneratedC",
    "library": ".",
    "screenshots": [
     "media/diagrams/ElectromechanicalActuatorGeneratedC.png"
@@ -1664,7 +1664,7 @@
   },
   {
    "id": "ElectromechanicalActuatorTwin",
-   "component": "FlightControlActuator.Examples.ElectromechanicalActuatorTwin",
+   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorTwin",
    "library": ".",
    "screenshots": [
     "media/diagrams/ElectromechanicalActuatorTwin.png"
@@ -1672,7 +1672,7 @@
   },
   {
    "id": "ElectromechanicalActuatorCruise",
-   "component": "FlightControlActuator.Examples.ElectromechanicalActuatorCruise",
+   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorCruise",
    "library": ".",
    "screenshots": [
     "media/diagrams/ElectromechanicalActuatorCruise.png"

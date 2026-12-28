@@ -49,7 +49,7 @@ external component GeneratedOuterController@[input clk extends Discrete]
 relations
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://FlightControlActuator/GeneratedOuterController.svg"}
+    "icons": {"default": "dyad://FlightControlActuatorDemo/GeneratedOuterController.svg"}
   },
   "_links": {
     "x_ref": {

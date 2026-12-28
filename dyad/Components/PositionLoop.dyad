@@ -22,7 +22,7 @@ component PositionLoop@[input clk]
 relations
   w_ref = k_screw * min(max(v_ref + w_pos * (x_ref - x), -v_max), v_max)
 metadata {
-  "Dyad": {"icons": {"default": "dyad://FlightControlActuator/PositionLoop.svg"}},
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/PositionLoop.svg"}},
   "_links": {
     "x_ref": {
       "Dyad": {

@@ -72,7 +72,9 @@ relations
     connect(twin.i_q_ref, i_q_ref) {^id23}
   end
 metadata {
-  "Dyad": {"icons": {"default": "dyad://FlightControlActuator/ActuatorController.svg"}},
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuatorDemo/ActuatorController.svg"}
+  },
   "_links": {
     "x_ref": {
       "Dyad": {

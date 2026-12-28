@@ -1,6 +1,6 @@
-# FlightControlActuator
+# FlightControlActuatorDemo
 
-<!-- story:start sources=183a3c773b30 body=c8ff733ab75a - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=253365438438 body=29bc7558d6d0 - generated from deck/deck.json; edit that and build the deck again -->
 **Supply Voltage Sag Analysis of a Flight-Control Actuator.** System simulation of the supply, motor, controller, screw drive and control surface.
 
 ## Problem
@@ -38,7 +38,7 @@ q-axis motor voltage v_q. The electrical speed ω_e increases with the ram rate.
 
 Paste this request into the Dyad Agent:
 
-> In FlightControlActuator, run ElectromechanicalActuatorWindingTransient with turns = 1.0, 0.9 and 0.8. For each run, report the ram rate and the motor copper loss at 0.9 s. Do not change the source files.
+> In FlightControlActuatorDemo, run ElectromechanicalActuatorWindingTransient with turns = 1.0, 0.9 and 0.8. For each run, report the ram rate and the motor copper loss at 0.9 s. Do not change the source files.
 
 **Before.** Original winding, field weakening on.
 
@@ -158,11 +158,11 @@ continuous twin for stability margins.
 
 ## Run it
 
-ElectricDriveDemoComponents isn't registered yet. Keep a copy of it next to this folder. You
+This demo uses a local copy of ElectricDriveDemoComponents, next to this folder. You
 need Dyad 3.6.0 and the add-ons `DiscreteComponents` and `DyadControlSystems`.
 
 ```julia
-using FlightControlActuator.Examples
+using FlightControlActuatorDemo.Examples
 ElectromechanicalActuatorRatedTransient()                      # 270 V
 ElectromechanicalActuatorSagTransient()                        # sag to 200 V
 ElectromechanicalActuatorSagTransient(field_weakening = true)  # recovered

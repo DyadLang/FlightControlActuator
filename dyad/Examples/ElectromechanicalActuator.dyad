@@ -12,17 +12,17 @@ The default run is the full stroke at 270 V against 20 kN. The ram ends at the c
 The surface ends at 29.5 degrees, not 30, because the attachment flexes by 1 mm under the load.
 """
 example component ElectromechanicalActuator
-  supply = FlightControlActuator.Components.AircraftSupply(V_nominal = V_nominal, V_drop = V_drop, t_sag = t_sag, t_recover = t_recover) {^supply}
+  supply = FlightControlActuatorDemo.Components.AircraftSupply(V_nominal = V_nominal, V_drop = V_drop, t_sag = t_sag, t_recover = t_recover) {^supply}
   ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
-  command = FlightControlActuator.Components.StrokeCommand(x_start = x_start, t_accel = t_accel, stroke = stroke, rate = rate, t_start = t_start, with_feedforward = with_feedforward) {^command}
-  controller = FlightControlActuator.Components.ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs_turns, Ls = Ls_turns, psi_m = psi_turns, m_max = m_max, i_q0 = i_q0) {^controller}
+  command = FlightControlActuatorDemo.Components.StrokeCommand(x_start = x_start, t_accel = t_accel, stroke = stroke, rate = rate, t_start = t_start, with_feedforward = with_feedforward) {^command}
+  controller = FlightControlActuatorDemo.Components.ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs_turns, Ls = Ls_turns, psi_m = psi_turns, m_max = m_max, i_q0 = i_q0) {^controller}
   machine = ElectricDriveDemoComponents.Components.CurrentControlledPMSM(w_bw = w_current, digital = digital, with_delay = !digital, p = p, Rs = Rs_turns, Ld = Ls_turns, Lq = Ls_turns, psi_m = psi_turns * (1 + flux_error), psi_m_control = psi_turns, m_max = m_max, J = J_motor, i_q0 = i_q0) {^machine}
   fixed = RotationalComponents.Components.Fixed() {^fixed}
   screw_drive = ElectricDriveDemoComponents.Components.LeadScrewDriveTrain(friction_law = ElectricDriveDemoComponents.Components.FrictionModel.Coulomb(tau_C = tau_friction, d = 0.0), gear_ratio = gear_ratio, lead = lead, J_screw = J_screw, m_carriage = m_ram, d_guide = 0) {^screw_drive}
   "Unused load input of the screw drive: the load acts on the surface"
   no_ram_force = BlockComponents.Sources.Constant(k = 0) {^no_ram_force}
   ram_position = TranslationalComponents.Sensors.PositionSensor() {^ram_position}
-  surface = FlightControlActuator.Components.ControlSurface(J = J_surface, r_horn = r_horn, k_attach = k_attach, K_aero = K_aero, delta(initial = (x_start + travel0 - stretch0) / r_horn), w(initial = v0 / r_horn)) {^surface}
+  surface = FlightControlActuatorDemo.Components.ControlSurface(J = J_surface, r_horn = r_horn, k_attach = k_attach, K_aero = K_aero, delta(initial = (x_start + travel0 - stretch0) / r_horn), w(initial = v0 / r_horn)) {^surface}
   load = BlockComponents.Sources.Ramp(height = F_load, duration = 0.05, start_time = 0.02) {^load}
   "Samples both controllers if true, uses the continuous twin if false"
   structural parameter digital::Boolean = true
@@ -166,7 +166,7 @@ relations
   end
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://FlightControlActuator/ElectromechanicalActuator.svg"},
+    "icons": {"default": "dyad://FlightControlActuatorDemo/ElectromechanicalActuator.svg"},
     "tests": {
       "case1": {
         "stop": 1.8,

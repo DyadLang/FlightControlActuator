@@ -1,6 +1,6 @@
 module GeneratedTests
 
-using FlightControlActuator
+using FlightControlActuatorDemo
 using Test
 
 include("../generated/tests.jl")

@@ -9,7 +9,7 @@ relations
 metadata {
   "Dyad": {
     "icons": {
-      "default": "dyad://FlightControlActuator/ElectromechanicalActuatorGeneratedC.svg"
+      "default": "dyad://FlightControlActuatorDemo/ElectromechanicalActuatorGeneratedC.svg"
     },
     "tests": {
       "case1": {

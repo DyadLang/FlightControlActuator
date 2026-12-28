@@ -1,7 +1,7 @@
 module GeneratedCodeTests
 
-import FlightControlActuator as FCA
-using FlightControlActuator.Examples
+import FlightControlActuatorDemo as FCA
+using FlightControlActuatorDemo.Examples
 using Test
 using DyadInterface: symbolic_container
 

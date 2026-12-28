@@ -1,30 +1,30 @@
 {
  "media/diagrams/ElectromechanicalActuator.png": {
   "model": "ElectromechanicalActuator",
-  "component": "FlightControlActuator.Examples.ElectromechanicalActuator",
+  "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuator",
   "how": "dyad render",
-  "source_hash": "f48ee0585d5519016e40f6a6a885bf7fdf2e4e0f8a9227367db2135d216f9806",
+  "source_hash": "d9c41844a3ed884d3a0837ce427e510a6e6e77aa3c5e901efce5af6651547422",
   "sha256": "9b032137a27f879a5a9e21c27a266d425a3be001dbc0e2ad074f76e0ab9208a0"
  },
  "media/diagrams/ElectromechanicalActuatorGeneratedC.png": {
   "model": "ElectromechanicalActuatorGeneratedC",
-  "component": "FlightControlActuator.Examples.ElectromechanicalActuatorGeneratedC",
+  "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorGeneratedC",
   "how": "dyad render",
-  "source_hash": "f48ee0585d5519016e40f6a6a885bf7fdf2e4e0f8a9227367db2135d216f9806",
+  "source_hash": "d9c41844a3ed884d3a0837ce427e510a6e6e77aa3c5e901efce5af6651547422",
   "sha256": "9b032137a27f879a5a9e21c27a266d425a3be001dbc0e2ad074f76e0ab9208a0"
  },
  "media/diagrams/ElectromechanicalActuatorTwin.png": {
   "model": "ElectromechanicalActuatorTwin",
-  "component": "FlightControlActuator.Examples.ElectromechanicalActuatorTwin",
+  "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorTwin",
   "how": "dyad render",
-  "source_hash": "f48ee0585d5519016e40f6a6a885bf7fdf2e4e0f8a9227367db2135d216f9806",
+  "source_hash": "d9c41844a3ed884d3a0837ce427e510a6e6e77aa3c5e901efce5af6651547422",
   "sha256": "9b032137a27f879a5a9e21c27a266d425a3be001dbc0e2ad074f76e0ab9208a0"
  },
  "media/diagrams/ElectromechanicalActuatorCruise.png": {
   "model": "ElectromechanicalActuatorCruise",
-  "component": "FlightControlActuator.Examples.ElectromechanicalActuatorCruise",
+  "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorCruise",
   "how": "dyad render",
-  "source_hash": "f48ee0585d5519016e40f6a6a885bf7fdf2e4e0f8a9227367db2135d216f9806",
+  "source_hash": "d9c41844a3ed884d3a0837ce427e510a6e6e77aa3c5e901efce5af6651547422",
   "sha256": "9b032137a27f879a5a9e21c27a266d425a3be001dbc0e2ad074f76e0ab9208a0"
  }
 }

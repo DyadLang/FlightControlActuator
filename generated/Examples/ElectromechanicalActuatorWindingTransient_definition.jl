@@ -132,9 +132,9 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   __constants = Any[]
 
   ### Components
-  # Subcomponent model of type FlightControlActuator.Examples.ElectromechanicalActuator
+  # Subcomponent model of type FlightControlActuatorDemo.Examples.ElectromechanicalActuator
   __sub_model_overrides = __pop_subcomponent_overrides!(__overrides, "model")
-  push!(__systems, @named model = FlightControlActuator.Examples.ElectromechanicalActuator(; V_drop=V_drop, turns=turns, __overrides = __sub_model_overrides))
+  push!(__systems, @named model = FlightControlActuatorDemo.Examples.ElectromechanicalActuator(; V_drop=V_drop, turns=turns, __overrides = __sub_model_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -207,7 +207,7 @@ export ElectromechanicalActuatorWindingTransient__System
   # 
   # The default run is the full stroke at 270 V against 20 kN. The ram ends at the commanded 52.5 mm.
   # The surface ends at 29.5 degrees, not 30, because the attachment flexes by 1 mm under the load.
-  var"model"::Union{Nothing, System} = FlightControlActuator.Examples.ElectromechanicalActuator(; name=:ElectromechanicalActuator)
+  var"model"::Union{Nothing, System} = FlightControlActuatorDemo.Examples.ElectromechanicalActuator(; name=:ElectromechanicalActuator)
   __system::System = ElectromechanicalActuatorWindingTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"dt"=var"dt", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file", var"maxiters"=var"maxiters", var"inline_linear_sccs"=var"inline_linear_sccs", var"V_drop"=var"V_drop", var"turns"=var"turns")
 end
 

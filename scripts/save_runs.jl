@@ -6,10 +6,10 @@
 # Cases: rated, low_supply, sag, recovered, supply_returns, flux_error, flux_error_180V,
 # winding_1_0, winding_0_9, winding_0_8, generated_c, step, step_twin, sweep, margins. After
 # all of them, `scripts/run_record.py` collects the metrics in runs/run_record.json.
-using FlightControlActuator
+using FlightControlActuatorDemo
 using DyadInterface: symbolic_container
 using SciMLBase: successful_retcode
-const F = FlightControlActuator.Examples
+const F = FlightControlActuatorDemo.Examples
 const RUNS = joinpath(@__DIR__, "..", "runs")
 
 const CASES = Dict(
@@ -92,7 +92,7 @@ save_metrics(name, model, inputs, metrics) = write(
     json(
         Dict(
             "id" => name,
-            "component" => "FlightControlActuator.Examples.$model",
+            "component" => "FlightControlActuatorDemo.Examples.$model",
             "inputs" => inputs,
             "metrics" => metrics,
         ),

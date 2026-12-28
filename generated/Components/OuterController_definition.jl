@@ -148,9 +148,9 @@ This component has no continuous-time parts, so it can be exported as C.
   __constants = Any[]
 
   ### Components
-  # Subcomponent position_loop of type FlightControlActuator.Components.PositionLoop
+  # Subcomponent position_loop of type FlightControlActuatorDemo.Components.PositionLoop
   __sub_position_loop_overrides = __pop_subcomponent_overrides!(__overrides, "position_loop")
-  push!(__systems, @named position_loop = FlightControlActuator.Components.PositionLoop(; w_pos=w_pos, v_max=v_max, k_screw=k_screw, __overrides = __sub_position_loop_overrides))
+  push!(__systems, @named position_loop = FlightControlActuatorDemo.Components.PositionLoop(; w_pos=w_pos, v_max=v_max, k_screw=k_screw, __overrides = __sub_position_loop_overrides))
   # Subcomponent speed_pi of type DiscreteComponents.DiscretePIDParallel
   __sub_speed_pi_overrides = __pop_subcomponent_overrides!(__overrides, "speed_pi")
   push!(__systems, @named speed_pi = DiscreteComponents.DiscretePIDParallel(; with_D=false, kp=kp, ki=ki, y_max=i_max, __overrides = __sub_speed_pi_overrides))

@@ -12,7 +12,9 @@ example component ElectromechanicalActuatorCruise
 relations
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://FlightControlActuator/ElectromechanicalActuatorCruise.svg"},
+    "icons": {
+      "default": "dyad://FlightControlActuatorDemo/ElectromechanicalActuatorCruise.svg"
+    },
     "tests": {
       "case1": {
         "start": 0.9,

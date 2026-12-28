@@ -132,9 +132,9 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   __constants = Any[]
 
   ### Components
-  # Subcomponent model of type FlightControlActuator.Examples.ElectromechanicalActuatorGeneratedC
+  # Subcomponent model of type FlightControlActuatorDemo.Examples.ElectromechanicalActuatorGeneratedC
   __sub_model_overrides = __pop_subcomponent_overrides!(__overrides, "model")
-  push!(__systems, @named model = FlightControlActuator.Examples.ElectromechanicalActuatorGeneratedC(; V_drop=V_drop, field_weakening=field_weakening, __overrides = __sub_model_overrides))
+  push!(__systems, @named model = FlightControlActuatorDemo.Examples.ElectromechanicalActuatorGeneratedC(; V_drop=V_drop, field_weakening=field_weakening, __overrides = __sub_model_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -199,7 +199,7 @@ export ElectromechanicalActuatorGeneratedCTransient__System
   # Demonstrates the actuator with its outer controller running as generated C.
   # 
   # The C comes from the same blocks, so the ram also ends at 52.5 mm.
-  var"model"::Union{Nothing, System} = FlightControlActuator.Examples.ElectromechanicalActuatorGeneratedC(; name=:ElectromechanicalActuatorGeneratedC)
+  var"model"::Union{Nothing, System} = FlightControlActuatorDemo.Examples.ElectromechanicalActuatorGeneratedC(; name=:ElectromechanicalActuatorGeneratedC)
   __system::System = ElectromechanicalActuatorGeneratedCTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"dt"=var"dt", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file", var"maxiters"=var"maxiters", var"inline_linear_sccs"=var"inline_linear_sccs", var"V_drop"=var"V_drop", var"field_weakening"=var"field_weakening")
 end
 

@@ -27,7 +27,7 @@ relations
   dc_p.v - dc_n.v = v
   dc_p.i + dc_n.i = 0
 metadata {
-  "Dyad": {"icons": {"default": "dyad://FlightControlActuator/AircraftSupply.svg"}},
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/AircraftSupply.svg"}},
   "_links": {
     "dc_p": {
       "Dyad": {

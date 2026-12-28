@@ -65,7 +65,7 @@ relations
   connect(weakening.i_d_ref, i_d_ref) {^id18}
   connect(weakening.i_q_ref, i_q_ref) {^id19}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://FlightControlActuator/OuterController.svg"}},
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/OuterController.svg"}},
   "_links": {
     "x_ref": {
       "Dyad": {

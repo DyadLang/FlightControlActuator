@@ -81,7 +81,7 @@ relations
   der(x_i) = ki * e_w + w_speed * (weakening.i_q_in - i_u)
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://FlightControlActuator/ContinuousOuterController.svg"}
+    "icons": {"default": "dyad://FlightControlActuatorDemo/ContinuousOuterController.svg"}
   },
   "_links": {
     "x_ref": {

@@ -76,9 +76,9 @@ using DyadControlSystems: AbstractClosedLoopSensitivityAnalysisSpec, ClosedLoopS
   __constants = Any[]
 
   ### Components
-  # Subcomponent model of type FlightControlActuator.Examples.ElectromechanicalActuatorCruise
+  # Subcomponent model of type FlightControlActuatorDemo.Examples.ElectromechanicalActuatorCruise
   __sub_model_overrides = __pop_subcomponent_overrides!(__overrides, "model")
-  push!(__systems, @named model = FlightControlActuator.Examples.ElectromechanicalActuatorCruise(; V_nominal=V_nominal, __overrides = __sub_model_overrides))
+  push!(__systems, @named model = FlightControlActuatorDemo.Examples.ElectromechanicalActuatorCruise(; V_nominal=V_nominal, __overrides = __sub_model_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -112,7 +112,7 @@ export ElectromechanicalActuatorCruiseSpeedMargins__System
   # This is the operating point for loop margins: at standstill the smoothed friction would add damping
   # that a moving actuator doesn't have. The run starts at 0.9 s, where the command passes the ram, and
   # the motor current balances the load and the screw friction. So the ram keeps its 100 mm/s.
-  var"model"::Union{Nothing, System} = FlightControlActuator.Examples.ElectromechanicalActuatorCruise(; name=:ElectromechanicalActuatorCruise)
+  var"model"::Union{Nothing, System} = FlightControlActuatorDemo.Examples.ElectromechanicalActuatorCruise(; name=:ElectromechanicalActuatorCruise)
   __system::System = ElectromechanicalActuatorCruiseSpeedMargins__System(; name, var"analysis_points"=var"analysis_points", var"loop_openings"=var"loop_openings", var"wl"=var"wl", var"wu"=var"wu", var"t"=var"t", var"V_nominal"=var"V_nominal")
 end
 

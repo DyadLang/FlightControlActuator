@@ -343,18 +343,18 @@ the motor current balances the load and the screw friction. So the ram keeps its
   __constants = Any[]
 
   ### Components
-  # Subcomponent supply of type FlightControlActuator.Components.AircraftSupply
+  # Subcomponent supply of type FlightControlActuatorDemo.Components.AircraftSupply
   __sub_supply_overrides = __pop_subcomponent_overrides!(__overrides, "supply")
-  push!(__systems, @named supply = FlightControlActuator.Components.AircraftSupply(; V_nominal=V_nominal, V_drop=V_drop, t_sag=t_sag, t_recover=t_recover, __overrides = __sub_supply_overrides))
+  push!(__systems, @named supply = FlightControlActuatorDemo.Components.AircraftSupply(; V_nominal=V_nominal, V_drop=V_drop, t_sag=t_sag, t_recover=t_recover, __overrides = __sub_supply_overrides))
   # Subcomponent ground of type ElectricalComponents.Analog.Basic.Ground
   __sub_ground_overrides = __pop_subcomponent_overrides!(__overrides, "ground")
   push!(__systems, @named ground = ElectricalComponents.Analog.Basic.Ground(; __overrides = __sub_ground_overrides))
-  # Subcomponent command of type FlightControlActuator.Components.StrokeCommand
+  # Subcomponent command of type FlightControlActuatorDemo.Components.StrokeCommand
   __sub_command_overrides = __pop_subcomponent_overrides!(__overrides, "command")
-  push!(__systems, @named command = FlightControlActuator.Components.StrokeCommand(; x_start=x_start, t_accel=t_accel, stroke=stroke, rate=rate, t_start=t_start, with_feedforward=with_feedforward, __overrides = __sub_command_overrides))
-  # Subcomponent controller of type FlightControlActuator.Components.ActuatorController
+  push!(__systems, @named command = FlightControlActuatorDemo.Components.StrokeCommand(; x_start=x_start, t_accel=t_accel, stroke=stroke, rate=rate, t_start=t_start, with_feedforward=with_feedforward, __overrides = __sub_command_overrides))
+  # Subcomponent controller of type FlightControlActuatorDemo.Components.ActuatorController
   __sub_controller_overrides = __pop_subcomponent_overrides!(__overrides, "controller")
-  push!(__systems, @named controller = FlightControlActuator.Components.ActuatorController(; digital=digital, generated_c=generated_c, field_weakening=field_weakening, i_max=i_ref_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs_turns, Ls=Ls_turns, psi_m=psi_turns, m_max=m_max, i_q0=i_q0, __overrides = __sub_controller_overrides))
+  push!(__systems, @named controller = FlightControlActuatorDemo.Components.ActuatorController(; digital=digital, generated_c=generated_c, field_weakening=field_weakening, i_max=i_ref_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs_turns, Ls=Ls_turns, psi_m=psi_turns, m_max=m_max, i_q0=i_q0, __overrides = __sub_controller_overrides))
   # Subcomponent machine of type ElectricDriveDemoComponents.Components.CurrentControlledPMSM
   __sub_machine_overrides = __pop_subcomponent_overrides!(__overrides, "machine")
   push!(__systems, @named machine = ElectricDriveDemoComponents.Components.CurrentControlledPMSM(; w_bw=w_current, digital=digital, with_delay=!digital, p=p, Rs=Rs_turns, Ld=Ls_turns, Lq=Ls_turns, psi_m=psi_turns * (1 + flux_error), psi_m_control=psi_turns, m_max=m_max, J=J_motor, i_q0=i_q0, __overrides = __sub_machine_overrides))
@@ -370,13 +370,13 @@ the motor current balances the load and the screw friction. So the ram keeps its
   # Subcomponent ram_position of type TranslationalComponents.Sensors.PositionSensor
   __sub_ram_position_overrides = __pop_subcomponent_overrides!(__overrides, "ram_position")
   push!(__systems, @named ram_position = TranslationalComponents.Sensors.PositionSensor(; __overrides = __sub_ram_position_overrides))
-  # Subcomponent surface of type FlightControlActuator.Components.ControlSurface
+  # Subcomponent surface of type FlightControlActuatorDemo.Components.ControlSurface
   __sub_surface_overrides = __pop_subcomponent_overrides!(__overrides, "surface")
   __sub_surface_dict = Dict{String, Any}()
   __sub_surface_dict["delta.initial"] = ModelingToolkit.default_to_parentscope((x_start + travel0 - stretch0) / r_horn)
   __sub_surface_dict["w.initial"] = ModelingToolkit.default_to_parentscope(v0 / r_horn)
   merge!(__sub_surface_dict, __sub_surface_overrides)
-  push!(__systems, @named surface = FlightControlActuator.Components.ControlSurface(; J=J_surface, r_horn=r_horn, k_attach=k_attach, K_aero=K_aero, __overrides = __sub_surface_dict))
+  push!(__systems, @named surface = FlightControlActuatorDemo.Components.ControlSurface(; J=J_surface, r_horn=r_horn, k_attach=k_attach, K_aero=K_aero, __overrides = __sub_surface_dict))
   # Subcomponent load of type BlockComponents.Sources.Ramp
   __sub_load_overrides = __pop_subcomponent_overrides!(__overrides, "load")
   push!(__systems, @named load = BlockComponents.Sources.Ramp(; height=F_load, duration=0.05, start_time=0.02, __overrides = __sub_load_overrides))

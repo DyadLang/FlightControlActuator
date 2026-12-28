@@ -128,9 +128,9 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   __constants = Any[]
 
   ### Components
-  # Subcomponent model of type FlightControlActuator.Examples.ElectromechanicalActuator
+  # Subcomponent model of type FlightControlActuatorDemo.Examples.ElectromechanicalActuator
   __sub_model_overrides = __pop_subcomponent_overrides!(__overrides, "model")
-  push!(__systems, @named model = FlightControlActuator.Examples.ElectromechanicalActuator(; V_nominal=V_nominal, __overrides = __sub_model_overrides))
+  push!(__systems, @named model = FlightControlActuatorDemo.Examples.ElectromechanicalActuator(; V_nominal=V_nominal, __overrides = __sub_model_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -201,7 +201,7 @@ export ElectromechanicalActuatorLowSupplyTransient__System
   # 
   # The default run is the full stroke at 270 V against 20 kN. The ram ends at the commanded 52.5 mm.
   # The surface ends at 29.5 degrees, not 30, because the attachment flexes by 1 mm under the load.
-  var"model"::Union{Nothing, System} = FlightControlActuator.Examples.ElectromechanicalActuator(; name=:ElectromechanicalActuator)
+  var"model"::Union{Nothing, System} = FlightControlActuatorDemo.Examples.ElectromechanicalActuator(; name=:ElectromechanicalActuator)
   __system::System = ElectromechanicalActuatorLowSupplyTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"dt"=var"dt", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file", var"maxiters"=var"maxiters", var"inline_linear_sccs"=var"inline_linear_sccs", var"V_nominal"=var"V_nominal")
 end
 
@@ -210,7 +210,7 @@ function __dyad_base_analysis_spec(spec::ElectromechanicalActuatorLowSupplyTrans
   no_namespace_model = toggle_namespacing(spec.model, false)
   push!(overrides, no_namespace_model.V_nominal => spec.var"V_nominal")
   merge!(overrides, spec.__overrides)
-  FlightControlActuator.Examples.ElectromechanicalActuatorRatedTransient__Spec(;
+  FlightControlActuatorDemo.Examples.ElectromechanicalActuatorRatedTransient__Spec(;
     name=spec.name, __overrides=overrides, __system=spec.__system, var"alg"=spec.var"alg", var"start"=spec.var"start", var"stop"=spec.var"stop", var"abstol"=spec.var"abstol", var"reltol"=spec.var"reltol", var"saveat"=spec.var"saveat", var"dtmax"=spec.var"dtmax", var"dt"=spec.var"dt", var"tstops"=spec.var"tstops", var"automatic_discontinuity_detection"=spec.var"automatic_discontinuity_detection", var"optimize"=spec.var"optimize", var"progress"=spec.var"progress", var"respecialize"=spec.var"respecialize", var"specialization"=spec.var"specialization", var"verbose"=spec.var"verbose", var"log_file"=spec.var"log_file", var"maxiters"=spec.var"maxiters", var"inline_linear_sccs"=spec.var"inline_linear_sccs", var"V_nominal"=spec.var"V_nominal", var"model"=spec.var"model"
   )
 end

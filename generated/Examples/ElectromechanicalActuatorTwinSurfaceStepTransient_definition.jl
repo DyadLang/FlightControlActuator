@@ -124,9 +124,9 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   __constants = Any[]
 
   ### Components
-  # Subcomponent model of type FlightControlActuator.Examples.ElectromechanicalActuatorTwin
+  # Subcomponent model of type FlightControlActuatorDemo.Examples.ElectromechanicalActuatorTwin
   __sub_model_overrides = __pop_subcomponent_overrides!(__overrides, "model")
-  push!(__systems, @named model = FlightControlActuator.Examples.ElectromechanicalActuatorTwin(; x_start=Float64(0), stroke=0.1 * 5 * pi / 180, rate=Float64(1000.0), t_accel=0.001, with_feedforward=false, F_load=Float64(0), K_aero=Float64(5700), __overrides = __sub_model_overrides))
+  push!(__systems, @named model = FlightControlActuatorDemo.Examples.ElectromechanicalActuatorTwin(; x_start=Float64(0), stroke=0.1 * 5 * pi / 180, rate=Float64(1000.0), t_accel=0.001, with_feedforward=false, F_load=Float64(0), K_aero=Float64(5700), __overrides = __sub_model_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -187,7 +187,7 @@ export ElectromechanicalActuatorTwinSurfaceStepTransient__System
   # Demonstrates the continuous twin of the actuator, for loop margins.
   # 
   # It has the same steady state as `ElectromechanicalActuator`, so the ram also ends at 52.5 mm.
-  var"model"::Union{Nothing, System} = FlightControlActuator.Examples.ElectromechanicalActuatorTwin(; name=:ElectromechanicalActuatorTwin)
+  var"model"::Union{Nothing, System} = FlightControlActuatorDemo.Examples.ElectromechanicalActuatorTwin(; name=:ElectromechanicalActuatorTwin)
   __system::System = ElectromechanicalActuatorTwinSurfaceStepTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"dt"=var"dt", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file", var"maxiters"=var"maxiters", var"inline_linear_sccs"=var"inline_linear_sccs")
 end
 

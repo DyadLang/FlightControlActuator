@@ -151,15 +151,15 @@ with the same gains and the average sampling delay.
   __constants = Any[]
 
   ### Components
-  # Subcomponent sampled of type FlightControlActuator.Components.DigitalOuterController
+  # Subcomponent sampled of type FlightControlActuatorDemo.Components.DigitalOuterController
   __sub_sampled_overrides = __pop_subcomponent_overrides!(__overrides, "sampled")
   if digital
-    push!(__systems, @named sampled = FlightControlActuator.Components.DigitalOuterController(; generated_c=generated_c, Ts=Ts, field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_sampled_overrides))
+    push!(__systems, @named sampled = FlightControlActuatorDemo.Components.DigitalOuterController(; generated_c=generated_c, Ts=Ts, field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_sampled_overrides))
   end
-  # Subcomponent twin of type FlightControlActuator.Components.ContinuousOuterController
+  # Subcomponent twin of type FlightControlActuatorDemo.Components.ContinuousOuterController
   __sub_twin_overrides = __pop_subcomponent_overrides!(__overrides, "twin")
   if !digital
-    push!(__systems, @named twin = FlightControlActuator.Components.ContinuousOuterController(; Ts=Ts, field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, i_q0=i_q0, __overrides = __sub_twin_overrides))
+    push!(__systems, @named twin = FlightControlActuatorDemo.Components.ContinuousOuterController(; Ts=Ts, field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, i_q0=i_q0, __overrides = __sub_twin_overrides))
   end
 
   ### Check there are no unmatched overrides

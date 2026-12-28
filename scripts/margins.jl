@@ -1,4 +1,4 @@
-using FlightControlActuator: DyadControlSystems
+using FlightControlActuatorDemo: DyadControlSystems
 const CSB = DyadControlSystems.ControlSystemsBase
 
 """

@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  FlightControlActuator.Examples.ElectromechanicalActuatorGeneratedC,
-  "case1 for FlightControlActuator.Examples.ElectromechanicalActuatorGeneratedC";
+  FlightControlActuatorDemo.Examples.ElectromechanicalActuatorGeneratedC,
+  "case1 for FlightControlActuatorDemo.Examples.ElectromechanicalActuatorGeneratedC";
   case_name="case1",
   component_stem="ElectromechanicalActuatorGeneratedC",
   module_path=String["Examples"],

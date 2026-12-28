@@ -1,4 +1,4 @@
-name = "FlightControlActuator"
+name = "FlightControlActuatorDemo"
 uuid = "af5ea533-ce33-4551-8209-adcb4471f733"
 version = "0.1.0"
 authors = ["JuliaHub"]
