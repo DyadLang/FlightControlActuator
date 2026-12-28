@@ -4,31 +4,31 @@ Test Summary:           | Total  Time
 Test Summary:                      | Total  Time
 `FlightControlActuator.Components` |     0  0.0s
 Test Summary:                    | Pass  Total     Time
-`FlightControlActuator.Examples` |   11     11  4m13.8s
+`FlightControlActuator.Examples` |   11     11  4m20.1s
 GROUP=Stroke
 Test Summary:     | Pass  Total  Time
 Hand calculations |    7      7  0.2s
 Test Summary: | Pass  Total     Time
-Normal supply |   20     20  2m42.5s
-Test Summary: | Pass  Total     Time
-Sag to 200 V  |   19     19  1m07.1s
-Test Summary:                  | Pass  Total     Time
-Another motor winding at 200 V |   18     18  1m16.1s
+Normal supply |   20     20  2m44.4s
+Test Summary: | Pass  Total   Time
+Sag to 200 V  |   19     19  55.4s
+Test Summary:                  | Pass  Total   Time
+Another motor winding at 200 V |   18     18  53.5s
 Test Summary:                      | Pass  Total     Time
-The supply returns during the move |   16     16  1m25.6s
+The supply returns during the move |   16     16  1m04.7s
 Test Summary: | Pass  Total     Time
-Deeper sags   |    5      5  2m06.4s
+Deeper sags   |    5      5  1m48.5s
 Test Summary:                         | Pass  Total     Time
-Wrong magnet flux in both controllers |    8      8  1m58.1s
+Wrong magnet flux in both controllers |    8      8  1m41.3s
 GROUP=Code
 Test Summary:                                  | Pass  Total     Time
-Generated C flies the sag like the Dyad blocks |    2      2  3m37.6s
+Generated C flies the sag like the Dyad blocks |    2      2  3m56.6s
 Test Summary:                                      | Pass  Total  Time
-The C runs only at the period it was generated for |    1      1  0.5s
+The C runs only at the period it was generated for |    1      1  0.4s
 Test Summary:                           | Pass  Total     Time
-The committed C matches the Dyad source |    9      9  2m07.4s
+The committed C matches the Dyad source |    9      9  1m28.9s
 GROUP=Loops
 Test Summary:                             | Pass  Total     Time
-Loop margins over the normal supply range |   12     12  1m27.9s
+Loop margins over the normal supply range |   12     12  1m26.3s
 Test Summary:                                                  | Pass  Total     Time
-Sampled controller and continuous twin agree on a surface step |    2      2  1m40.3s
+Sampled controller and continuous twin agree on a surface step |    2      2  1m28.8s

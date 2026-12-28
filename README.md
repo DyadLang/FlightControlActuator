@@ -1,6 +1,6 @@
 # FlightControlActuator
 
-<!-- story:start sources=4e0d3a5d644b body=c8ff733ab75a - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=183a3c773b30 body=c8ff733ab75a - generated from deck/deck.json; edit that and build the deck again -->
 **Supply Voltage Sag Analysis of a Flight-Control Actuator.** System simulation of the supply, motor, controller, screw drive and control surface.
 
 ## Problem
@@ -144,7 +144,7 @@ Field weakening needs no new hardware, and it also covers sags that are too deep
 
 - `AircraftSupply`: ideal DC source with a voltage sag.
 - `CurrentControlledPMSM` from
-  [ElectricDriveComponents](https://github.com/DyadLang/ElectricDriveComponents):
+  [ElectricDriveDemoComponents](https://github.com/DyadLang/ElectricDriveDemoComponents):
   permanent-magnet motor in d/q coordinates, averaged inverter and a 20 kHz current
   controller.
 - `LeadScrewDriveTrain`, also from that library: 5:1 gearbox and 5 mm lead ball screw, with
@@ -158,7 +158,7 @@ continuous twin for stability margins.
 
 ## Run it
 
-ElectricDriveComponents isn't registered yet. Keep a copy of it next to this folder. You
+ElectricDriveDemoComponents isn't registered yet. Keep a copy of it next to this folder. You
 need Dyad 3.6.0 and the add-ons `DiscreteComponents` and `DyadControlSystems`.
 
 ```julia

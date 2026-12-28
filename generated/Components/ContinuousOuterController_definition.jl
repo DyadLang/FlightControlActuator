@@ -179,9 +179,9 @@ Both outputs pass through a Padé approximation of the average sampling delay, `
   # Subcomponent position_loop of type FlightControlActuator.Components.PositionLoop
   __sub_position_loop_overrides = __pop_subcomponent_overrides!(__overrides, "position_loop")
   push!(__systems, @named position_loop = FlightControlActuator.Components.PositionLoop(; w_pos=w_pos, v_max=v_max, k_screw=k_screw, __overrides = __sub_position_loop_overrides))
-  # Subcomponent weakening of type ElectricDriveComponents.Components.FieldWeakeningReference
+  # Subcomponent weakening of type ElectricDriveDemoComponents.Components.FieldWeakeningReference
   __sub_weakening_overrides = __pop_subcomponent_overrides!(__overrides, "weakening")
-  push!(__systems, @named weakening = ElectricDriveComponents.Components.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_weakening_overrides))
+  push!(__systems, @named weakening = ElectricDriveDemoComponents.Components.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_weakening_overrides))
   # Subcomponent delay_d of type BlockComponents.Nonlinear.PadeDelay
   __sub_delay_d_overrides = __pop_subcomponent_overrides!(__overrides, "delay_d")
   push!(__systems, @named delay_d = BlockComponents.Nonlinear.PadeDelay(; n=2, delayTime=1.5 * Ts, __overrides = __sub_delay_d_overrides))

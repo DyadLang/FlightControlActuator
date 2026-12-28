@@ -16,9 +16,9 @@ example component ElectromechanicalActuator
   ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
   command = FlightControlActuator.Components.StrokeCommand(x_start = x_start, t_accel = t_accel, stroke = stroke, rate = rate, t_start = t_start, with_feedforward = with_feedforward) {^command}
   controller = FlightControlActuator.Components.ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs_turns, Ls = Ls_turns, psi_m = psi_turns, m_max = m_max, i_q0 = i_q0) {^controller}
-  machine = ElectricDriveComponents.Components.CurrentControlledPMSM(w_bw = w_current, digital = digital, with_delay = !digital, p = p, Rs = Rs_turns, Ld = Ls_turns, Lq = Ls_turns, psi_m = psi_turns * (1 + flux_error), psi_m_control = psi_turns, m_max = m_max, J = J_motor, i_q0 = i_q0) {^machine}
+  machine = ElectricDriveDemoComponents.Components.CurrentControlledPMSM(w_bw = w_current, digital = digital, with_delay = !digital, p = p, Rs = Rs_turns, Ld = Ls_turns, Lq = Ls_turns, psi_m = psi_turns * (1 + flux_error), psi_m_control = psi_turns, m_max = m_max, J = J_motor, i_q0 = i_q0) {^machine}
   fixed = RotationalComponents.Components.Fixed() {^fixed}
-  screw_drive = ElectricDriveComponents.Components.LeadScrewDriveTrain(friction_law = ElectricDriveComponents.Components.FrictionModel.Coulomb(tau_C = tau_friction, d = 0.0), gear_ratio = gear_ratio, lead = lead, J_screw = J_screw, m_carriage = m_ram, d_guide = 0) {^screw_drive}
+  screw_drive = ElectricDriveDemoComponents.Components.LeadScrewDriveTrain(friction_law = ElectricDriveDemoComponents.Components.FrictionModel.Coulomb(tau_C = tau_friction, d = 0.0), gear_ratio = gear_ratio, lead = lead, J_screw = J_screw, m_carriage = m_ram, d_guide = 0) {^screw_drive}
   "Unused load input of the screw drive: the load acts on the surface"
   no_ram_force = BlockComponents.Sources.Constant(k = 0) {^no_ram_force}
   ram_position = TranslationalComponents.Sensors.PositionSensor() {^ram_position}

@@ -24,7 +24,7 @@ component ContinuousOuterController
   "Quadrature-axis current reference"
   i_q_ref = RealOutput() {^i_q_ref}
   position_loop = PositionLoop(w_pos = w_pos, v_max = v_max, k_screw = k_screw) {^position_loop}
-  weakening = ElectricDriveComponents.Components.FieldWeakeningReference(enable = field_weakening, i_max = i_max, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) {^weakening}
+  weakening = ElectricDriveDemoComponents.Components.FieldWeakeningReference(enable = field_weakening, i_max = i_max, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) {^weakening}
   delay_d = BlockComponents.Nonlinear.PadeDelay(n = 2, delayTime = 1.5 * Ts) {^delay_d}
   delay_q = BlockComponents.Nonlinear.PadeDelay(n = 2, delayTime = 1.5 * Ts) {^delay_q}
   "Sample period of the controller that this one stands for"

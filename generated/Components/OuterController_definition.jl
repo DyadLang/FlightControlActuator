@@ -154,9 +154,9 @@ This component has no continuous-time parts, so it can be exported as C.
   # Subcomponent speed_pi of type DiscreteComponents.DiscretePIDParallel
   __sub_speed_pi_overrides = __pop_subcomponent_overrides!(__overrides, "speed_pi")
   push!(__systems, @named speed_pi = DiscreteComponents.DiscretePIDParallel(; with_D=false, kp=kp, ki=ki, y_max=i_max, __overrides = __sub_speed_pi_overrides))
-  # Subcomponent weakening of type ElectricDriveComponents.Components.FieldWeakeningReference
+  # Subcomponent weakening of type ElectricDriveDemoComponents.Components.FieldWeakeningReference
   __sub_weakening_overrides = __pop_subcomponent_overrides!(__overrides, "weakening")
-  push!(__systems, @named weakening = ElectricDriveComponents.Components.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_weakening_overrides))
+  push!(__systems, @named weakening = ElectricDriveDemoComponents.Components.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_weakening_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

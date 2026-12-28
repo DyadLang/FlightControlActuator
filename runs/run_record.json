@@ -1,6 +1,6 @@
 {
  "dyad_version": "3.6.0",
- "library_commit": "0ad3af107ed2e42422e3f5cf985680d9e6ed1c04",
+ "library_commit": "718f576ab17c9115397ed1f0b76b2c93560dade3",
  "library_clean": true,
  "platform": "Linux",
  "date": "2026-12-28",
@@ -13,7 +13,7 @@
    "Loops"
   ],
   "log": "runs/tests.log",
-  "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+  "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
  },
  "acceptance": [
   {
@@ -507,7 +507,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "rated.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "low_supply",
@@ -582,7 +582,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "low_supply.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "sag",
@@ -658,7 +658,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "sag.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "recovered",
@@ -734,7 +734,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "recovered.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "generated_c",
@@ -814,7 +814,7 @@
    },
    "model": "ElectromechanicalActuatorGeneratedC",
    "csv": "generated_c.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "supply_returns",
@@ -891,7 +891,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "supply_returns.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "flux_error",
@@ -968,7 +968,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "flux_error.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "step",
@@ -995,7 +995,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "step.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "step_twin",
@@ -1022,7 +1022,7 @@
    },
    "model": "ElectromechanicalActuatorTwin",
    "csv": "step_twin.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "sweep",
@@ -1258,7 +1258,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "sweep.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "margins",
@@ -1317,7 +1317,7 @@
    },
    "model": "ElectromechanicalActuatorCruise",
    "csv": "margins.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "flux_error_180V",
@@ -1394,7 +1394,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "flux_error_180V.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "winding_1_0",
@@ -1470,7 +1470,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "winding_1_0.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "winding_0_9",
@@ -1546,7 +1546,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "winding_0_9.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "winding_0_8",
@@ -1622,13 +1622,13 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "winding_0_8.csv",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1"
   },
   {
    "id": "sweep_off",
    "csv": "sweep_off.csv",
    "model": "ElectromechanicalActuator",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02",
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1",
    "inputs": {
     "field_weakening": false
    },
@@ -1638,7 +1638,7 @@
    "id": "sweep_on",
    "csv": "sweep_on.csv",
    "model": "ElectromechanicalActuator",
-   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02",
+   "model_hash": "d8411ce1113ddcce737d90fca80957655068941a597eef42ef978c2ad9acaea1",
    "inputs": {
     "field_weakening": true
    },

@@ -355,15 +355,15 @@ the motor current balances the load and the screw friction. So the ram keeps its
   # Subcomponent controller of type FlightControlActuator.Components.ActuatorController
   __sub_controller_overrides = __pop_subcomponent_overrides!(__overrides, "controller")
   push!(__systems, @named controller = FlightControlActuator.Components.ActuatorController(; digital=digital, generated_c=generated_c, field_weakening=field_weakening, i_max=i_ref_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs_turns, Ls=Ls_turns, psi_m=psi_turns, m_max=m_max, i_q0=i_q0, __overrides = __sub_controller_overrides))
-  # Subcomponent machine of type ElectricDriveComponents.Components.CurrentControlledPMSM
+  # Subcomponent machine of type ElectricDriveDemoComponents.Components.CurrentControlledPMSM
   __sub_machine_overrides = __pop_subcomponent_overrides!(__overrides, "machine")
-  push!(__systems, @named machine = ElectricDriveComponents.Components.CurrentControlledPMSM(; w_bw=w_current, digital=digital, with_delay=!digital, p=p, Rs=Rs_turns, Ld=Ls_turns, Lq=Ls_turns, psi_m=psi_turns * (1 + flux_error), psi_m_control=psi_turns, m_max=m_max, J=J_motor, i_q0=i_q0, __overrides = __sub_machine_overrides))
+  push!(__systems, @named machine = ElectricDriveDemoComponents.Components.CurrentControlledPMSM(; w_bw=w_current, digital=digital, with_delay=!digital, p=p, Rs=Rs_turns, Ld=Ls_turns, Lq=Ls_turns, psi_m=psi_turns * (1 + flux_error), psi_m_control=psi_turns, m_max=m_max, J=J_motor, i_q0=i_q0, __overrides = __sub_machine_overrides))
   # Subcomponent fixed of type RotationalComponents.Components.Fixed
   __sub_fixed_overrides = __pop_subcomponent_overrides!(__overrides, "fixed")
   push!(__systems, @named fixed = RotationalComponents.Components.Fixed(; __overrides = __sub_fixed_overrides))
-  # Subcomponent screw_drive of type ElectricDriveComponents.Components.LeadScrewDriveTrain
+  # Subcomponent screw_drive of type ElectricDriveDemoComponents.Components.LeadScrewDriveTrain
   __sub_screw_drive_overrides = __pop_subcomponent_overrides!(__overrides, "screw_drive")
-  push!(__systems, @named screw_drive = ElectricDriveComponents.Components.LeadScrewDriveTrain(; friction_law=ElectricDriveComponents.Components.FrictionModel.Coulomb(; tau_C=tau_friction, d=Float64(0.0)), gear_ratio=gear_ratio, lead=lead, J_screw=J_screw, m_carriage=m_ram, d_guide=Float64(0), __overrides = __sub_screw_drive_overrides))
+  push!(__systems, @named screw_drive = ElectricDriveDemoComponents.Components.LeadScrewDriveTrain(; friction_law=ElectricDriveDemoComponents.Components.FrictionModel.Coulomb(; tau_C=tau_friction, d=Float64(0.0)), gear_ratio=gear_ratio, lead=lead, J_screw=J_screw, m_carriage=m_ram, d_guide=Float64(0), __overrides = __sub_screw_drive_overrides))
   # Subcomponent no_ram_force of type BlockComponents.Sources.Constant
   __sub_no_ram_force_overrides = __pop_subcomponent_overrides!(__overrides, "no_ram_force")
   push!(__systems, @named no_ram_force = BlockComponents.Sources.Constant(; k=Float64(0), __overrides = __sub_no_ram_force_overrides))
