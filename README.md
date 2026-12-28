@@ -78,7 +78,7 @@ FluxErrorTransient()                      # the motor has 5 % more flux than the
 PositionLoopMargins(V_nominal = 250)      # stability margins
 ```
 
-The first run compiles the model and takes a few minutes. Later runs take about 10 seconds. [by-hand.md](by-hand.md) builds the main result step by step.
+The first run compiles the model and takes a few minutes. Later runs take about 10 seconds.
 
 ## Stability margins
 
