@@ -8,8 +8,6 @@ using ModelingToolkit
 import Markdown
 using ModelingToolkit: t_nounits as t
 using OrdinaryDiffEqDefault
-using DyadInterface: ODEAlg, DEVerbosity, OptimizationLevel, SpecializationLevel
-using ModelingToolkit: SymbolicT, toggle_namespacing
 using RuntimeGeneratedFunctions
 RuntimeGeneratedFunctions.init(@__MODULE__)
 
@@ -223,29 +221,3 @@ component.
   return System(Equation[], t, __vars, __params; name, metadata = __metadata)
 end
 
-
-include("ActuatorController_definition.jl")
-include("AircraftSupply_definition.jl")
-include("ContinuousOuterController_definition.jl")
-include("ControlSurface_definition.jl")
-include("DigitalOuterController_definition.jl")
-include("ElectromechanicalActuatorCruise_definition.jl")
-include("ElectromechanicalActuatorGeneratedC_definition.jl")
-include("ElectromechanicalActuatorTwin_definition.jl")
-include("ElectromechanicalActuator_definition.jl")
-include("FluxErrorTransient_definition.jl")
-include("GeneratedOuterController_definition.jl")
-include("LowSupplyTransient_definition.jl")
-include("OuterController_definition.jl")
-include("PositionLoopMargins_definition.jl")
-include("PositionLoop_definition.jl")
-include("RatedTransient_definition.jl")
-include("RecoveredGeneratedCTransient_definition.jl")
-include("RecoveredTransient_definition.jl")
-include("SagTransient_definition.jl")
-include("SpeedLoopMargins_definition.jl")
-include("StrokeCommand_definition.jl")
-include("SupplyReturnsTransient_definition.jl")
-include("SurfaceStepTransient_definition.jl")
-include("SurfaceStepTwinTransient_definition.jl")
-include("WindingTransient_definition.jl")

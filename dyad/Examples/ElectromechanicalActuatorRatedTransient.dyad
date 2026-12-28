@@ -1,0 +1,8 @@
+"Runs the full stroke at 270 V against 20 kN."
+analysis ElectromechanicalActuatorRatedTransient
+  extends TransientAnalysis(stop = 1.8, abstol = 1e-6, reltol = 1e-6, saveat = 1e-3)
+  "Normal supply voltage"
+  parameter V_nominal::Voltage = 270
+  model = ElectromechanicalActuator(V_nominal = V_nominal)
+relations
+end

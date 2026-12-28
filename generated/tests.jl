@@ -18,17 +18,6 @@ end
 include("test_internals.jl")
 
 @testset "`FlightControlActuator`" begin
-include("ActuatorController_test.jl")
-include("AircraftSupply_test.jl")
-include("ContinuousOuterController_test.jl")
-include("ControlSurface_test.jl")
-include("DigitalOuterController_test.jl")
-include("ElectromechanicalActuatorCruise_test.jl")
-include("ElectromechanicalActuatorGeneratedC_test.jl")
-include("ElectromechanicalActuatorTwin_test.jl")
-include("ElectromechanicalActuator_test.jl")
-include("GeneratedOuterController_test.jl")
-include("OuterController_test.jl")
-include("PositionLoop_test.jl")
-include("StrokeCommand_test.jl")
 end
+include("Components/tests.jl")
+include("Examples/tests.jl")

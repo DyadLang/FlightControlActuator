@@ -44,7 +44,7 @@ for r in runs:
 kernel = re.search(r'kernel = "(.*?)"', (ROOT / "Project.toml").read_text()).group(1)
 tests = old.get("tests", {})
 if "--tests-passed" in sys.argv:
-    tests = {"passed": True, "groups": ["Stroke", "Code", "Loops"], "log": "runs/tests.log", "model_hash": HASH}
+    tests = {"passed": True, "groups": ["Generated", "Stroke", "Code", "Loops"], "log": "runs/tests.log", "model_hash": HASH}
 elif tests.get("model_hash") != HASH:
     tests = {"passed": False, "note": "the model changed after the last test run"}
 acceptance = []

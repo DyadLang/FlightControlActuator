@@ -3,18 +3,18 @@
  "call": "discovery",
  "forbidden_words": [],
  "typed_numbers": {
-  "270 V": "supply, dyad/actuator.dyad",
-  "200 V": "270 V less V_drop = 70 V, dyad/analyses.dyad",
-  "20 kN": "F_load, dyad/actuator.dyad",
-  "100 mm/s": "rate, dyad/actuator.dyad",
-  "40 A": "i_rated, dyad/actuator.dyad",
+  "270 V": "supply, dyad/Examples/ElectromechanicalActuator.dyad",
+  "200 V": "270 V less V_drop = 70 V, dyad/Examples/ElectromechanicalActuatorSagTransient.dyad",
+  "20 kN": "F_load, dyad/Examples/ElectromechanicalActuator.dyad",
+  "100 mm/s": "rate, dyad/Examples/ElectromechanicalActuator.dyad",
+  "40 A": "i_rated, dyad/Examples/ElectromechanicalActuator.dyad",
   "150 V": "input of the sweep",
   "170 V": "input of the sweep",
   "180 V": "input of the sweep",
   "230 V": "input of the sweep",
   "0.5 ms": "sample time of the C code, README",
   "0.000001°": "limit above the saved difference of 1.6e-8 degrees, runs/generated_c.metrics.json",
-  "0.9 s": "time of the steady reading, dyad/analyses.dyad",
+  "0.9 s": "time of the steady reading, dyad/Examples/ElectromechanicalActuatorSagTransient.dyad",
   "MIL-STD-704F": "name of the standard, README",
   "704": "name of the standard, README",
   "25 %": "1/0.8: current for the same torque with 0.8 times the flux",
@@ -122,7 +122,7 @@
    "title": "The diagram and the source code define the same model",
    "model": "ElectromechanicalActuator",
    "image": "media/diagrams/ElectromechanicalActuator.png",
-   "source": "dyad/actuator.dyad",
+   "source": "dyad/Examples/ElectromechanicalActuator.dyad",
    "alt": "Dyad model of the actuator",
    "parts": [
     {
@@ -134,7 +134,7 @@
       18
      ],
      "say": "Supplies 270 V. The parameter V_drop sets the depth of the voltage sag.",
-     "code": "supply = AircraftSupply(V_nominal = V_nominal, V_drop = V_drop, t_sag = t_sag, t_recover = t_recover) {^supply}",
+     "code": "supply = FlightControlActuator.Components.AircraftSupply(V_nominal = V_nominal, V_drop = V_drop, t_sag = t_sag, t_recover = t_recover) {^supply}",
      "ask": "Decrease the supply voltage to 200 V during the stroke."
     },
     {
@@ -146,7 +146,7 @@
       25.5
      ],
      "say": "Contains the position loop, the speed loop and field weakening. The controller operates at a fixed sample time.",
-     "code": "controller = ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs_turns, Ls = Ls_turns, psi_m = psi_turns, m_max = m_max, i_q0 = i_q0) {^controller}",
+     "code": "controller = FlightControlActuator.Components.ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs_turns, Ls = Ls_turns, psi_m = psi_turns, m_max = m_max, i_q0 = i_q0) {^controller}",
      "ask": "Show where the controller uses the supply voltage."
     },
     {
@@ -158,7 +158,7 @@
       28
      ],
      "say": "The motor turns the gear and the screw. The ram moves the control surface.",
-     "code": "connect(screw_drive.carriage, surface.rod, ram_position.flange) {^c6}",
+     "code": "connect(screw_drive.carriage, surface.rod, ram_position.flange) {^id17}",
      "ask": "Change the lead of the screw and repeat the simulation."
     }
    ]
@@ -198,7 +198,7 @@
      "name": "Apply the voltage sag",
      "feature": "Analysis parameters",
      "say": "At 200 V, the motor uses all of the available voltage. The ram rate decreases.",
-     "do": "SagTransient()",
+     "do": "ElectromechanicalActuatorSagTransient()",
      "chart": {
       "xlabel": "Time (s)",
       "ylabel": "Voltage use (fraction of available)",
@@ -225,7 +225,7 @@
      "name": "Enable field weakening",
      "feature": "Parameter change, same model",
      "say": "The controller adds a negative d-axis current. The motor then needs less voltage, and the steady ram rate returns to {{recovered.steady_rate|0}} mm/s.",
-     "do": "SagTransient(field_weakening = true)",
+     "do": "ElectromechanicalActuatorSagTransient(field_weakening = true)",
      "chart": {
       "xlabel": "Time (s)",
       "ylabel": "Motor current (A)",
@@ -318,7 +318,7 @@
     ]
    },
    "form": "agent",
-   "action": "In FlightControlActuator, run WindingTransient with turns = 1.0, 0.9 and 0.8. For each run, report the ram rate and the motor copper loss at 0.9 s. Do not change the source files."
+   "action": "In FlightControlActuator, run ElectromechanicalActuatorWindingTransient with turns = 1.0, 0.9 and 0.8. For each run, report the ram rate and the motor copper loss at 0.9 s. Do not change the source files."
   },
   {
    "type": "result",

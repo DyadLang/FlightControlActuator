@@ -1,0 +1,13 @@
+"""
+Computes the sensitivity and margins of the position loop.
+
+The continuous twin is linearized at a steady 100 mm/s against 20 kN. At t = 0.9 s the command is at
+the position where `ElectromechanicalActuatorCruise` starts.
+"""
+analysis ElectromechanicalActuatorCruisePositionMargins
+  extends DyadControlSystems.ClosedLoopSensitivityAnalysis(analysis_points = ["position"], t = 0.9, wl = 0.1, wu = 1e5)
+  "Normal supply voltage"
+  parameter V_nominal::Voltage = 270
+  model = ElectromechanicalActuatorCruise(V_nominal = V_nominal)
+relations
+end

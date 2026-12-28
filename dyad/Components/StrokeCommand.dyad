@@ -1,0 +1,55 @@
+"""
+Commands a move of `stroke` from `x_start` at a constant `rate`.
+
+The speed rises and falls over `t_accel`, so the motor isn't asked for a sudden jump. `v_ref` is
+the matching speed for feedforward. For a step, set a very high rate, a very short `t_accel` and
+`with_feedforward = false`.
+"""
+component StrokeCommand
+  "Ram position command"
+  x_ref = RealOutput() {^x_ref}
+  "Ram speed command"
+  v_ref = RealOutput() {^v_ref}
+  "Position before the move"
+  parameter x_start::Length = 0
+  "Length of the move"
+  parameter stroke::Length = 0.105
+  "Commanded speed"
+  parameter rate::Velocity = 0.1
+  "Start of the move"
+  parameter t_start::Time = 0.2
+  "Time to reach full speed, and to stop"
+  parameter t_accel::Time = 0.05
+  "Sends the commanded speed to the controller as well"
+  parameter with_feedforward::Boolean = true
+  "Time since the speed starts to rise"
+  variable t_up::Time
+  "Time since the speed starts to fall"
+  variable t_down::Time
+relations
+  t_up = max(time - t_start, 0)
+  t_down = max(time - t_start - stroke / rate, 0)
+  x_ref = x_start + rate * (ifelse(t_up < t_accel, t_up ^ 2 / (2 * t_accel), t_up - t_accel / 2) - ifelse(t_down < t_accel, t_down ^ 2 / (2 * t_accel), t_down - t_accel / 2))
+  v_ref = ifelse(with_feedforward, rate * (min(t_up / t_accel, 1) - min(t_down / t_accel, 1)), 0)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuator/StrokeCommand.svg"}},
+  "_links": {
+    "x_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "v_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

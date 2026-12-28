@@ -1,0 +1,326 @@
+"""
+Runs the outer controller as it runs on the actuator, with clock, samplers and holds.
+
+The clock has the period `Ts`. There is one sampler per input, `OuterController` or its generated
+C, and a hold on each output.
+"""
+component DigitalOuterController
+  "Ram position command"
+  x_ref = RealInput() {^x_ref}
+  "Ram speed command"
+  v_ref = RealInput() {^v_ref}
+  "Measured ram position"
+  x = RealInput() {^x}
+  "Measured motor speed"
+  w = RealInput() {^w}
+  "Measured DC voltage"
+  v_dc = RealInput() {^v_dc}
+  "Direct-axis current reference"
+  i_d_ref = RealOutput() {^i_d_ref}
+  "Quadrature-axis current reference"
+  i_q_ref = RealOutput() {^i_q_ref}
+  clock = DiscreteComponents.PeriodicClock(final dt = Ts) {^clock}
+  sample_x_ref = DiscreteComponents.Sampler() {^sample_x_ref}
+  sample_v_ref = DiscreteComponents.Sampler() {^sample_v_ref}
+  sample_x = DiscreteComponents.Sampler() {^sample_x}
+  sample_w = DiscreteComponents.Sampler() {^sample_w}
+  sample_v_dc = DiscreteComponents.Sampler() {^sample_v_dc}
+  core = OuterController(field_weakening = field_weakening, w_pos = w_pos, w_speed = w_speed, v_max = v_max, i_max = i_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) if !generated_c {^core}
+  c_core = GeneratedOuterController(final Ts = Ts, field_weakening = field_weakening, w_pos = w_pos, w_speed = w_speed, v_max = v_max, i_max = i_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) if generated_c {^c_core}
+  hold_d = DiscreteComponents.ZeroOrderHold() {^hold_d}
+  hold_q = DiscreteComponents.ZeroOrderHold() {^hold_q}
+  "Runs the C generated from `OuterController` instead of the Dyad blocks"
+  structural parameter generated_c::Boolean = false
+  "Sample period"
+  structural parameter Ts::Real = 5e-4
+  "Turns field weakening on"
+  parameter field_weakening::Boolean = false
+  "Position-loop bandwidth"
+  parameter w_pos::AngularVelocity = 2 * pi * 5
+  "Speed-loop bandwidth"
+  parameter w_speed::AngularVelocity = 2 * pi * 40
+  "Ram speed limit"
+  parameter v_max::Velocity = 0.11
+  "Largest peak phase current reference"
+  parameter i_max::Current = 35
+  "Motor turns in radians per meter of ram travel"
+  parameter k_screw::Real = 2 * pi * 5 / 0.005
+  "Inertia at the motor shaft, including everything it moves. The default is the actuator's value, rounded"
+  parameter J_total::MomentOfInertia = 2.1e-4
+  "Number of pole pairs"
+  parameter p::Real = 4
+  "Phase resistance"
+  parameter Rs::Resistance = 0.2
+  "Phase inductance"
+  parameter Ls::Inductance = 0.5e-3
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux = 0.052
+  "Usable part of the linear modulation range, the same as in the current controller"
+  parameter m_max::Real = 0.95
+relations
+  connect(x_ref, sample_x_ref.u) {^id18}
+  connect(v_ref, sample_v_ref.u) {^id19}
+  connect(x, sample_x.u) {^id20}
+  connect(w, sample_w.u) {^id21}
+  connect(v_dc, sample_v_dc.u) {^id22}
+  connect(hold_d.y, i_d_ref) {^id23}
+  connect(hold_q.y, i_q_ref) {^id24}
+  connect(sample_v_dc.y, clock.y) {^id25}
+  if generated_c
+    connect(sample_x_ref.y, c_core.x_ref) {^id26}
+    connect(sample_v_ref.y, c_core.v_ref) {^id27}
+    connect(sample_x.y, c_core.x) {^id28}
+    connect(sample_w.y, c_core.w) {^id29}
+    connect(sample_v_dc.y, c_core.v_dc) {^id30}
+    connect(c_core.i_d_ref, hold_d.u) {^id31}
+    connect(c_core.i_q_ref, hold_q.u) {^id32}
+  else
+    connect(sample_x_ref.y, core.x_ref) {^id33}
+    connect(sample_v_ref.y, core.v_ref) {^id34}
+    connect(sample_x.y, core.x) {^id35}
+    connect(sample_w.y, core.w) {^id36}
+    connect(sample_v_dc.y, core.v_dc) {^id37}
+    connect(core.i_d_ref, hold_d.u) {^id38}
+    connect(core.i_q_ref, hold_q.u) {^id39}
+  end
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuator/DigitalOuterController.svg"}
+  },
+  "_links": {
+    "x_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0}
+        }
+      }
+    },
+    "v_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "x": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "w": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0}
+        }
+      }
+    },
+    "v_dc": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 783, "x2": 0, "y2": 883, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 783, "x2": 0, "y2": 883, "rot": 0}
+        }
+      }
+    },
+    "i_d_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "i_q_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0}
+        }
+      }
+    },
+    "clock": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 400, "y1": 890, "x2": 490, "y2": 980, "rot": 0}
+        }
+      }
+    },
+    "sample_x_ref": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 150, "y1": 121, "x2": 240, "y2": 211, "rot": 0}
+        }
+      }
+    },
+    "sample_v_ref": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 150, "y1": 288, "x2": 240, "y2": 378, "rot": 0}
+        }
+      }
+    },
+    "sample_x": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 150, "y1": 455, "x2": 240, "y2": 545, "rot": 0}
+        }
+      }
+    },
+    "sample_w": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 150, "y1": 621, "x2": 240, "y2": 711, "rot": 0}
+        }
+      }
+    },
+    "sample_v_dc": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 150, "y1": 788, "x2": 240, "y2": 878, "rot": 0}
+        }
+      }
+    },
+    "core": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 470, "y1": 180, "x2": 710, "y2": 420, "rot": 0}
+        }
+      }
+    },
+    "c_core": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 470, "y1": 580, "x2": 710, "y2": 820, "rot": 0}
+        }
+      }
+    },
+    "hold_d": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 830, "y1": 385, "x2": 920, "y2": 475, "rot": 0}
+        }
+      }
+    },
+    "hold_q": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 830, "y1": 525, "x2": 920, "y2": 615, "rot": 0}
+        }
+      }
+    },
+    "id18": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id19": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id20": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id21": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id22": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id23": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 960, "y": 430}, {"x": 960, "y": 333}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id24": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 960, "y": 570}, {"x": 960, "y": 666}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id25": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 290, "y": 833}, {"x": 290, "y": 935}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id26": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 430, "y": 166}, {"x": 430, "y": 620}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id27": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 395, "y": 333}, {"x": 395, "y": 660}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id28": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 360, "y": 500}, {"x": 360, "y": 700}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id29": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 325, "y": 666}, {"x": 325, "y": 740}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id30": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 290, "y": 833}, {"x": 290, "y": 780}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id31": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 750, "y": 660}, {"x": 750, "y": 430}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id32": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 790, "y": 740}, {"x": 790, "y": 570}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id33": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 430, "y": 166}, {"x": 430, "y": 220}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id34": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 395, "y": 333}, {"x": 395, "y": 260}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id35": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 360, "y": 500}, {"x": 360, "y": 300}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id36": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 325, "y": 666}, {"x": 325, "y": 340}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id37": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 290, "y": 833}, {"x": 290, "y": 380}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id38": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 750, "y": 260}, {"x": 750, "y": 430}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id39": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 790, "y": 340}, {"x": 790, "y": 570}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

@@ -23,8 +23,8 @@ Config actuator_controller_config(void) {
     return config;
 }
 
-/* Sets every value that the actuator model passes. The order is CONTROLLER_SETTINGS in
- * dyad/generated_controller.jl. */
+/* Sets every value that the actuator model passes. The order is that of
+ * CONTROLLER_SETTINGS in dyad/Components/generated_controller.jl. */
 void actuator_controller_configure(Config *config, const double *settings) {
     *config = actuator_controller_config();
     config->field_weakening = settings[0] > 0.5;

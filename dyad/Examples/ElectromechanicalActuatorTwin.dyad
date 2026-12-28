@@ -1,0 +1,24 @@
+"""
+Demonstrates the continuous twin of the actuator, for loop margins.
+
+It has the same steady state as `ElectromechanicalActuator`, so the ram also ends at 52.5 mm.
+"""
+example component ElectromechanicalActuatorTwin
+  extends ElectromechanicalActuator(digital = false)
+relations
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuator/ElectromechanicalActuatorTwin.svg"},
+    "tests": {
+      "case1": {
+        "stop": 1.8,
+        "solver": "Auto",
+        "abstol": 1e-06,
+        "reltol": 1e-06,
+        "atol": {"x_mm": 0.05, "surface.delta_deg": 0.05},
+        "expect": {"final": {"x_mm": 52.5, "surface.delta_deg": 29.5}}
+      }
+    }
+  }
+}
+end

@@ -1,0 +1,65 @@
+"""
+Represents a control surface that the ram moves through a horn and a compliant attachment.
+
+The surface angle is `delta`, and the horn turns ram travel into angle: `s = r_horn*delta` for a
+stiff attachment. The air pushes back with a hinge moment `K_aero*delta`, plus the moment of
+`f_load`, a force given at the ram that opposes extension.
+
+The horn is linear in angle. A simple crank would follow `s = r_horn*sin(delta)`, so this
+understates the angle by about 1.6 degrees at 30 degrees. The part is written as equations to keep
+the hinge, horn and attachment in one place.
+"""
+component ControlSurface
+  "Attachment to the ram"
+  rod = Flange() {^rod}
+  "Load force referred to the ram, positive opposing extension"
+  f_load = RealInput() {^f_load}
+  "Surface inertia about the hinge"
+  parameter J::MomentOfInertia = 3
+  "Horn radius"
+  parameter r_horn::Length = 0.1
+  "Attachment stiffness"
+  parameter k_attach::TranslationalSpringConstant = 2e7
+  "Attachment damping, as a fraction of critical"
+  parameter zeta::Real = 0.02
+  "Aerodynamic hinge stiffness"
+  parameter K_aero::RotationalSpringConstant = 0
+  "Surface angle"
+  variable delta::Angle
+  "Surface angle in degrees"
+  variable delta_deg::Real
+  "Surface rate"
+  variable w::AngularVelocity
+  "Stretch of the attachment"
+  variable stretch::Length
+  "Force from the ram on the surface"
+  variable f::Dyad.Force
+relations
+  stretch = rod.s - r_horn * delta
+  f = k_attach * stretch + 2 * zeta * sqrt(k_attach * J) / r_horn * der(stretch)
+  rod.f = f
+  w = der(delta)
+  J * der(w) = r_horn * (f - f_load) - K_aero * delta
+  delta_deg = delta * 180 / pi
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuator/ControlSurface.svg"}},
+  "_links": {
+    "rod": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "flange_a", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "flange_a", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "f_load": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": 450, "y1": -100, "x2": 550, "y2": 0, "rot": 90},
+          "diagram": {"iconName": "input", "x1": 450, "y1": -100, "x2": 550, "y2": 0, "rot": 90}
+        }
+      }
+    }
+  }
+}
+end

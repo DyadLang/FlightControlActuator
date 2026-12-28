@@ -1,18 +1,19 @@
 {
  "dyad_version": "3.6.0",
- "library_commit": "8cf57c7b42a79e237929700b9fc83f54aba87191",
+ "library_commit": "0ad3af107ed2e42422e3f5cf985680d9e6ed1c04",
  "library_clean": true,
  "platform": "Linux",
- "date": "2026-12-27",
+ "date": "2026-12-28",
  "tests": {
   "passed": true,
   "groups": [
+   "Generated",
    "Stroke",
    "Code",
    "Loops"
   ],
   "log": "runs/tests.log",
-  "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+  "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
  },
  "acceptance": [
   {
@@ -204,7 +205,7 @@
    "metric": "energy_error",
    "op": "<=",
    "limit": 0.0001,
-   "value": 1.649869e-07,
+   "value": 1.69144e-07,
    "met": true
   },
   {
@@ -212,7 +213,7 @@
    "metric": "energy_error",
    "op": "<=",
    "limit": 0.0001,
-   "value": 1.60693e-07,
+   "value": 1.605442e-07,
    "met": true
   },
   {
@@ -260,7 +261,7 @@
    "metric": "peak_current",
    "op": "<=",
    "limit": 40.0,
-   "value": 25.80821,
+   "value": 25.8082,
    "met": true
   },
   {
@@ -332,7 +333,7 @@
    "metric": "max_voltage_command",
    "op": "<=",
    "limit": 1.000001,
-   "value": 1.034754,
+   "value": 1.034823,
    "met": false
   },
   {
@@ -506,7 +507,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "rated.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "low_supply",
@@ -581,7 +582,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "low_supply.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "sag",
@@ -657,7 +658,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "sag.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "recovered",
@@ -733,7 +734,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "recovered.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "generated_c",
@@ -813,7 +814,7 @@
    },
    "model": "ElectromechanicalActuatorGeneratedC",
    "csv": "generated_c.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "supply_returns",
@@ -836,11 +837,11 @@
     },
     "energy_error": {
      "unit": "%",
-     "value": 1.649869e-07
+     "value": 1.69144e-07
     },
     "max_voltage_command": {
      "unit": "of the limit",
-     "value": 1.034754
+     "value": 1.034823
     },
     "steady_i_q": {
      "unit": "A",
@@ -848,7 +849,7 @@
     },
     "steady_i_d": {
      "unit": "A",
-     "value": -4.974791e-05
+     "value": -4.974778e-05
     },
     "final_surface": {
      "unit": "deg",
@@ -872,11 +873,11 @@
     },
     "peak_current": {
      "unit": "A",
-     "value": 25.80821
+     "value": 25.8082
     },
     "lowest_supply_current": {
      "unit": "A",
-     "value": -2.555313
+     "value": -2.555308
     },
     "steady_rate": {
      "unit": "mm/s",
@@ -890,7 +891,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "supply_returns.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "flux_error",
@@ -913,7 +914,7 @@
     },
     "energy_error": {
      "unit": "%",
-     "value": 1.60693e-07
+     "value": 1.605442e-07
     },
     "max_voltage_command": {
      "unit": "of the limit",
@@ -967,7 +968,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "flux_error.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "step",
@@ -994,7 +995,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "step.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "step_twin",
@@ -1021,7 +1022,7 @@
    },
    "model": "ElectromechanicalActuatorTwin",
    "csv": "step_twin.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "sweep",
@@ -1032,7 +1033,7 @@
     },
     "i_d_160V": {
      "unit": "A",
-     "value": 0.0001367548
+     "value": 0.0001367554
     },
     "i_d_200V_weakened": {
      "unit": "A",
@@ -1072,7 +1073,7 @@
     },
     "copper_loss_160V": {
      "unit": "W",
-     "value": 37.8224
+     "value": 37.82239
     },
     "rate_230V_weakened": {
      "unit": "mm/s",
@@ -1120,11 +1121,11 @@
     },
     "peak_current_150V_weakened": {
      "unit": "A",
-     "value": 40.26222
+     "value": 40.26221
     },
     "peak_current_150V": {
      "unit": "A",
-     "value": 77.29591
+     "value": 77.29555
     },
     "copper_loss_230V": {
      "unit": "W",
@@ -1164,11 +1165,11 @@
     },
     "peak_current_170V_weakened": {
      "unit": "A",
-     "value": 35.02695
+     "value": 35.02694
     },
     "peak_current_180V": {
      "unit": "A",
-     "value": 49.72768
+     "value": 49.72852
     },
     "rate_150V": {
      "unit": "mm/s",
@@ -1176,7 +1177,7 @@
     },
     "peak_current_160V": {
      "unit": "A",
-     "value": 68.52041
+     "value": 68.52051
     },
     "rate_200V_weakened": {
      "unit": "mm/s",
@@ -1188,11 +1189,11 @@
     },
     "i_d_180V": {
      "unit": "A",
-     "value": 0.0001107864
+     "value": 0.0001107863
     },
     "i_d_230V": {
      "unit": "A",
-     "value": 2.901007e-05
+     "value": 2.901005e-05
     },
     "rate_160V": {
      "unit": "mm/s",
@@ -1216,7 +1217,7 @@
     },
     "i_d_150V": {
      "unit": "A",
-     "value": 0.0001462791
+     "value": 0.0001462794
     },
     "copper_loss_170V_weakened": {
      "unit": "W",
@@ -1257,7 +1258,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "sweep.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "margins",
@@ -1316,7 +1317,7 @@
    },
    "model": "ElectromechanicalActuatorCruise",
    "csv": "margins.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "flux_error_180V",
@@ -1339,7 +1340,7 @@
     },
     "energy_error": {
      "unit": "%",
-     "value": 2.249098e-07
+     "value": 2.248144e-07
     },
     "max_voltage_command": {
      "unit": "of the limit",
@@ -1393,7 +1394,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "flux_error_180V.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "winding_1_0",
@@ -1469,7 +1470,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "winding_1_0.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "winding_0_9",
@@ -1492,11 +1493,11 @@
     },
     "energy_error": {
      "unit": "%",
-     "value": 6.493216e-08
+     "value": 6.271387e-08
     },
     "max_voltage_command": {
      "unit": "of the limit",
-     "value": 1.034827
+     "value": 1.034828
     },
     "steady_i_q": {
      "unit": "A",
@@ -1504,7 +1505,7 @@
     },
     "steady_i_d": {
      "unit": "A",
-     "value": 4.881075e-05
+     "value": 4.881073e-05
     },
     "final_surface": {
      "unit": "deg",
@@ -1532,7 +1533,7 @@
     },
     "lowest_supply_current": {
      "unit": "A",
-     "value": -7.813696
+     "value": -7.813709
     },
     "steady_rate": {
      "unit": "mm/s",
@@ -1545,7 +1546,7 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "winding_0_9.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "winding_0_8",
@@ -1621,13 +1622,13 @@
    },
    "model": "ElectromechanicalActuator",
    "csv": "winding_0_8.csv",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6"
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02"
   },
   {
    "id": "sweep_off",
    "csv": "sweep_off.csv",
    "model": "ElectromechanicalActuator",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6",
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02",
    "inputs": {
     "field_weakening": false
    },
@@ -1637,7 +1638,7 @@
    "id": "sweep_on",
    "csv": "sweep_on.csv",
    "model": "ElectromechanicalActuator",
-   "model_hash": "dbba47fa5aaa1411b88551f3e385266fab14f4e093389de5c1d20794320947c6",
+   "model_hash": "48fac9d7e13fd85aca95c2bb61877a73bf5551414f9b2f360e75f89e8a4d1d02",
    "inputs": {
     "field_weakening": true
    },
@@ -1647,7 +1648,7 @@
  "models": [
   {
    "id": "ElectromechanicalActuator",
-   "component": "FlightControlActuator.ElectromechanicalActuator",
+   "component": "FlightControlActuator.Examples.ElectromechanicalActuator",
    "library": ".",
    "screenshots": [
     "media/diagrams/ElectromechanicalActuator.png"
@@ -1655,7 +1656,7 @@
   },
   {
    "id": "ElectromechanicalActuatorGeneratedC",
-   "component": "FlightControlActuator.ElectromechanicalActuatorGeneratedC",
+   "component": "FlightControlActuator.Examples.ElectromechanicalActuatorGeneratedC",
    "library": ".",
    "screenshots": [
     "media/diagrams/ElectromechanicalActuatorGeneratedC.png"
@@ -1663,15 +1664,19 @@
   },
   {
    "id": "ElectromechanicalActuatorTwin",
-   "component": "FlightControlActuator.ElectromechanicalActuatorTwin",
+   "component": "FlightControlActuator.Examples.ElectromechanicalActuatorTwin",
    "library": ".",
-   "screenshots": []
+   "screenshots": [
+    "media/diagrams/ElectromechanicalActuatorTwin.png"
+   ]
   },
   {
    "id": "ElectromechanicalActuatorCruise",
-   "component": "FlightControlActuator.ElectromechanicalActuatorCruise",
+   "component": "FlightControlActuator.Examples.ElectromechanicalActuatorCruise",
    "library": ".",
-   "screenshots": []
+   "screenshots": [
+    "media/diagrams/ElectromechanicalActuatorCruise.png"
+   ]
   }
  ]
 }

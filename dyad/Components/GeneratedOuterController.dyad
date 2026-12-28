@@ -1,0 +1,113 @@
+"""
+Runs `OuterController` as compiled C, one step per clock tick.
+
+The C in `c/` is generated from `OuterController` by `scripts/generate_c.jl`, and is compiled the
+first time it is needed. Its parameters are passed to the C when a run starts. Implemented in
+`dyad/Components/generated_controller.jl`.
+"""
+external component GeneratedOuterController@[input clk extends Discrete]
+  "Ram position command"
+  x_ref = RealInput@[clk]() {^x_ref}
+  "Ram speed command"
+  v_ref = RealInput@[clk]() {^v_ref}
+  "Measured ram position"
+  x = RealInput@[clk]() {^x}
+  "Measured motor speed"
+  w = RealInput@[clk]() {^w}
+  "Measured DC voltage"
+  v_dc = RealInput@[clk]() {^v_dc}
+  "Direct-axis current reference"
+  i_d_ref = RealOutput@[clk]() {^i_d_ref}
+  "Quadrature-axis current reference"
+  i_q_ref = RealOutput@[clk]() {^i_q_ref}
+  "Sample period. It has to be the one that the C was generated for"
+  structural parameter Ts::Real = 5e-4
+  "Turns field weakening on"
+  parameter field_weakening::Boolean = false
+  "Position-loop bandwidth"
+  parameter w_pos::AngularVelocity = 2 * pi * 5
+  "Speed-loop bandwidth"
+  parameter w_speed::AngularVelocity = 2 * pi * 40
+  "Ram speed limit"
+  parameter v_max::Velocity = 0.11
+  "Largest peak phase current reference"
+  parameter i_max::Current = 35
+  "Motor turns in radians per meter of ram travel"
+  parameter k_screw::Real = 2 * pi * 5 / 0.005
+  "Inertia at the motor shaft, including everything it moves. The default is the actuator's value, rounded"
+  parameter J_total::MomentOfInertia = 2.1e-4
+  "Number of pole pairs"
+  parameter p::Real = 4
+  "Phase resistance"
+  parameter Rs::Resistance = 0.2
+  "Phase inductance"
+  parameter Ls::Inductance = 0.5e-3
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux = 0.052
+  "Usable part of the linear modulation range, the same as in the current controller"
+  parameter m_max::Real = 0.95
+relations
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuator/GeneratedOuterController.svg"}
+  },
+  "_links": {
+    "x_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0}
+        }
+      }
+    },
+    "v_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "x": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "w": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0}
+        }
+      }
+    },
+    "v_dc": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 783, "x2": 0, "y2": 883, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 783, "x2": 0, "y2": 883, "rot": 0}
+        }
+      }
+    },
+    "i_d_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "i_q_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

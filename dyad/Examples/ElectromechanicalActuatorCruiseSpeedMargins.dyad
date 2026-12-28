@@ -1,0 +1,8 @@
+"Computes the sensitivity and margins of the speed loop, with the position loop open."
+analysis ElectromechanicalActuatorCruiseSpeedMargins
+  extends DyadControlSystems.ClosedLoopSensitivityAnalysis(analysis_points = ["speed"], loop_openings = ["position"], t = 0.9, wl = 1, wu = 1e5)
+  "Normal supply voltage"
+  parameter V_nominal::Voltage = 270
+  model = ElectromechanicalActuatorCruise(V_nominal = V_nominal)
+relations
+end

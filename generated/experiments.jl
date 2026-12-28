@@ -8,17 +8,3 @@ if isfile(joinpath((@__DIR__) |> Base.dirname, "dyad", "experiments.jl"))
   include(joinpath((@__DIR__) |> Base.dirname, "dyad", "experiments.jl"))
 end
 
-
-include("ActuatorController_experiment.jl")
-include("AircraftSupply_experiment.jl")
-include("ContinuousOuterController_experiment.jl")
-include("ControlSurface_experiment.jl")
-include("DigitalOuterController_experiment.jl")
-include("ElectromechanicalActuatorCruise_experiment.jl")
-include("ElectromechanicalActuatorGeneratedC_experiment.jl")
-include("ElectromechanicalActuatorTwin_experiment.jl")
-include("ElectromechanicalActuator_experiment.jl")
-include("GeneratedOuterController_experiment.jl")
-include("OuterController_experiment.jl")
-include("PositionLoop_experiment.jl")
-include("StrokeCommand_experiment.jl")

@@ -1,0 +1,11 @@
+"""
+Steps the surface by 5 degrees with aerodynamic stiffness and no constant load.
+
+The stroke is the 0.1 m horn times 5 degrees in radians. The very high rate turns the command into
+a step.
+"""
+analysis ElectromechanicalActuatorSurfaceStepTransient
+  extends TransientAnalysis(stop = 0.7, abstol = 1e-6, reltol = 1e-6, saveat = 1e-3)
+  model = ElectromechanicalActuator(x_start = 0, stroke = 0.1 * 5 * pi / 180, rate = 1e3, t_accel = 1e-3, with_feedforward = false, F_load = 0, K_aero = 5700)
+relations
+end

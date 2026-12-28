@@ -1,0 +1,233 @@
+"""
+Selects the sampled outer controller or its continuous twin.
+
+With `digital = true` it is sampled every `Ts`. With `digital = false` it is the continuous twin
+with the same gains and the average sampling delay.
+"""
+component ActuatorController
+  "Ram position command"
+  x_ref = RealInput() {^x_ref}
+  "Ram speed command"
+  v_ref = RealInput() {^v_ref}
+  "Measured ram position"
+  x = RealInput() {^x}
+  "Measured motor speed"
+  w = RealInput() {^w}
+  "Measured DC voltage"
+  v_dc = RealInput() {^v_dc}
+  "Direct-axis current reference"
+  i_d_ref = RealOutput() {^i_d_ref}
+  "Quadrature-axis current reference"
+  i_q_ref = RealOutput() {^i_q_ref}
+  sampled = DigitalOuterController(generated_c = generated_c, Ts = Ts, field_weakening = field_weakening, w_pos = w_pos, w_speed = w_speed, v_max = v_max, i_max = i_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) if digital {^sampled}
+  twin = ContinuousOuterController(Ts = Ts, field_weakening = field_weakening, w_pos = w_pos, w_speed = w_speed, v_max = v_max, i_max = i_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max, i_q0 = i_q0) if !digital {^twin}
+  "Samples the controller if true, uses the continuous twin if false"
+  structural parameter digital::Boolean = true
+  "Runs the generated C when `digital = true`"
+  structural parameter generated_c::Boolean = false
+  "Sample period"
+  structural parameter Ts::Real = 5e-4
+  "Turns field weakening on"
+  parameter field_weakening::Boolean = false
+  "Position-loop bandwidth"
+  parameter w_pos::AngularVelocity = 2 * pi * 5
+  "Speed-loop bandwidth"
+  parameter w_speed::AngularVelocity = 2 * pi * 40
+  "Ram speed limit"
+  parameter v_max::Velocity = 0.11
+  "Largest peak phase current reference"
+  parameter i_max::Current = 35
+  "Motor turns in radians per meter of ram travel"
+  parameter k_screw::Real = 2 * pi * 5 / 0.005
+  "Inertia at the motor shaft, including everything it moves. The default is the actuator's value, rounded"
+  parameter J_total::MomentOfInertia = 2.1e-4
+  "Number of pole pairs"
+  parameter p::Real = 4
+  "Phase resistance"
+  parameter Rs::Resistance = 0.2
+  "Phase inductance"
+  parameter Ls::Inductance = 0.5e-3
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux = 0.052
+  "Usable part of the linear modulation range, the same as in the current controller"
+  parameter m_max::Real = 0.95
+  "Initial output of the speed loop, twin only"
+  parameter i_q0::Current = 0
+relations
+  if digital
+    connect(x_ref, sampled.x_ref) {^id10}
+    connect(v_ref, sampled.v_ref) {^id11}
+    connect(x, sampled.x) {^id12}
+    connect(w, sampled.w) {^id13}
+    connect(v_dc, sampled.v_dc) {^id14}
+    connect(sampled.i_d_ref, i_d_ref) {^id15}
+    connect(sampled.i_q_ref, i_q_ref) {^id16}
+  else
+    connect(x_ref, twin.x_ref) {^id17}
+    connect(v_ref, twin.v_ref) {^id18}
+    connect(x, twin.x) {^id19}
+    connect(w, twin.w) {^id20}
+    connect(v_dc, twin.v_dc) {^id21}
+    connect(twin.i_d_ref, i_d_ref) {^id22}
+    connect(twin.i_q_ref, i_q_ref) {^id23}
+  end
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuator/ActuatorController.svg"}},
+  "_links": {
+    "x_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0}
+        }
+      }
+    },
+    "v_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "x": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "w": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0}
+        }
+      }
+    },
+    "v_dc": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 783, "x2": 0, "y2": 883, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 783, "x2": 0, "y2": 883, "rot": 0}
+        }
+      }
+    },
+    "i_d_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "i_q_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0}
+        }
+      }
+    },
+    "sampled": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 400, "y1": 60, "x2": 640, "y2": 300, "rot": 0}
+        }
+      }
+    },
+    "twin": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 400, "y1": 700, "x2": 640, "y2": 940, "rot": 0}
+        }
+      }
+    },
+    "id10": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 320, "y": 166}, {"x": 320, "y": 100}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id11": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 275, "y": 333}, {"x": 275, "y": 140}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id12": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 230, "y": 500}, {"x": 230, "y": 180}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id13": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 185, "y": 666}, {"x": 185, "y": 220}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id14": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 140, "y": 833}, {"x": 140, "y": 260}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id15": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 760, "y": 140}, {"x": 760, "y": 333}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id16": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 830, "y": 220}, {"x": 830, "y": 666}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id17": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 320, "y": 166}, {"x": 320, "y": 740}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id18": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 275, "y": 333}, {"x": 275, "y": 780}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id19": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 230, "y": 500}, {"x": 230, "y": 820}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id20": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 185, "y": 666}, {"x": 185, "y": 860}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id21": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 140, "y": 833}, {"x": 140, "y": 900}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id22": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 760, "y": 780}, {"x": 760, "y": 333}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id23": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 830, "y": 860}, {"x": 830, "y": 666}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

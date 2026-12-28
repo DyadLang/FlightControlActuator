@@ -1,13 +1,15 @@
-using FlightControlActuator
-using Test
-using DyadInterface: symbolic_container
-using SciMLBase: successful_retcode
+# `GROUP` selects "Generated", "Stroke", "Code" or "Loops". `All` runs every group.
+const GROUP = get(ENV, "GROUP", "All")
 
-const FCA = FlightControlActuator
-
-# TEST_GROUP selects "Stroke", "Code" or "Loops"; the default runs all of them.
-const GROUP = get(ENV, "TEST_GROUP", "All")
-
-GROUP in ("All", "Stroke") && include("stroke_tests.jl")
-GROUP in ("All", "Code") && include("generated_code_tests.jl")
-GROUP in ("All", "Loops") && include("loop_tests.jl")
+if GROUP in ("All", "Generated")
+    include("test_generated.jl")
+end
+if GROUP in ("All", "Stroke")
+    include("test_stroke.jl")
+end
+if GROUP in ("All", "Code")
+    include("test_generated_code.jl")
+end
+if GROUP in ("All", "Loops")
+    include("test_loops.jl")
+end

@@ -1,0 +1,217 @@
+"""
+Replaces `DigitalOuterController` by a continuous twin, for loop margins.
+
+- **Position:** proportional, with the commanded speed added, limited to `v_max`.
+- **Speed:** PI on motor speed. Its output is the q-axis current, limited to `i_max`.
+- **Field weakening:** `FieldWeakeningReference` adds the negative d-axis current that keeps
+  the motor inside the available voltage. `field_weakening` turns it on.
+
+Both outputs pass through a Padé approximation of the average sampling delay, `1.5*Ts`.
+"""
+component ContinuousOuterController
+  "Ram position command"
+  x_ref = RealInput() {^x_ref}
+  "Ram speed command"
+  v_ref = RealInput() {^v_ref}
+  "Measured ram position"
+  x = RealInput() {^x}
+  "Measured motor speed"
+  w = RealInput() {^w}
+  "Measured DC voltage"
+  v_dc = RealInput() {^v_dc}
+  "Direct-axis current reference"
+  i_d_ref = RealOutput() {^i_d_ref}
+  "Quadrature-axis current reference"
+  i_q_ref = RealOutput() {^i_q_ref}
+  position_loop = PositionLoop(w_pos = w_pos, v_max = v_max, k_screw = k_screw) {^position_loop}
+  weakening = ElectricDriveComponents.Components.FieldWeakeningReference(enable = field_weakening, i_max = i_max, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) {^weakening}
+  delay_d = BlockComponents.Nonlinear.PadeDelay(n = 2, delayTime = 1.5 * Ts) {^delay_d}
+  delay_q = BlockComponents.Nonlinear.PadeDelay(n = 2, delayTime = 1.5 * Ts) {^delay_q}
+  "Sample period of the controller that this one stands for"
+  structural parameter Ts::Real = 5e-4
+  "Turns field weakening on"
+  parameter field_weakening::Boolean = false
+  "Position-loop bandwidth"
+  parameter w_pos::AngularVelocity = 2 * pi * 5
+  "Speed-loop bandwidth"
+  parameter w_speed::AngularVelocity = 2 * pi * 40
+  "Ram speed limit"
+  parameter v_max::Velocity = 0.11
+  "Largest peak phase current reference"
+  parameter i_max::Current = 35
+  "Motor turns in radians per meter of ram travel"
+  parameter k_screw::Real = 2 * pi * 5 / 0.005
+  "Inertia at the motor shaft, including everything it moves. The default is the actuator's value, rounded"
+  parameter J_total::MomentOfInertia = 2.1e-4
+  "Number of pole pairs"
+  parameter p::Real = 4
+  "Phase resistance"
+  parameter Rs::Resistance = 0.2
+  "Phase inductance"
+  parameter Ls::Inductance = 0.5e-3
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux = 0.052
+  "Usable part of the linear modulation range, the same as in the current controller"
+  parameter m_max::Real = 0.95
+  "Initial output of the speed loop"
+  parameter i_q0::Current = 0
+  "Speed-loop gain"
+  final parameter kp::Real = J_total * w_speed / (1.5 * p * psi_m)
+  "Speed-loop integral gain, for a zero at a quarter of the bandwidth"
+  final parameter ki::Real = kp * w_speed / 4
+  "Motor speed error"
+  variable e_w::AngularVelocity
+  "Integrator of the speed loop"
+  variable x_i::Current(initial = i_q0)
+  "Current request before the limit"
+  variable i_u::Current
+relations
+  connect(x_ref, position_loop.x_ref) {^id12}
+  connect(v_ref, position_loop.v_ref) {^id13}
+  connect(x, position_loop.x) {^id14}
+  connect(w, weakening.w) {^id15}
+  connect(v_dc, weakening.v_dc) {^id16}
+  connect(weakening.i_d_ref, delay_d.u) {^id17}
+  connect(weakening.i_q_ref, delay_q.u) {^id18}
+  connect(delay_d.y, i_d_ref) {^id19}
+  connect(delay_q.y, i_q_ref) {^id20}
+  e_w = position_loop.w_ref - w
+  i_u = kp * e_w + x_i
+  weakening.i_q_in = min(max(i_u, -i_max), i_max)
+  der(x_i) = ki * e_w + w_speed * (weakening.i_q_in - i_u)
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuator/ContinuousOuterController.svg"}
+  },
+  "_links": {
+    "x_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0}
+        }
+      }
+    },
+    "v_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "x": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "w": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0}
+        }
+      }
+    },
+    "v_dc": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 783, "x2": 0, "y2": 883, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 783, "x2": 0, "y2": 883, "rot": 0}
+        }
+      }
+    },
+    "i_d_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "i_q_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0}
+        }
+      }
+    },
+    "position_loop": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 130, "y1": 253, "x2": 290, "y2": 413, "rot": 0}
+        }
+      }
+    },
+    "weakening": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 420, "y1": 380, "x2": 660, "y2": 620, "rot": 0}
+        }
+      }
+    },
+    "delay_d": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 760, "y1": 410, "x2": 860, "y2": 510, "rot": 0}
+        }
+      }
+    },
+    "delay_q": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 760, "y1": 540, "x2": 860, "y2": 640, "rot": 0}
+        }
+      }
+    },
+    "id12": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 70, "y": 166}, {"x": 70, "y": 293}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id13": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id14": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 70, "y": 500}, {"x": 70, "y": 373}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id15": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 340, "y": 666}, {"x": 340, "y": 500}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id16": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 370, "y": 833}, {"x": 370, "y": 560}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id17": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id18": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 710, "y": 540}, {"x": 710, "y": 590}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id19": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 930, "y": 460}, {"x": 930, "y": 333}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id20": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 930, "y": 590}, {"x": 930, "y": 666}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

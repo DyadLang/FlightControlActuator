@@ -1,27 +1,34 @@
-TEST_GROUP=Stroke
+GROUP=Generated
+Test Summary:           | Total  Time
+`FlightControlActuator` |     0  0.0s
+Test Summary:                      | Total  Time
+`FlightControlActuator.Components` |     0  0.0s
+Test Summary:                    | Pass  Total     Time
+`FlightControlActuator.Examples` |   11     11  4m13.8s
+GROUP=Stroke
 Test Summary:     | Pass  Total  Time
-Hand calculations |    7      7  0.4s
+Hand calculations |    7      7  0.2s
 Test Summary: | Pass  Total     Time
-Normal supply |   20     20  2m32.6s
-Test Summary: | Pass  Total   Time
-Sag to 200 V  |   19     19  51.9s
-Test Summary:                  | Pass  Total   Time
-Another motor winding at 200 V |   18     18  47.0s
-Test Summary:                      | Pass  Total   Time
-The supply returns during the move |   16     16  48.2s
+Normal supply |   20     20  2m42.5s
 Test Summary: | Pass  Total     Time
-Deeper sags   |    5      5  1m34.6s
+Sag to 200 V  |   19     19  1m07.1s
+Test Summary:                  | Pass  Total     Time
+Another motor winding at 200 V |   18     18  1m16.1s
+Test Summary:                      | Pass  Total     Time
+The supply returns during the move |   16     16  1m25.6s
+Test Summary: | Pass  Total     Time
+Deeper sags   |    5      5  2m06.4s
 Test Summary:                         | Pass  Total     Time
-Wrong magnet flux in both controllers |    8      8  1m35.5s
-TEST_GROUP=Code
+Wrong magnet flux in both controllers |    8      8  1m58.1s
+GROUP=Code
 Test Summary:                                  | Pass  Total     Time
-Generated C flies the sag like the Dyad blocks |    2      2  3m15.8s
+Generated C flies the sag like the Dyad blocks |    2      2  3m37.6s
 Test Summary:                                      | Pass  Total  Time
-The C runs only at the period it was generated for |    1      1  0.4s
+The C runs only at the period it was generated for |    1      1  0.5s
 Test Summary:                           | Pass  Total     Time
-The committed C matches the Dyad source |    9      9  1m19.4s
-TEST_GROUP=Loops
+The committed C matches the Dyad source |    9      9  2m07.4s
+GROUP=Loops
 Test Summary:                             | Pass  Total     Time
-Loop margins over the normal supply range |   12     12  1m20.6s
+Loop margins over the normal supply range |   12     12  1m27.9s
 Test Summary:                                                  | Pass  Total     Time
-Sampled controller and continuous twin agree on a surface step |    2      2  1m25.6s
+Sampled controller and continuous twin agree on a surface step |    2      2  1m40.3s

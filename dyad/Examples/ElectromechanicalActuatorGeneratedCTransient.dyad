@@ -1,0 +1,10 @@
+"Runs the sag with field weakening, flown by the generated C."
+analysis ElectromechanicalActuatorGeneratedCTransient
+  extends TransientAnalysis(stop = 1.8, abstol = 1e-6, reltol = 1e-6, saveat = 1e-3)
+  "Fall from 270 V, so the supply sags to 200 V"
+  parameter V_drop::Voltage = 70
+  "Turns field weakening on"
+  parameter field_weakening::Boolean = true
+  model = ElectromechanicalActuatorGeneratedC(V_drop = V_drop, field_weakening = field_weakening)
+relations
+end
