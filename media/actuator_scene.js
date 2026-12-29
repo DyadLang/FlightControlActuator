@@ -94,7 +94,7 @@ export function createScene(T, canvas) {
       map.needsUpdate = true;
     };
   };
-  const supply = label(-2.2, 1.12), key = label(2.1, 1.12);
+  const supply = label(-2.2, 1.26), key = label(2.1, 1.26);
 
   return {
     resize(width, height, ratio) {

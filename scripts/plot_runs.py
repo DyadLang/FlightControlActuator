@@ -29,6 +29,7 @@ for ax, (_, title, limits) in zip(axes, PANELS):
 axes[0].legend(ncols=3, loc="lower right", bbox_to_anchor=(1, 1.0), frameon=False)
 axes[-1].set_xlabel("Time (s)")
 axes[-1].set_xlim(0, 1.8)
+fig.suptitle("Actuator during a full stroke with a 20 kN load", x=0.01, ha="left", fontsize=12, fontweight="bold")
 fig.tight_layout()
 (ROOT / "media").mkdir(exist_ok=True)
 fig.savefig(ROOT / "media" / "sag_comparison.svg", metadata={"Date": None})

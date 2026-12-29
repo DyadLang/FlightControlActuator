@@ -43,14 +43,14 @@
    "scenario": "An electric actuator moves a control surface on an aircraft against a load of 20 kN. During the movement, the supply voltage decreases from 270 V to 200 V.",
    "ask": "The ram is the rod that pushes the surface. Watch its speed. It must stay at 100 mm/s. The outline shows the commanded position.",
    "end": "The actuator still has power. Why does the ram slow down?",
-   "say": "All motion comes from saved simulation results. The shapes are simplified and not to scale.",
+   "say": "All motion comes from saved simulation results. The shapes are simplified and not to scale. The minimum speed includes a tolerance of 0.5 %.",
    "critical": {
     "name": "Ram speed",
     "unit": "mm/s",
     "y": "rate_mm_s",
     "must": ">=",
     "limit": 99.5,
-    "limit_label": "Requirement, 0.5 % tolerance",
+    "limit_label": "Minimum speed",
     "digits": 1,
     "ymin": 0,
     "ymax": 120
@@ -231,6 +231,7 @@
      "feature": "Transient analysis",
      "say": "At 270 V, the steady ram rate is {{rated.steady_rate|0}} mm/s with a 20 kN load.",
      "chart": {
+      "title": "Ram rate during a full stroke at 270 V",
       "xlabel": "Time (s)",
       "ylabel": "Ram rate (mm/s)",
       "ymin": 0,
@@ -251,6 +252,7 @@
      "say": "At 200 V, the motor uses all of the available voltage. The ram rate decreases.",
      "do": "ElectromechanicalActuatorSagTransient()",
      "chart": {
+      "title": "Voltage use during a full stroke",
       "xlabel": "Time (s)",
       "ylabel": "Voltage use (fraction of available)",
       "ymin": 0,
@@ -275,9 +277,10 @@
     {
      "name": "Enable field weakening",
      "feature": "Parameter change, same model",
-     "say": "The controller adds a negative d-axis current. The motor then needs less voltage, and the steady ram rate returns to {{recovered.steady_rate|0}} mm/s.",
+     "say": "A negative d-axis current decreases the necessary motor voltage. The steady ram rate returns to {{recovered.steady_rate|0}} mm/s.",
      "do": "ElectromechanicalActuatorSagTransient(field_weakening = true)",
      "chart": {
+      "title": "Motor currents during the sag to 200 V",
       "xlabel": "Time (s)",
       "ylabel": "Motor current (A)",
       "ymin": -35,
@@ -306,6 +309,7 @@
    "eyebrow": "Live demonstration",
    "title": "Field weakening compared with a new motor winding",
    "chart": {
+    "title": "Motor copper loss during the sag to 200 V",
     "xlabel": "Time (s)",
     "ylabel": "Motor copper loss (W)",
     "ymin": 0,
@@ -377,13 +381,14 @@
    "title": "Field weakening keeps the steady ram rate down to 180 V",
    "start": 0,
    "chart": {
+    "title": "Steady ram rate against supply voltage",
     "xlabel": "Supply voltage during the sag (V)",
     "ylabel": "Steady ram rate (mm/s)",
     "ymin": 50,
     "ymax": 110,
     "variants": [
      {
-      "label": "Field weakening off",
+      "label": "Weakening off",
       "say": "The ram rate decreases with the supply voltage.",
       "metrics": [
        {
@@ -407,7 +412,7 @@
       ]
      },
      {
-      "label": "Field weakening on",
+      "label": "Weakening on",
       "say": "Below 180 V, the ram rate decreases. The motor data in the controller are exact.",
       "metrics": [
        {
@@ -514,6 +519,7 @@
    "reference": "NASA flight-test report NTRS 20010039533 for the size. MIL-STD-704F for the supply limits.",
    "limits": "No measured data for a voltage sag. The motor data are examples. With 5 % more magnet flux than the controller data, the rate at 180 V is {{flux_error_180V.steady_rate|0}} mm/s.",
    "chart": {
+    "title": "Steady ram rate against supply voltage",
     "xlabel": "Supply voltage during the sag (V)",
     "ylabel": "Steady ram rate (mm/s)",
     "ymin": 50,
@@ -539,14 +545,14 @@
    "eyebrow": "Simulated stroke with a 20 kN load",
    "title": "Fewer winding turns keep the ram rate at 100 mm/s",
    "ask": "The same stroke and the same voltage sag, with two motor windings. The only difference is the number of winding turns.",
-   "say": "All motion comes from saved simulation results. The shapes are simplified. Field weakening, not shown here, also returns the steady rate to {{recovered.steady_rate|0}} mm/s, after a short decrease to {{recovered.lowest_rate_after_sag|0}} mm/s.",
+   "say": "All motion comes from saved simulation results. The shapes are simplified. Field weakening also returns the steady rate to {{recovered.steady_rate|0}} mm/s, after a short decrease to {{recovered.lowest_rate_after_sag|0}} mm/s.",
    "critical": {
     "name": "Ram rate",
     "unit": "mm/s",
     "y": "rate_mm_s",
     "must": ">=",
     "limit": 99.5,
-    "limit_label": "Requirement, 0.5 % tolerance",
+    "limit_label": "Minimum rate",
     "digits": 1,
     "ymin": 0,
     "ymax": 120
