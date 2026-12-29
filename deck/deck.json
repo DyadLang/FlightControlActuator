@@ -41,9 +41,9 @@
    "eyebrow": "Simulated flight-control actuator",
    "title": "An aircraft control surface loses speed",
    "scenario": "An electric actuator moves a control surface on an aircraft against a load of 20 kN. During the movement, the supply voltage decreases from 270 V to 200 V.",
-   "ask": "The ram is the rod that pushes the surface. Watch its speed. It must stay at 100 mm/s.",
+   "ask": "The ram is the rod that pushes the surface. Watch its speed. It must stay at 100 mm/s. The outline shows the commanded position.",
    "end": "The actuator still has power. Why does the ram slow down?",
-   "say": "The ram speed comes from saved simulation results. The color shows the distance to the limit. The motion of the control surface is a symbol, not a result.",
+   "say": "All motion comes from saved simulation results. The shapes are simplified and not to scale.",
    "critical": {
     "name": "Ram speed",
     "unit": "mm/s",
@@ -52,14 +52,14 @@
     "limit": 99.5,
     "limit_label": "Requirement, 0.5 % tolerance",
     "digits": 1,
-    "ymin": 60,
-    "ymax": 110
+    "ymin": 0,
+    "ymax": 120
    },
    "time": {
     "x": "time_s",
     "unit": "s",
-    "from": 0.38,
-    "to": 0.59,
+    "from": 0.34,
+    "to": 1.0,
     "seconds": 10
    },
    "cases": [
@@ -70,21 +70,17 @@
     }
    ],
    "scene": {
-    "kind": "diagram",
-    "model": "ElectromechanicalActuator",
-    "image": "media/diagrams/ElectromechanicalActuator.png",
-    "live": "media/diagrams/ElectromechanicalActuator.svg",
-    "part": {
-     "name": "Screw drive",
-     "box": [
-      60,
-      51,
-      14.5,
-      16
-     ]
+    "kind": "custom",
+    "file": "media/actuator_scene.js",
+    "name": "Actuator and control surface",
+    "signals": {
+     "ram": "ram_mm",
+     "angle": "surface_deg",
+     "lag": "lag_mm",
+     "supply": "supply_V"
     }
    },
-   "alt": "Replay of the ram speed while the supply voltage decreases"
+   "alt": "Three-dimensional replay of the ram and the control surface while the supply voltage decreases"
   },
   {
    "type": "problem",
@@ -541,9 +537,9 @@
   {
    "type": "replay",
    "eyebrow": "Simulated stroke with a 20 kN load",
-   "title": "Ram rate with the original winding and a new winding",
+   "title": "Fewer winding turns keep the ram rate at 100 mm/s",
    "ask": "The same stroke and the same voltage sag, with two motor windings. The only difference is the number of winding turns.",
-   "say": "The rates come from saved simulation results. Field weakening, not shown here, also returns the steady rate to {{recovered.steady_rate|0}} mm/s, after a short decrease to {{recovered.lowest_rate_after_sag|0}} mm/s.",
+   "say": "All motion comes from saved simulation results. The shapes are simplified. Field weakening, not shown here, also returns the steady rate to {{recovered.steady_rate|0}} mm/s, after a short decrease to {{recovered.lowest_rate_after_sag|0}} mm/s.",
    "critical": {
     "name": "Ram rate",
     "unit": "mm/s",
@@ -552,14 +548,14 @@
     "limit": 99.5,
     "limit_label": "Requirement, 0.5 % tolerance",
     "digits": 1,
-    "ymin": 60,
-    "ymax": 110
+    "ymin": 0,
+    "ymax": 120
    },
    "time": {
     "x": "time_s",
     "unit": "s",
-    "from": 0.38,
-    "to": 0.59,
+    "from": 0.34,
+    "to": 1.0,
     "seconds": 10
    },
    "cases": [
@@ -575,21 +571,17 @@
     }
    ],
    "scene": {
-    "kind": "diagram",
-    "model": "ElectromechanicalActuator",
-    "image": "media/diagrams/ElectromechanicalActuator.png",
-    "live": "media/diagrams/ElectromechanicalActuator.svg",
-    "part": {
-     "name": "Screw drive",
-     "box": [
-      60,
-      51,
-      14.5,
-      16
-     ]
+    "kind": "custom",
+    "file": "media/actuator_scene.js",
+    "name": "Actuator and control surface",
+    "signals": {
+     "ram": "ram_mm",
+     "angle": "surface_deg",
+     "lag": "lag_mm",
+     "supply": "supply_V"
     }
    },
-   "alt": "Replay of the ram rate with two motor windings during a voltage sag"
+   "alt": "Three-dimensional replay of the ram and the control surface with two motor windings"
   },
   {
    "type": "conclusion",

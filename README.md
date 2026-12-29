@@ -1,6 +1,6 @@
 # FlightControlActuatorDemo
 
-<!-- story:start sources=b388dd2aad62 body=83653e4312fc - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=5d5d8f3bdae4 body=83653e4312fc - generated from deck/deck.json; edit that and build the deck again -->
 **Supply Voltage Sag Analysis of a Flight-Control Actuator.** System simulation of the supply, motor, controller, screw drive and control surface.
 
 ## Problem
