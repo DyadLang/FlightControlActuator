@@ -22,7 +22,9 @@
   "0.8": "input of the run",
   "5 %": "flux_error, input of the run",
   "105 mm": "stroke, NASA report, README",
-  "20010039533": "number of the NASA report"
+  "20010039533": "number of the NASA report",
+  "0.5": "start of the sag, t_sag in the model",
+  "0.5 %": "acceptance limit of 99.5 mm/s for a requirement of 100 mm/s"
  },
  "slides": [
   {
@@ -31,13 +33,63 @@
    "subtitle": "System simulation of the supply, motor, controller, screw drive and control surface",
    "presenter": "Dyad technical demonstration",
    "model": "ElectromechanicalActuator",
-   "alt": "Dyad model of a flight-control actuator"
+   "alt": "Dyad model of a flight-control actuator",
+   "live": "media/diagrams/ElectromechanicalActuator.svg"
+  },
+  {
+   "type": "replay",
+   "eyebrow": "Simulated stroke with a 20 kN load",
+   "title": "Ram rate during a supply voltage sag",
+   "ask": "The ram moves at 100 mm/s against a 20 kN load. At 0.5 s, the supply voltage decreases from 270 V to 200 V.",
+   "end": "The supply still gives 200 V. Why does the ram rate decrease?",
+   "say": "The ram rate comes from saved simulation results. The color shows the distance to the limit. The motion of the control surface is a symbol, not a result.",
+   "critical": {
+    "name": "Ram rate",
+    "unit": "mm/s",
+    "y": "rate_mm_s",
+    "must": ">=",
+    "limit": 99.5,
+    "limit_label": "Requirement, 0.5 % tolerance",
+    "digits": 1,
+    "ymin": 60,
+    "ymax": 110
+   },
+   "time": {
+    "x": "time_s",
+    "unit": "s",
+    "from": 0.38,
+    "to": 0.59,
+    "seconds": 10
+   },
+   "cases": [
+    {
+     "run": "sag",
+     "label": "Original design",
+     "end": "Steady rate {{sag.steady_rate|0}} mm/s"
+    }
+   ],
+   "scene": {
+    "kind": "diagram",
+    "model": "ElectromechanicalActuator",
+    "image": "media/diagrams/ElectromechanicalActuator.png",
+    "live": "media/diagrams/ElectromechanicalActuator.svg",
+    "part": {
+     "name": "Screw drive",
+     "box": [
+      60,
+      51,
+      14.5,
+      16
+     ]
+    }
+   },
+   "alt": "Replay of the ram rate on the actuator diagram during a voltage sag"
   },
   {
    "type": "problem",
    "eyebrow": "Motivation",
    "title": "Ram rate of an actuator during a supply voltage sag",
-   "problem": "An electromechanical actuator moves a flight-control surface. The motor voltage increases with the ram rate. During a supply voltage sag, the necessary motor voltage can be more than the available voltage. The ram rate then decreases.",
+   "problem": "At 100 mm/s with a 20 kN load, the motor of a flight-control actuator needs more voltage than a 200 V supply can give. The ram rate then decreases to {{sag.steady_rate|0}} mm/s. The necessary motor voltage increases with the ram rate, so a supply voltage sag limits the rate.",
    "relation": {
     "expr": "v_q = R_s i_q + ω_e (ψ_m + L_s i_d)",
     "say": "q-axis motor voltage v_q. The electrical speed ω_e increases with the ram rate. A negative i_d decreases v_q."
@@ -68,14 +120,16 @@
      "model": "ElectromechanicalActuator",
      "image": "media/diagrams/ElectromechanicalActuator.png",
      "say": "A 270 V supply feeds a permanent-magnet motor. The motor drives a control surface through a gear and a screw. The controller contains position, speed and current loops.",
-     "alt": "The actuator model"
+     "alt": "The actuator model",
+     "live": "media/diagrams/ElectromechanicalActuator.svg"
     },
     {
      "name": "Actuator with C code",
      "model": "ElectromechanicalActuatorGeneratedC",
      "image": "media/diagrams/ElectromechanicalActuatorGeneratedC.png",
      "say": "The top level is the same. In the controller, C code replaces the position loop, the speed loop and field weakening.",
-     "alt": "The actuator model with the generated C code"
+     "alt": "The actuator model with the generated C code",
+     "live": "media/diagrams/ElectromechanicalActuatorGeneratedC.svg"
     }
    ],
    "analyses": [
@@ -482,6 +536,59 @@
      }
     ]
    }
+  },
+  {
+   "type": "replay",
+   "eyebrow": "Simulated stroke with a 20 kN load",
+   "title": "Ram rate with the original winding and a new winding",
+   "ask": "The same stroke and the same voltage sag, with two motor windings. The only difference is the number of winding turns.",
+   "say": "The rates come from saved simulation results. Field weakening, not shown here, also returns the steady rate to {{recovered.steady_rate|0}} mm/s, after a short decrease to {{recovered.lowest_rate_after_sag|0}} mm/s.",
+   "critical": {
+    "name": "Ram rate",
+    "unit": "mm/s",
+    "y": "rate_mm_s",
+    "must": ">=",
+    "limit": 99.5,
+    "limit_label": "Requirement, 0.5 % tolerance",
+    "digits": 1,
+    "ymin": 60,
+    "ymax": 110
+   },
+   "time": {
+    "x": "time_s",
+    "unit": "s",
+    "from": 0.38,
+    "to": 0.59,
+    "seconds": 10
+   },
+   "cases": [
+    {
+     "run": "winding_1_0",
+     "label": "Original winding",
+     "end": "Steady rate {{winding_1_0.steady_rate|0}} mm/s"
+    },
+    {
+     "run": "winding_0_8",
+     "label": "0.8 times the turns",
+     "end": "Steady rate {{winding_0_8.steady_rate|0}} mm/s"
+    }
+   ],
+   "scene": {
+    "kind": "diagram",
+    "model": "ElectromechanicalActuator",
+    "image": "media/diagrams/ElectromechanicalActuator.png",
+    "live": "media/diagrams/ElectromechanicalActuator.svg",
+    "part": {
+     "name": "Screw drive",
+     "box": [
+      60,
+      51,
+      14.5,
+      16
+     ]
+    }
+   },
+   "alt": "Replay of the ram rate with two motor windings during a voltage sag"
   },
   {
    "type": "conclusion",

@@ -3,28 +3,56 @@
   "model": "ElectromechanicalActuator",
   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuator",
   "how": "dyad render",
-  "source_hash": "d9c41844a3ed884d3a0837ce427e510a6e6e77aa3c5e901efce5af6651547422",
+  "source_hash": "282aae8f8917a9f8df9d918ffb910d124a8e94accc8e3dfe7ea843726dd05d8d",
   "sha256": "9b032137a27f879a5a9e21c27a266d425a3be001dbc0e2ad074f76e0ab9208a0"
  },
  "media/diagrams/ElectromechanicalActuatorGeneratedC.png": {
   "model": "ElectromechanicalActuatorGeneratedC",
   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorGeneratedC",
   "how": "dyad render",
-  "source_hash": "d9c41844a3ed884d3a0837ce427e510a6e6e77aa3c5e901efce5af6651547422",
+  "source_hash": "282aae8f8917a9f8df9d918ffb910d124a8e94accc8e3dfe7ea843726dd05d8d",
   "sha256": "9b032137a27f879a5a9e21c27a266d425a3be001dbc0e2ad074f76e0ab9208a0"
  },
  "media/diagrams/ElectromechanicalActuatorTwin.png": {
   "model": "ElectromechanicalActuatorTwin",
   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorTwin",
   "how": "dyad render",
-  "source_hash": "d9c41844a3ed884d3a0837ce427e510a6e6e77aa3c5e901efce5af6651547422",
+  "source_hash": "282aae8f8917a9f8df9d918ffb910d124a8e94accc8e3dfe7ea843726dd05d8d",
   "sha256": "9b032137a27f879a5a9e21c27a266d425a3be001dbc0e2ad074f76e0ab9208a0"
  },
  "media/diagrams/ElectromechanicalActuatorCruise.png": {
   "model": "ElectromechanicalActuatorCruise",
   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorCruise",
   "how": "dyad render",
-  "source_hash": "d9c41844a3ed884d3a0837ce427e510a6e6e77aa3c5e901efce5af6651547422",
+  "source_hash": "282aae8f8917a9f8df9d918ffb910d124a8e94accc8e3dfe7ea843726dd05d8d",
   "sha256": "9b032137a27f879a5a9e21c27a266d425a3be001dbc0e2ad074f76e0ab9208a0"
+ },
+ "media/diagrams/ElectromechanicalActuator.svg": {
+  "model": "ElectromechanicalActuator",
+  "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuator",
+  "how": "dyad render",
+  "source_hash": "282aae8f8917a9f8df9d918ffb910d124a8e94accc8e3dfe7ea843726dd05d8d",
+  "sha256": "44a8463518df714c2bf4db772fc937d375c379ea66644fe35fcb8fb13124c8d9"
+ },
+ "media/diagrams/ElectromechanicalActuatorGeneratedC.svg": {
+  "model": "ElectromechanicalActuatorGeneratedC",
+  "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorGeneratedC",
+  "how": "dyad render",
+  "source_hash": "282aae8f8917a9f8df9d918ffb910d124a8e94accc8e3dfe7ea843726dd05d8d",
+  "sha256": "44a8463518df714c2bf4db772fc937d375c379ea66644fe35fcb8fb13124c8d9"
+ },
+ "media/diagrams/ElectromechanicalActuatorTwin.svg": {
+  "model": "ElectromechanicalActuatorTwin",
+  "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorTwin",
+  "how": "dyad render",
+  "source_hash": "282aae8f8917a9f8df9d918ffb910d124a8e94accc8e3dfe7ea843726dd05d8d",
+  "sha256": "44a8463518df714c2bf4db772fc937d375c379ea66644fe35fcb8fb13124c8d9"
+ },
+ "media/diagrams/ElectromechanicalActuatorCruise.svg": {
+  "model": "ElectromechanicalActuatorCruise",
+  "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorCruise",
+  "how": "dyad render",
+  "source_hash": "282aae8f8917a9f8df9d918ffb910d124a8e94accc8e3dfe7ea843726dd05d8d",
+  "sha256": "44a8463518df714c2bf4db772fc937d375c379ea66644fe35fcb8fb13124c8d9"
  }
 }

@@ -1,11 +1,11 @@
 # FlightControlActuatorDemo
 
-<!-- story:start sources=9f01a8b93c62 body=29bc7558d6d0 - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=73518321a6f4 body=5438e77d8a30 - generated from deck/deck.json; edit that and build the deck again -->
 **Supply Voltage Sag Analysis of a Flight-Control Actuator.** System simulation of the supply, motor, controller, screw drive and control surface.
 
 ## Problem
 
-An electromechanical actuator moves a flight-control surface. The motor voltage increases with the ram rate. During a supply voltage sag, the necessary motor voltage can be more than the available voltage. The ram rate then decreases.
+At 100 mm/s with a 20 kN load, the motor of a flight-control actuator needs more voltage than a 200 V supply can give. The ram rate then decreases to 82 mm/s. The necessary motor voltage increases with the ram rate, so a supply voltage sag limits the rate.
 
 `v_q = R_s i_q + ω_e (ψ_m + L_s i_d)`
 

@@ -59,6 +59,7 @@ library = {k: re.search(rf'^{k} = "(.*?)"', library, re.M).group(1) for k in ("v
 record = {"dyad_version": kernel, "library": {"name": "ElectricDriveDemoComponents", **library}, "platform": platform.system(), "date": datetime.date.today().isoformat(),
           "tests": tests, "acceptance": acceptance, "runs": runs, "models": models}
 for m in models:
-    m["screenshots"] = next((o["screenshots"] for o in old.get("models", []) if o["id"] == m["id"]), [])
+    before = next((o for o in old.get("models", []) if o["id"] == m["id"]), {})
+    m.update({k: before.get(k, []) for k in ("screenshots", "live")})
 (RUNS / "run_record.json").write_text(json.dumps(record, indent=1) + "\n")
 print("Now run scripts/deck_data.py, which adds the data that only the deck needs")

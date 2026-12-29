@@ -1655,6 +1655,9 @@
    "library": ".",
    "screenshots": [
     "media/diagrams/ElectromechanicalActuator.png"
+   ],
+   "live": [
+    "media/diagrams/ElectromechanicalActuator.svg"
    ]
   },
   {
@@ -1663,6 +1666,9 @@
    "library": ".",
    "screenshots": [
     "media/diagrams/ElectromechanicalActuatorGeneratedC.png"
+   ],
+   "live": [
+    "media/diagrams/ElectromechanicalActuatorGeneratedC.svg"
    ]
   },
   {
@@ -1671,6 +1677,9 @@
    "library": ".",
    "screenshots": [
     "media/diagrams/ElectromechanicalActuatorTwin.png"
+   ],
+   "live": [
+    "media/diagrams/ElectromechanicalActuatorTwin.svg"
    ]
   },
   {
@@ -1679,6 +1688,9 @@
    "library": ".",
    "screenshots": [
     "media/diagrams/ElectromechanicalActuatorCruise.png"
+   ],
+   "live": [
+    "media/diagrams/ElectromechanicalActuatorCruise.svg"
    ]
   }
  ]
