@@ -38,13 +38,14 @@
   },
   {
    "type": "replay",
-   "eyebrow": "Simulated stroke with a 20 kN load",
-   "title": "Ram rate during a supply voltage sag",
-   "ask": "The ram moves at 100 mm/s against a 20 kN load. At 0.5 s, the supply voltage decreases from 270 V to 200 V.",
-   "end": "The supply still gives 200 V. Why does the ram rate decrease?",
-   "say": "The ram rate comes from saved simulation results. The color shows the distance to the limit. The motion of the control surface is a symbol, not a result.",
+   "eyebrow": "Simulated flight-control actuator",
+   "title": "An aircraft control surface loses speed",
+   "scenario": "An electric actuator moves a control surface on an aircraft against a load of 20 kN. During the movement, the supply voltage decreases from 270 V to 200 V.",
+   "ask": "The ram is the rod that pushes the surface. Watch its speed. It must stay at 100 mm/s.",
+   "end": "The actuator still has power. Why does the ram slow down?",
+   "say": "The ram speed comes from saved simulation results. The color shows the distance to the limit. The motion of the control surface is a symbol, not a result.",
    "critical": {
-    "name": "Ram rate",
+    "name": "Ram speed",
     "unit": "mm/s",
     "y": "rate_mm_s",
     "must": ">=",
@@ -64,8 +65,8 @@
    "cases": [
     {
      "run": "sag",
-     "label": "Original design",
-     "end": "Steady rate {{sag.steady_rate|0}} mm/s"
+     "label": "Actuator",
+     "end": "Steady speed {{sag.steady_rate|0}} mm/s"
     }
    ],
    "scene": {
@@ -83,13 +84,13 @@
      ]
     }
    },
-   "alt": "Replay of the ram rate on the actuator diagram during a voltage sag"
+   "alt": "Replay of the ram speed while the supply voltage decreases"
   },
   {
    "type": "problem",
    "eyebrow": "Motivation",
    "title": "Ram rate of an actuator during a supply voltage sag",
-   "problem": "At 100 mm/s with a 20 kN load, the motor of a flight-control actuator needs more voltage than a 200 V supply can give. The ram rate then decreases to {{sag.steady_rate|0}} mm/s. The necessary motor voltage increases with the ram rate, so a supply voltage sag limits the rate.",
+   "problem": "The motor voltage must increase with the ram speed (the ram rate). At 100 mm/s with a 20 kN load, the motor needs more than 200 V can give. During this decrease in supply voltage (a voltage sag), the ram rate of the flight-control actuator falls to {{sag.steady_rate|0}} mm/s.",
    "relation": {
     "expr": "v_q = R_s i_q + ω_e (ψ_m + L_s i_d)",
     "say": "q-axis motor voltage v_q. The electrical speed ω_e increases with the ram rate. A negative i_d decreases v_q."

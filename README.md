@@ -1,11 +1,11 @@
 # FlightControlActuatorDemo
 
-<!-- story:start sources=73518321a6f4 body=5438e77d8a30 - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=b388dd2aad62 body=83653e4312fc - generated from deck/deck.json; edit that and build the deck again -->
 **Supply Voltage Sag Analysis of a Flight-Control Actuator.** System simulation of the supply, motor, controller, screw drive and control surface.
 
 ## Problem
 
-At 100 mm/s with a 20 kN load, the motor of a flight-control actuator needs more voltage than a 200 V supply can give. The ram rate then decreases to 82 mm/s. The necessary motor voltage increases with the ram rate, so a supply voltage sag limits the rate.
+The motor voltage must increase with the ram speed (the ram rate). At 100 mm/s with a 20 kN load, the motor needs more than 200 V can give. During this decrease in supply voltage (a voltage sag), the ram rate of the flight-control actuator falls to 82 mm/s.
 
 `v_q = R_s i_q + ω_e (ψ_m + L_s i_d)`
 
