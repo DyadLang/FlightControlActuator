@@ -1,6 +1,6 @@
 # FlightControlActuatorDemo
 
-<!-- story:start sources=253365438438 body=29bc7558d6d0 - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=9f01a8b93c62 body=29bc7558d6d0 - generated from deck/deck.json; edit that and build the deck again -->
 **Supply Voltage Sag Analysis of a Flight-Control Actuator.** System simulation of the supply, motor, controller, screw drive and control surface.
 
 ## Problem
@@ -158,8 +158,8 @@ continuous twin for stability margins.
 
 ## Run it
 
-This demo uses a local copy of ElectricDriveDemoComponents, next to this folder. You
-need Dyad 3.6.0 and the add-ons `DiscreteComponents` and `DyadControlSystems`.
+You need Dyad 3.6.0. `Pkg.instantiate()` installs the libraries from the JuliaHub package
+server, including the add-ons `DiscreteComponents` and `DyadControlSystems`.
 
 ```julia
 using FlightControlActuatorDemo.Examples

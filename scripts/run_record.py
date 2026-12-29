@@ -7,7 +7,7 @@ test group passed on that source. Without it, an earlier pass counts only if the
 
 Needs only the Python standard library. Run every case of scripts/save_runs.jl first.
 """
-import datetime, json, pathlib, platform, re, subprocess, sys
+import datetime, json, pathlib, platform, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs"
@@ -53,11 +53,10 @@ for run, metric, op, limit in CHECKS:
     met = value >= limit if op == ">=" else value <= limit
     acceptance.append({"run": run, "metric": metric, "op": op, "limit": limit, "value": value, "met": met})
     print("met    " if met else "NOT MET", run, metric, value, op, limit)
-library = ROOT.parent / "ElectricDriveDemoComponents"
-git = lambda *a: subprocess.run(["git", "-C", str(library), *a], capture_output=True, text=True, check=True).stdout.strip()
-if git("status", "--porcelain"):
-    print("WARNING: ElectricDriveDemoComponents has changes that aren't committed")
-record = {"dyad_version": kernel, "library_commit": git("rev-parse", "HEAD"), "library_clean": not git("status", "--porcelain"), "platform": platform.system(), "date": datetime.date.today().isoformat(),
+# The registered version of the motor library that Manifest.toml resolved to
+library = re.search(r'\[\[deps\.ElectricDriveDemoComponents\]\](.*?)(?=\n\[\[|\Z)', (ROOT / "Manifest.toml").read_text(), re.S).group(1)
+library = {k: re.search(rf'^{k} = "(.*?)"', library, re.M).group(1) for k in ("version", "git-tree-sha1")}
+record = {"dyad_version": kernel, "library": {"name": "ElectricDriveDemoComponents", **library}, "platform": platform.system(), "date": datetime.date.today().isoformat(),
           "tests": tests, "acceptance": acceptance, "runs": runs, "models": models}
 for m in models:
     m["screenshots"] = next((o["screenshots"] for o in old.get("models", []) if o["id"] == m["id"]), [])

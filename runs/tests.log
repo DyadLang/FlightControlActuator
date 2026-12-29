@@ -4,31 +4,31 @@ Test Summary:               | Total  Time
 Test Summary:                          | Total  Time
 `FlightControlActuatorDemo.Components` |     0  0.0s
 Test Summary:                        | Pass  Total     Time
-`FlightControlActuatorDemo.Examples` |   11     11  4m23.7s
+`FlightControlActuatorDemo.Examples` |   11     11  4m06.3s
 GROUP=Stroke
 Test Summary:     | Pass  Total  Time
-Hand calculations |    7      7  0.4s
+Hand calculations |    7      7  0.2s
 Test Summary: | Pass  Total     Time
-Normal supply |   20     20  2m43.2s
+Normal supply |   20     20  2m40.0s
 Test Summary: | Pass  Total   Time
-Sag to 200 V  |   19     19  53.8s
+Sag to 200 V  |   19     19  53.1s
 Test Summary:                  | Pass  Total   Time
-Another motor winding at 200 V |   18     18  48.6s
+Another motor winding at 200 V |   18     18  47.9s
 Test Summary:                      | Pass  Total   Time
-The supply returns during the move |   16     16  48.5s
+The supply returns during the move |   16     16  47.6s
 Test Summary: | Pass  Total     Time
-Deeper sags   |    5      5  1m46.4s
+Deeper sags   |    5      5  1m38.7s
 Test Summary:                         | Pass  Total     Time
-Wrong magnet flux in both controllers |    8      8  2m04.4s
+Wrong magnet flux in both controllers |    8      8  1m38.7s
 GROUP=Code
 Test Summary:                                  | Pass  Total     Time
-Generated C flies the sag like the Dyad blocks |    2      2  3m56.6s
+Generated C flies the sag like the Dyad blocks |    2      2  3m35.2s
 Test Summary:                                      | Pass  Total  Time
 The C runs only at the period it was generated for |    1      1  0.4s
 Test Summary:                           | Pass  Total     Time
-The committed C matches the Dyad source |    9      9  1m23.9s
+The committed C matches the Dyad source |    9      9  1m20.3s
 GROUP=Loops
 Test Summary:                             | Pass  Total     Time
-Loop margins over the normal supply range |   12     12  1m35.7s
+Loop margins over the normal supply range |   12     12  1m24.0s
 Test Summary:                                                  | Pass  Total     Time
-Sampled controller and continuous twin agree on a surface step |    2      2  1m29.9s
+Sampled controller and continuous twin agree on a surface step |    2      2  1m31.4s

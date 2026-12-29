@@ -23,13 +23,11 @@ SynchToolkit = "f500ffa8-9682-42ac-8d34-0ca7926c2e94"
 TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
 TranslationalComponents = "42acc370-819b-4877-bdd6-eb3294461f5d"
 
-[sources]
-ElectricDriveDemoComponents = {path = "../ElectricDriveDemoComponents"}
-
 [compat]
 BlockComponents = "5.1.0"
 DiscreteComponents = "0.6.2"
 DyadControlSystems = "2.7.1"
+ElectricDriveDemoComponents = "0.1"
 ElectricalComponents = "3.0.1"
 JSON = "0.21, 1"
 Libdl = "1.11.0"

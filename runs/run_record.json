@@ -1,9 +1,12 @@
 {
  "dyad_version": "3.6.0",
- "library_commit": "718f576ab17c9115397ed1f0b76b2c93560dade3",
- "library_clean": true,
+ "library": {
+  "name": "ElectricDriveDemoComponents",
+  "version": "0.1.0",
+  "git-tree-sha1": "7f8b354b3b2baaca2cc33c8d227eaf111ab8a607"
+ },
  "platform": "Linux",
- "date": "2026-12-28",
+ "date": "2026-12-29",
  "tests": {
   "passed": true,
   "groups": [
