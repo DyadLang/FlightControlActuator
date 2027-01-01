@@ -41,19 +41,23 @@ What to know about the filter:
 - **The source doesn't claim that 0.65 Ω is enough on an ideal bus.** It reports (page 92) that the
   system is still unstable with the ideal bus and stable with the impedance of the real bus. It also
   reports that the real bus clearly reduces the oscillation of the original filter. This model has an
-  ideal bus, which is the harder case.
+  ideal bus. A real bus isn't always better: in this model, resistance in the bus reduces the
+  oscillation, but 100 µH and 50 mΩ increase it (the runs `published_bus` and
+  `published_resistive_bus`).
 
 Decisions that the source doesn't settle:
 
 - **Pole pairs.** The source describes the motor by a DC equivalent and gives no pole number. Five
-  pairs are assumed. The number decides how much rate field weakening can recover.
+  pairs are assumed. The number decides how much rate field weakening can recover, and it changes the
+  stability of the link in the sag.
 - **Stiffness units.** The table prints in·lb/rad for the horn and the structure. Read as lbf/in,
   they reproduce the published deflection of 0.4° with the spoiler closed. Read as printed, they
   don't. The model uses lbf/in.
 - **Air load.** The force comes from the motor current in the plot of the opening and closing strokes
   (figure 5.3): 10.6 A when closed, about 4.15 A at 10° and 1.6 A at 18°. The reading error is about
   0.2 A. The published gear efficiency of 0.85 isn't a separate part of the model. The force includes
-  the gear loss instead: 43.3, 16.5 and 6.25 kN.
+  the gear loss instead: 43.3, 16.5 and 6.25 kN. The load pushes the spoiler open. In the same figure,
+  the motor returns power while the spoiler opens, and its power rises while the spoiler closes.
 - **Controllers.** The sampled current loop, the speed loop and field weakening are ours. The published
   controller is in `PublishedActuator`.
 
@@ -80,7 +84,7 @@ of the rig. No parameter was adjusted to fit.
 | Quantity | Measured | Model |
 |---|---|---|
 | Frequency | 32.4 Hz | 35.3 Hz |
-| Growth rate | 1.08 1/s | 1.26 1/s |
+| Growth rate | 1.06 1/s | 1.26 1/s |
 | First swing | 2.5 V | 3.5 V |
 | Supply current before and after the step | 2.23 A, 2.75 A | 2.31 A, 2.71 A |
 | 1000 µF instead of 500 µF | stable in the published analysis | stable |
@@ -106,8 +110,9 @@ terminals of the equipment. Applying the 6 V to the link inside the equipment is
 
 The 6 V is a limit for steady state. Transients have their own limits, and a normal transient may
 reach 200 V for 10 ms. We apply the 6 V while the motor accelerates and after the sag has settled.
-The first milliseconds of the sag are a transient, and the results give their size and duration
-separately. The lasting sag to 200 V is an abnormal case and a stricter example of our own.
+A transient of the link may last 10 ms at most, which is the time at 200 V in the envelope of a normal
+transient (figure 16). The lasting sag to 200 V is an abnormal case and a stricter example of our own.
 
-The second requirement is also ours: in the sag, the ram closes at 55 mm/s or faster. This is 95 % of
+The second requirement is also ours: in the sag, the ram closes at 55 mm/s or faster until the
+position loop slows it down. This is 95 % of
 the published speed limit, rounded up.

@@ -16,8 +16,8 @@ The speed rises and falls over `t_accel`, so the command has no corners.
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
 | `x_start`         | Position before the move                         | m  |   0 |
-| `stroke`         | Length of the move                         | m  |   0.105 |
-| `rate`         | Commanded speed                         | m/s  |   0.1 |
+| `stroke`         | Length of the move                         | m  |    |
+| `rate`         | Commanded speed                         | m/s  |    |
 | `t_start`         | Start of the move                         | s  |   0.2 |
 | `t_accel`         | Time to reach full speed, and to stop                         | s  |   0.05 |
 
@@ -32,7 +32,7 @@ The speed rises and falls over `t_accel`, so the command has no corners.
 | `t_up`         | Time since the speed starts to rise                         | s  |
 | `t_down`         | Time since the speed starts to fall                         | s  |
 """
-@component function StrokeCommand(; name = nothing, var"x_start"=Float64(0), var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"t_accel"=0.05, __overrides = Dict{String, Any}())
+@component function StrokeCommand(; name = nothing, var"x_start"=Float64(0), var"stroke"=nothing, var"rate"=nothing, var"t_start"=0.2, var"t_accel"=0.05, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:

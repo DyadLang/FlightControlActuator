@@ -3,10 +3,10 @@
 #
 #     julia +dyad-3.6.0 -O0 --project=. scripts/save_runs.jl published
 #
-# Groups: published, options, voltage_filter, damped, sag, sag_margin, pole_pairs, bus,
+# Groups: published, options, voltage_filter, damped, sag, sag_margin, cause, pole_pairs, bus,
 # generated_c, simulation, rig, and branch_accel_1, branch_accel_2, branch_accel2L_1,
-# branch_accel2L_2, branch_sag_1, branch_sag_2, branch_sag2L_1 and branch_sag2L_2 for the size of
-# the damping branch. After all of them, `scripts/run_record.py` collects the metrics in
+# branch_accel2L_2, branch_sag2L_1, branch_sag2L_2, branch_unfiltered2L_1 and
+# branch_unfiltered2L_2 for the size of the damping branch. After all of them, `scripts/run_record.py` collects the metrics in
 # runs/run_record.json.
 using FlightControlActuatorDemo
 using DyadInterface: symbolic_container
@@ -22,17 +22,21 @@ const SAG = X.SpoilerActuatorSagTransient
 const GENERATED = X.SpoilerActuatorGeneratedCTransient
 const PUBLISHED_SAG = (V_drop = 70.0, field_weakening = true, flux_assumed = 1.05)
 const DOUBLE_L = (L_filter = 600.0e-6,)
+const WORST = (; DOUBLE_L..., C_filter = 20.0e-6, C_branch = 80.0e-6)
+const SMALL = (; DOUBLE_L..., C_branch = 75.0e-6)
 
 # Time windows. The motor accelerates in the first. In the second, the ram moves at full rate
-# before the sag. The third covers the start of the sag, where the bus falls in 1 ms. In the
-# fourth, the sag has settled, the panel is almost closed and the drive draws the most power. The
-# ram stops in the fifth.
+# before the sag. The third covers the start of the sag, where the bus falls in 1 ms. After
+# LATE_START, the sag has settled, the panel is almost closed and the drive draws the most power.
+# That window ends when the position loop starts to slow the ram, which `slowing` finds.
 const ACCELERATING = (0.05, 0.09)
 const STEADY = (0.2, 0.3)
 const ENTRY = (0.35, 0.45)
-const LATE = (0.55, 0.69)
-const ARRIVAL = (0.69, 0.8)
+const LATE_START = 0.55
 const LIMIT = 6.0
+# Time (s) inside the limit that ends a transient. It is longer than a period of any oscillation
+# of the filter, so an oscillation counts as one long transient
+const SETTLED = 5.0e-3
 
 const GROUPS = Dict(
     "published" => [
@@ -52,13 +56,15 @@ const GROUPS = Dict(
         ("voltage_filter", PUBLISHED, (w_voltage = 600.0,), 0.12),
         ("voltage_filter_2L", PUBLISHED, (; w_voltage = 600.0, DOUBLE_L...), 0.12),
         ("voltage_filter_sag", PUBLISHED, (; w_voltage = 600.0, PUBLISHED_SAG...), 0.8),
+        ("voltage_filter_fast", PUBLISHED, (w_voltage = 2000.0,), 0.12),
+        ("voltage_filter_fast_sag", PUBLISHED, (; w_voltage = 2000.0, PUBLISHED_SAG...), 0.8),
     ],
     "damped" => [
         ("damped", DAMPED, (;), 0.8),
         ("damped_2L", DAMPED, DOUBLE_L, 0.8),
         ("damped_250", DAMPED, (V_bus = 250.0,), 0.12),
         ("damped_280", DAMPED, (V_bus = 280.0,), 0.12),
-        ("damped_low_C", DAMPED, (C_filter = 20.0e-6, C_branch = 120.0e-6), 0.12),
+        ("damped_low_C", DAMPED, (C_filter = 20.0e-6, C_branch = 80.0e-6), 0.12),
     ],
     "sag" => [
         ("sag_no_weakening", SAG, (field_weakening = false, flux_assumed = 1.0), 1.0),
@@ -68,24 +74,37 @@ const GROUPS = Dict(
     ],
     "sag_margin" => [
         ("sag_2L", SAG, DOUBLE_L, 0.8),
-        ("sag_2L_small_branch", SAG, (; DOUBLE_L..., C_branch = 50.0e-6), 0.8),
-        ("sag_2L_100uF", SAG, (; DOUBLE_L..., C_branch = 100.0e-6), 0.8),
+        ("sag_2L_low_C", SAG, WORST, 0.8),
+        # Capacitors 20 % low, without the filter on the voltage that field weakening uses
         (
-            "sag_2L_low_C", SAG,
-            (; DOUBLE_L..., C_filter = 20.0e-6, C_branch = 120.0e-6), 0.8,
+            "sag_2L_low_C_unfiltered", SAG,
+            (; WORST..., w_weakening = 1.0e6), 0.8,
         ),
-        # The same small branch as above, but without field weakening
-        (
-            "sag_2L_small_no_weakening", SAG,
-            (; DOUBLE_L..., C_branch = 50.0e-6, field_weakening = false, flux_assumed = 1.0),
-            1.0,
-        ),
+    ],
+    # A 75 µF branch with twice the inductance meets the limit at 270 V. These runs show what
+    # makes it oscillate in the sag: only field weakening or its voltage filter changes.
+    "cause" => [
+        ("cause_270V", DAMPED, SMALL, 0.8),
+        ("cause_unfiltered", SAG, (; SMALL..., w_weakening = 1.0e6), 0.8),
+        ("cause_no_weakening", SAG, (; SMALL..., field_weakening = false), 1.0),
+        ("cause_filtered", SAG, SMALL, 0.8),
+        ("cause_slow_filter", SAG, (; SMALL..., w_weakening = 500.0), 0.8),
     ],
     # The source gives no number of pole pairs
     "pole_pairs" => [
         ("sag_3_pole_pairs", SAG, (p = 3.0,), 1.0),
         ("sag_4_pole_pairs", SAG, (p = 4.0,), 1.0),
         ("sag_6_pole_pairs", SAG, (p = 6.0,), 0.8),
+        # The worst case for the link: twice the inductance and capacitors 20 % low
+        ("worst_3_pole_pairs", SAG, (; WORST..., p = 3.0), 1.0),
+        ("worst_4_pole_pairs", SAG, (; WORST..., p = 4.0), 1.0),
+        ("worst_6_pole_pairs", SAG, (; WORST..., p = 6.0), 0.8),
+        # A larger capacitor instead of the voltage filter, and a filter that is too fast
+        (
+            "unfiltered_4_pole_pairs", SAG,
+            (; DOUBLE_L..., C_branch = 150.0e-6, p = 4.0, w_weakening = 1.0e6), 1.0,
+        ),
+        ("fast_filter_4_pole_pairs", SAG, (; WORST..., p = 4.0, w_weakening = 2000.0), 1.0),
     ],
     # A bus with 100 µH and 50 mΩ. In series with the filter, it has the same effect on the
     # link as a larger inductance and resistance in the filter.
@@ -129,6 +148,29 @@ function save_csv(name, names, columns)
 end
 
 within(t, (a, b)) = findall(x -> a <= x < b, t)
+
+"Find the time at which the position loop starts to slow the ram: at `v_max / w_pos` = 1.42 mm."
+function slowing(s, m)
+    k = findfirst(<(1.42), s[m.x_mm])
+    return k === nothing ? s.t[end] : s.t[k]
+end
+
+"""
+    longest_outside(t, off)
+
+Find the longest time (s) from the first to the last instant of a transient in which `off` is above
+`LIMIT`. A transient ends when `off` stays within the limit for `SETTLED`.
+"""
+function longest_outside(t, off)
+    longest, first, last = 0.0, NaN, NaN
+    for (now, d) in zip(t, off)
+        d > LIMIT || continue
+        (isnan(first) || now - last > SETTLED) && (first = now)
+        last = now
+        longest = max(longest, last - first)
+    end
+    return longest
+end
 average(t, y) = sum((y[1:(end - 1)] .+ y[2:end]) ./ 2 .* diff(t)) / (t[end] - t[1])
 
 """
@@ -180,7 +222,7 @@ function save_stroke(name, analysis, inputs, stop)
     k = within(t, ACCELERATING)
     in_sag = analysis in (SAG, GENERATED) || haskey(inputs, :V_drop)
     metrics = Dict(
-        "largest_deviation" => metric(maximum(off[k]), "V"),
+        "accel_deviation" => metric(maximum(off[k]), "V"),
         "lowest_link" => metric(minimum(link[k]), "V"),
         "highest_link" => metric(maximum(link[k]), "V"),
         "peak_power" => metric(maximum(s[m.P_drive][k]), "W"),
@@ -195,7 +237,16 @@ function save_stroke(name, analysis, inputs, stop)
     metrics["drop"] = metric(maximum(abs, slow), "V")
     metrics["ripple"] = metric(maximum(abs, d[51:(end - 50)] .- slow), "V")
     if stop > 0.7
-        for (label, window) in (("steady", STEADY), ("late", LATE))
+        slow_down = slowing(s, m)
+        g = ACCELERATING[1]:1.0e-5:stop
+        d = abs.(s(g, idxs = m.link_deviation).u)
+        # Both the even grid and the steps of the solver, so that no peak is missed
+        metrics["stroke_deviation"] =
+            metric(max(maximum(d), maximum(off[t .>= ACCELERATING[1]])), "V")
+        metrics["longest_outside"] = metric(1000 * longest_outside(g, d), "ms")
+        g = ACCELERATING[2]:1.0e-4:slow_down
+        metrics["lowest_rate"] = metric(minimum(s(g, idxs = m.rate_mm_s).u), "mm/s")
+        for (label, window) in (("steady", STEADY), ("late", (LATE_START, slow_down)))
             k = within(t, window)
             merge!(
                 metrics,
@@ -227,9 +278,8 @@ function save_stroke(name, analysis, inputs, stop)
             ),
         )
     end
-    # The 6 V limit is for steady state. The start of the sag and the stop of the ram are short
-    # transients, so they have their own numbers.
-    for (label, (first, last)) in (("entry", ENTRY), ("arrival", ARRIVAL))
+    # The start of the sag and the stop of the ram are short transients. They have their own numbers
+    for (label, (first, last)) in (("entry", ENTRY), ("arrival", (slowing(s, m), stop)))
         (label == "entry" ? in_sag && stop > ENTRY[2] : stop > 0.7) || continue
         g = first:1.0e-5:min(last, stop)
         d = abs.(s(g, idxs = m.link_deviation).u)
@@ -303,14 +353,17 @@ Save the largest difference (V) between link and bus for one branch capacitor an
 branch resistors.
 """
 function save_branch(kind, C_uF)
-    window = startswith(kind, "accel") ? ACCELERATING : LATE
-    analysis = startswith(kind, "accel") ? DAMPED : SAG
+    accelerating = startswith(kind, "accel")
+    analysis = accelerating ? DAMPED : SAG
     inputs = endswith(kind, "2L") ? DOUBLE_L : (;)
+    if startswith(kind, "unfiltered")
+        inputs = (; inputs..., w_weakening = 1.0e6)
+    end
     metrics = Dict{String, Any}()
     for R_branch in (1.0, 1.5, 2.0, 3.0)
-        r = analysis(; stop = window[2], C_branch = C_uF * 1.0e-6, R_branch, inputs...)
+        r = analysis(; stop = accelerating ? ACCELERATING[2] : 0.75, C_branch = C_uF * 1.0e-6, R_branch, inputs...)
         s, m = r.sol, symbolic_container(r)
-        k = within(s.t, window)
+        k = within(s.t, accelerating ? ACCELERATING : (LATE_START, slowing(s, m)))
         off = maximum(abs.(s[m.filter.v_link][k] .- s[m.bus.v][k]))
         metrics["deviation_$(R_branch)_ohm"] = metric(off, "V")
     end

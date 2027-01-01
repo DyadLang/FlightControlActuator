@@ -5,14 +5,15 @@
 
 
 @doc Markdown.doc"""
-   OuterController(; name, field_weakening, w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m, m_max, __overrides)
+   OuterController(; name, field_weakening, w_weakening, w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m, m_max, __overrides)
 
 Controls position and speed, and sets the current references, on one clock.
 
 - **Position:** proportional, limited to `v_max`.
 - **Speed:** PI on motor speed. Its output is the q-axis current, limited to `i_max`.
 - **Field weakening:** `FieldWeakeningReference` adds the negative d-axis current that keeps
-  the motor inside the available voltage. `field_weakening` turns it on.
+  the motor inside the available voltage. `field_weakening` turns it on. It reads the link voltage
+  through a filter.
 
 This component has no continuous-time parts, so it can be exported as C.
 
@@ -21,6 +22,7 @@ This component has no continuous-time parts, so it can be exported as C.
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
 | `field_weakening`         | Turns field weakening on                         | --  |   false |
+| `w_weakening`         | Bandwidth of the filter on the link voltage that field weakening uses                         | rad/s  |   1250 |
 | `w_pos`         | Position-loop bandwidth                         | rad/s  |   40.6 |
 | `w_speed`         | Speed-loop bandwidth                         | rad/s  |   2 * pi * 100 |
 | `v_max`         | Ram speed limit                         | m/s  |   0.05766 |
@@ -42,7 +44,7 @@ This component has no continuous-time parts, so it can be exported as C.
  * `i_d_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `i_q_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function OuterController(; name = nothing, var"field_weakening"=false, var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_max"=0.05766, var"i_max"=22.29, var"k_screw"=Float64(30872), var"J_total"=0.00002774, var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"psi_m"=0.0149, var"m_max"=0.95, __overrides = Dict{String, Any}())
+@component function OuterController(; name = nothing, var"field_weakening"=false, var"w_weakening"=Float64(1250), var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_max"=0.05766, var"i_max"=22.29, var"k_screw"=Float64(30872), var"J_total"=0.00002774, var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"psi_m"=0.0149, var"m_max"=0.95, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -62,6 +64,7 @@ This component has no continuous-time parts, so it can be exported as C.
 
   ### Keyword argument overrides
   haskey(__overrides, "field_weakening") && (field_weakening = pop!(__overrides, "field_weakening"))
+  haskey(__overrides, "w_weakening") && (w_weakening = pop!(__overrides, "w_weakening"))
   haskey(__overrides, "w_pos") && (w_pos = pop!(__overrides, "w_pos"))
   haskey(__overrides, "w_speed") && (w_speed = pop!(__overrides, "w_speed"))
   haskey(__overrides, "v_max") && (v_max = pop!(__overrides, "v_max"))
@@ -92,6 +95,9 @@ This component has no continuous-time parts, so it can be exported as C.
   __local__field_weakening = field_weakening
   append!(__params, @parameters (field_weakening::Bool), [description = "Turns field weakening on"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, field_weakening, __local__field_weakening)
+  __local__w_weakening = w_weakening
+  append!(__params, @parameters (w_weakening::Real), [description = "Bandwidth of the filter on the link voltage that field weakening uses"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, w_weakening, __local__w_weakening)
   __local__w_pos = w_pos
   append!(__params, @parameters (w_pos::Real), [description = "Position-loop bandwidth"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, w_pos, __local__w_pos)
@@ -152,6 +158,9 @@ This component has no continuous-time parts, so it can be exported as C.
   # Subcomponent speed_pi of type DiscreteComponents.DiscretePIDParallel
   __sub_speed_pi_overrides = __pop_subcomponent_overrides!(__overrides, "speed_pi")
   push!(__systems, @named speed_pi = DiscreteComponents.DiscretePIDParallel(; with_D=false, kp=kp, ki=ki, y_max=i_max, __overrides = __sub_speed_pi_overrides))
+  # Subcomponent voltage_filter of type FlightControlActuatorDemo.Components.VoltageFilter
+  __sub_voltage_filter_overrides = __pop_subcomponent_overrides!(__overrides, "voltage_filter")
+  push!(__systems, @named voltage_filter = FlightControlActuatorDemo.Components.VoltageFilter(; w_filter=w_weakening, __overrides = __sub_voltage_filter_overrides))
   # Subcomponent weakening of type ElectricDriveDemoComponents.Components.FieldWeakeningReference
   __sub_weakening_overrides = __pop_subcomponent_overrides!(__overrides, "weakening")
   push!(__systems, @named weakening = ElectricDriveDemoComponents.Components.FieldWeakeningReference(; enable=field_weakening, i_max=i_max, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_weakening_overrides))
@@ -172,7 +181,8 @@ This component has no continuous-time parts, so it can be exported as C.
   push!(__eqs, connect(position_loop.w_ref, speed_pi.u_s))
   push!(__eqs, connect(w, speed_pi.u_m, weakening.w))
   push!(__eqs, connect(speed_pi.y, weakening.i_q_in))
-  push!(__eqs, connect(v_dc, weakening.v_dc))
+  push!(__eqs, connect(v_dc, voltage_filter.u))
+  push!(__eqs, connect(voltage_filter.y, weakening.v_dc))
   push!(__eqs, connect(weakening.i_d_ref, i_d_ref))
   push!(__eqs, connect(weakening.i_q_ref, i_q_ref))
 

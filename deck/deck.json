@@ -13,11 +13,16 @@
   "1.3 kW": "0.22 ohm x 25 uF x (270 V)^2 / 300 uH = 1336 W",
   "0.65 Ω": "increased damping resistance, data/SOURCES.md",
   "2 kHz": "current-loop bandwidth, dyad/Examples/PartialSpoilerActuator.dyad",
-  "150 µF": "C_branch, dyad/Components/DampedInputFilter.dyad",
+  "100 µF": "C_branch, dyad/Components/DampedInputFilter.dyad",
   "1.5 Ω": "R_branch, dyad/Components/DampedInputFilter.dyad",
-  "100 µF": "input of the run sag_2L_100uF",
+  "194 V": "200 V less 6 V",
+  "75 µF": "input of the runs cause_*",
+  "150 µF": "input of the run unfiltered_4_pole_pairs",
+  "10 ms": "duration of a normal transient at 200 V, MIL-STD-704F figure 16, data/SOURCES.md",
+  "1250 rad/s": "w_weakening, dyad/Components/OuterController.dyad",
+  "500 rad/s": "input of the run cause_slow_filter",
+  "600 rad/s": "input of the run voltage_filter",
   "200 µF": "input of the branch runs",
-  "50 µF": "input of the run sag_2L_small_branch",
   "25 µF": "filter capacitance, data/SOURCES.md",
   "300 µH": "filter inductance, data/SOURCES.md",
   "20 %": "capacitor tolerance used in the runs damped_low_C and sag_2L_low_C",
@@ -29,12 +34,14 @@
   "145 V to 385 V": "read from figure 4.31 of the thesis, data/SOURCES.md",
   "2011": "year of the thesis",
   "1999": "year of the thesis",
-  "six times": "150 uF / 25 uF",
+  "four times": "100 uF / 25 uF",
   "five": "p, dyad/Examples/PartialSpoilerActuator.dyad",
-  "50, 75, 100 and 150 µF": "inputs of the request",
+  "75e-6": "input of the request",
+  "1e6": "input of the request",
   "600e-6": "input of the request",
   "0.55 s": "window of the request",
-  "0.69 s": "window of the request"
+  "0.69 s": "window of the request",
+  "0.09 s": "window of the request"
  },
  "slides": [
   {
@@ -49,40 +56,40 @@
   {
    "type": "replay",
    "eyebrow": "Simulated spoiler actuator",
-   "title": "The supply of a spoiler motor oscillates",
+   "title": "A filter that is stable at 270 V oscillates at 200 V",
    "setting": "A spoiler is a panel on the top of an aircraft wing. An electric motor turns a screw that opens and closes the panel. The spoiler helps to control roll and to decrease lift.",
-   "scenario": "The spoiler is open in flight. The actuator receives a command to close it, and the motor accelerates. The aircraft supplies a constant 270 V.",
-   "ask": "A filter connects the aircraft supply to the motor electronics. Watch the voltage after the filter. It must stay within 6 V of the supply.",
-   "end": "The supply voltage is constant. Why does the voltage after the filter oscillate?",
-   "say": "The curve comes from saved simulation results. The picture is the model diagram. The marked part is the filter.",
+   "scenario": "The spoiler closes in flight. Then a fault decreases the aircraft supply from 270 V to 200 V. The motor must continue to close the spoiler.",
+   "ask": "A filter connects the supply to the motor electronics. At 270 V, this filter is stable. Watch the voltage after the filter at 200 V. It must stay within 6 V of the supply.",
+   "end": "The supply voltage is constant again. Why does the voltage after the filter oscillate?",
+   "say": "The curve comes from saved simulation results. The picture is the model diagram. The marked part is the filter. The filter has a damping branch of 75 µF and twice the nominal inductance.",
    "critical": {
     "name": "Link voltage",
     "unit": "V",
     "y": "link_V",
     "must": ">=",
-    "limit": 264,
+    "limit": 194,
     "limit_label": "Lower limit",
     "digits": 0,
-    "ymin": 150,
-    "ymax": 390
+    "ymin": 175,
+    "ymax": 225
    },
    "time": {
     "x": "time_ms",
     "unit": "ms",
-    "from": -3,
-    "to": 42,
+    "from": 250,
+    "to": 300,
     "seconds": 12
    },
    "cases": [
     {
-     "run": "published",
-     "label": "Published filter",
-     "end": "Lowest voltage {{published.lowest_link|0}} V"
+     "run": "cause_unfiltered",
+     "label": "Link voltage",
+     "end": "Largest deviation {{cause_unfiltered.late_deviation|0}} V"
     }
    ],
    "scene": {
     "kind": "diagram",
-    "model": "SpoilerActuator",
+    "model": "SpoilerActuatorSag",
     "part": {
      "name": "Input filter",
      "box": [
@@ -93,13 +100,13 @@
      ]
     }
    },
-   "alt": "Replay of the voltage after the input filter while the motor accelerates"
+   "alt": "Replay of the voltage after the input filter in the bus sag"
   },
   {
    "type": "problem",
    "eyebrow": "Motivation",
    "title": "Link voltage stability of an electric spoiler actuator",
-   "problem": "The motor drive takes constant power. When its input voltage (the link voltage) decreases, its current increases. The filter between the aircraft supply (the bus) and the drive then oscillates more.",
+   "problem": "The motor drive takes constant power. When its input voltage (the link voltage) decreases, its current increases. This decreases the damping of the filter between the aircraft supply (the bus) and the drive.",
    "relation": {
     "expr": "P_max = R · C · V² / L",
     "where": [
@@ -131,7 +138,7 @@
     ],
     "say": "The published filter: 1.3 kW. The drive: up to {{damped.peak_power|0}} W."
    },
-   "requirement": "Apart from short transients, the link voltage must stay within 6 V of the bus, also with twice the filter inductance. In a sag to 200 V, the ram must move at 55 mm/s or more.",
+   "requirement": "Apart from transients below 10 ms, the link voltage must stay within 6 V of the bus, also with twice the filter inductance. In a sag to 200 V, the ram must move at 55 mm/s or more.",
    "why": [
     {
      "name": "The standard limits the voltage ripple",
@@ -142,8 +149,8 @@
      "say": "The simulated link voltage reaches {{published.highest_link|0}} V. This loads the capacitor and the transistors."
     },
     {
-     "name": "Tolerances decrease the stability margin",
-     "say": "Twice the inductance decreases the power limit by half."
+     "name": "The controller also uses the link voltage",
+     "say": "At low voltage, field weakening changes the motor current. The equation does not show this effect."
     }
    ]
   },
@@ -209,7 +216,9 @@
       "published_resistive_bus",
       "published_stroke",
       "damped_stroke",
-      "damped_2L_stroke"
+      "damped_2L_stroke",
+      "cause_270V",
+      "voltage_filter_fast"
      ]
     },
     {
@@ -222,14 +231,22 @@
       "sag_flux_low",
       "sag_2L",
       "sag_2L_low_C",
-      "sag_2L_small_branch",
-      "sag_2L_small_no_weakening",
-      "sag_2L_100uF",
+      "sag_2L_low_C_unfiltered",
+      "cause_unfiltered",
+      "cause_no_weakening",
+      "cause_filtered",
+      "cause_slow_filter",
       "sag_published",
       "voltage_filter_sag",
+      "voltage_filter_fast_sag",
       "sag_3_pole_pairs",
       "sag_4_pole_pairs",
       "sag_6_pole_pairs",
+      "worst_3_pole_pairs",
+      "worst_4_pole_pairs",
+      "worst_6_pole_pairs",
+      "unfiltered_4_pole_pairs",
+      "fast_filter_4_pole_pairs",
       "sag_entry",
       "sag_2L_entry",
       "sag_stroke",
@@ -262,53 +279,53 @@
    "type": "product",
    "eyebrow": "Model representation",
    "title": "The diagram and the source code define the same model",
-   "model": "SpoilerActuatorDampedFilter",
-   "image": "media/diagrams/SpoilerActuatorDampedFilter.png",
-   "source": "dyad/Examples/SpoilerActuatorDampedFilter.dyad",
-   "alt": "Dyad model of the spoiler actuator with the damped filter",
+   "model": "SpoilerActuatorSag",
+   "image": "media/diagrams/OuterController.png",
+   "source": "dyad/Components/OuterController.dyad",
+   "alt": "Dyad model of the actuator controller",
    "parts": [
     {
-     "name": "Input filter",
+     "name": "Voltage filter",
      "box": [
-      25,
-      59,
-      14.5,
-      18
+      39,
+      66,
+      20,
+      33
      ],
-     "say": "The filter is one part in the diagram. Each filter design is a separate component with the same terminals.",
-     "code": "filter = FlightControlActuatorDemo.Components.DampedInputFilter(L = L_filter, C = C_filter, R_damping = R_damping, C_branch = C_branch, R_branch = R_branch, V0 = V_bus) {^filter}",
-     "ask": "Replace the input filter with a damped filter."
+     "say": "Field weakening reads the link voltage through this filter. The analysis shows why the filter is necessary.",
+     "code": "connect(voltage_filter.y, weakening.v_dc) {^id17}",
+     "ask": "Add a filter to the voltage input of field weakening."
     },
     {
-     "name": "Motor drive",
+     "name": "Field weakening",
      "box": [
+      66,
+      20,
+      24,
+      46
+     ],
+     "say": "At low voltage, this part adds a current that decreases the motor flux. The motor can then keep its speed.",
+     "code": "parameter field_weakening::Boolean = false",
+     "ask": "Repeat the sag without field weakening."
+    },
+    {
+     "name": "Speed control",
+     "box": [
+      11,
+      6,
       46,
-      52,
-      17,
-      27
+      34
      ],
-     "say": "Two electrical connections join the drive to the filter. The drive current and the link voltage affect each other through them.",
-     "code": "connect(filter.link_p, drive.dc_p) {^id4}",
-     "ask": "Show which part sets the power of the drive."
-    },
-    {
-     "name": "Common parts",
-     "box": [
-      67,
-      63,
-      29,
-      18
-     ],
-     "say": "The actuator models share the drive, the screw and the spoiler. One line adds them to this model.",
-     "code": "extends PartialSpoilerActuator",
-     "ask": "Change the stiffness of the screw and repeat the simulation."
+     "say": "These two parts calculate the current command from the position and the speed. A project script generates C code from this diagram.",
+     "code": "connect(position_loop.w_ref, speed_pi.u_s) {^id13}",
+     "ask": "Decrease the bandwidth of the position loop."
     }
    ]
   },
   {
    "type": "workflow",
    "eyebrow": "Modeling workflow",
-   "title": "From the published parameters to a filter with margin",
+   "title": "From the published parameters to a filter that is stable in a bus sag",
    "steps": [
     {
      "name": "Assemble the system",
@@ -346,29 +363,22 @@
      "alt": "The damped input filter"
     },
     {
-     "name": "Verify the margin",
+     "name": "Simulate the bus sag",
      "feature": "Analysis parameters",
-     "do": "SpoilerActuatorDampedFilterTransient(L_filter = 600e-6)",
-     "say": "With twice the inductance, the largest deviation is {{damped_2L.largest_deviation|1}} V.",
+     "do": "SpoilerActuatorSagTransient(L_filter = 600e-6)",
+     "say": "The final design includes the voltage filter. Late in the sag, the largest deviation is {{sag_2L.late_deviation|1}} V.",
      "chart": {
-      "title": "Link voltage at 270 V with twice the filter inductance",
-      "xlabel": "Time after the command (ms)",
+      "title": "Link voltage in the sag to 200 V with twice the filter inductance",
+      "xlabel": "Time after the start of the sag (ms)",
       "ylabel": "Link voltage (V)",
-      "ymin": 90,
-      "ymax": 440,
+      "ymin": 175,
+      "ymax": 225,
       "series": [
        {
-        "run": "published_2L",
+        "run": "sag_2L",
         "x": "time_ms",
         "y": "link_V",
-        "label": "Published filter",
-        "muted": true
-       },
-       {
-        "run": "damped_2L",
-        "x": "time_ms",
-        "y": "link_V",
-        "label": "Damped filter"
+        "label": "Final design"
        }
       ]
      }
@@ -377,8 +387,8 @@
   },
   {
    "type": "result",
-   "eyebrow": "Comparison of four designs",
-   "title": "Only the damping branch keeps the link voltage within 6 V of the bus",
+   "eyebrow": "Four designs at 270 V",
+   "title": "At 270 V, only the damping branch keeps the link voltage within the limit",
    "start": 0,
    "chart": {
     "title": "Link voltage during the motor acceleration at 270 V",
@@ -396,12 +406,12 @@
       "say": "The filter oscillates until the acceleration ends.",
       "metrics": [
        {
-        "value": "{{published.largest_deviation|1}}",
+        "value": "{{published.accel_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{published_2L.largest_deviation|1}}",
+        "value": "{{published_2L.accel_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation with twice the inductance"
        }
@@ -416,16 +426,16 @@
       ]
      },
      {
-      "label": "V filter",
-      "say": "The drive filters the measured link voltage. This needs no new parts, but when the bus falls to 200 V, the deviation is {{voltage_filter_sag.entry_deviation|0}} V.",
+      "label": "Slow V",
+      "say": "The drive measures the voltage slowly. This needs no new parts, but in the sag, the deviation is {{voltage_filter_sag.entry_deviation|0}} V.",
       "metrics": [
        {
-        "value": "{{voltage_filter.largest_deviation|1}}",
+        "value": "{{voltage_filter.accel_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{voltage_filter_2L.largest_deviation|1}}",
+        "value": "{{voltage_filter_2L.accel_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation with twice the inductance"
        }
@@ -442,7 +452,7 @@
         "run": "voltage_filter",
         "x": "time_ms",
         "y": "link_V",
-        "label": "Filtered measurement"
+        "label": "Slow voltage measurement"
        }
       ]
      },
@@ -451,12 +461,12 @@
       "say": "More resistance adds damping, but the motor current flows through the resistor and causes a voltage drop.",
       "metrics": [
        {
-        "value": "{{series_resistor.largest_deviation|1}}",
+        "value": "{{series_resistor.accel_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{series_resistor_2L.largest_deviation|1}}",
+        "value": "{{series_resistor_2L.accel_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation with twice the inductance"
        }
@@ -482,12 +492,12 @@
       "say": "The resistor damps the oscillation. The second capacitor blocks the constant current.",
       "metrics": [
        {
-        "value": "{{damped.largest_deviation|1}}",
+        "value": "{{damped.accel_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{damped_2L.largest_deviation|1}}",
+        "value": "{{damped_2L.accel_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation with twice the inductance"
        }
@@ -514,58 +524,169 @@
   {
    "type": "live",
    "eyebrow": "Live demonstration",
-   "title": "Smallest damping capacitor for the bus sag",
+   "title": "Cause of the oscillation in the bus sag",
    "form": "agent",
-   "action": "In FlightControlActuatorDemo, run SpoilerActuatorSagTransient with L_filter = 600e-6. Find the smallest C_branch of 50, 75, 100 and 150 µF that keeps link_deviation within 6 V from 0.55 s to 0.69 s. Do not change the source files.",
+   "action": "Run SpoilerActuatorSagTransient with L_filter = 600e-6, C_branch = 75e-6 and w_weakening = 1e6. Repeat with field_weakening = false. Compare the largest link_deviation (0.55 s to 0.69 s) and the lowest rate_mm_s (0.09 s to 0.69 s). Do not change the files.",
    "chart": {
     "title": "Link voltage in the sag to 200 V with twice the filter inductance",
     "xlabel": "Time after the start of the sag (ms)",
     "ylabel": "Link voltage (V)",
     "ymin": 175,
-    "ymax": 220,
+    "ymax": 225,
     "variants": [
      {
       "label": "Before",
-      "say": "Damping branch with 50 µF. The link voltage oscillates.",
+      "say": "With field weakening.",
       "metrics": [
        {
-        "value": "{{sag_2L_small_branch.late_deviation|1}}",
+        "value": "{{cause_unfiltered.late_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation from the bus voltage"
+       },
+       {
+        "value": "{{cause_unfiltered.lowest_rate|0}}",
+        "unit": "mm/s",
+        "label": "Lowest ram rate"
        }
       ],
       "series": [
        {
-        "run": "sag_2L_small_branch",
+        "run": "cause_unfiltered",
         "x": "time_ms",
         "y": "link_V",
-        "label": "50 µF"
+        "label": "With field weakening"
        }
       ]
      },
      {
       "label": "After",
-      "say": "Damping branch with 100 µF, the smallest of the four values that meets the limit.",
+      "say": "Without field weakening, the ram is too slow.",
       "metrics": [
        {
-        "value": "{{sag_2L_100uF.late_deviation|1}}",
+        "value": "{{cause_no_weakening.late_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation from the bus voltage"
+       },
+       {
+        "value": "{{cause_no_weakening.lowest_rate|0}}",
+        "unit": "mm/s",
+        "label": "Lowest ram rate"
        }
       ],
       "series": [
        {
-        "run": "sag_2L_small_branch",
+        "run": "cause_unfiltered",
         "x": "time_ms",
         "y": "link_V",
-        "label": "50 µF",
+        "label": "With field weakening",
         "muted": true
        },
        {
-        "run": "sag_2L_100uF",
+        "run": "cause_no_weakening",
         "x": "time_ms",
         "y": "link_V",
-        "label": "100 µF"
+        "label": "Without field weakening"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "result",
+   "eyebrow": "Correction of the controller",
+   "title": "A voltage filter stops the oscillation and keeps the ram rate",
+   "start": 0,
+   "chart": {
+    "title": "Link voltage in the sag to 200 V with twice the filter inductance",
+    "xlabel": "Time after the start of the sag (ms)",
+    "ylabel": "Link voltage (V)",
+    "ymin": 175,
+    "ymax": 225,
+    "variants": [
+     {
+      "label": "No filter",
+      "say": "Field weakening reacts to the oscillation of the input filter and makes it larger.",
+      "metrics": [
+       {
+        "value": "{{cause_unfiltered.late_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation late in the stroke"
+       },
+       {
+        "value": "{{cause_unfiltered.lowest_rate|1}}",
+        "unit": "mm/s",
+        "label": "Lowest ram rate in the sag"
+       }
+      ],
+      "series": [
+       {
+        "run": "cause_unfiltered",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "No voltage filter"
+       }
+      ]
+     },
+     {
+      "label": "1250 rad/s",
+      "say": "Field weakening does not react to the oscillation, but reacts to the sag in time.",
+      "metrics": [
+       {
+        "value": "{{cause_filtered.late_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation late in the stroke"
+       },
+       {
+        "value": "{{cause_filtered.lowest_rate|1}}",
+        "unit": "mm/s",
+        "label": "Lowest ram rate in the sag"
+       }
+      ],
+      "series": [
+       {
+        "run": "cause_unfiltered",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "No voltage filter",
+        "muted": true
+       },
+       {
+        "run": "cause_filtered",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Filter of 1250 rad/s"
+       }
+      ]
+     },
+     {
+      "label": "500 rad/s",
+      "say": "A slower filter also stops the oscillation. But its output is late when the sag starts, and the ram becomes too slow.",
+      "metrics": [
+       {
+        "value": "{{cause_slow_filter.late_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation late in the stroke"
+       },
+       {
+        "value": "{{cause_slow_filter.lowest_rate|1}}",
+        "unit": "mm/s",
+        "label": "Lowest ram rate in the sag"
+       }
+      ],
+      "series": [
+       {
+        "run": "cause_unfiltered",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "No voltage filter",
+        "muted": true
+       },
+       {
+        "run": "cause_slow_filter",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Filter of 500 rad/s"
        }
       ]
      }
@@ -575,25 +696,25 @@
   {
    "type": "result",
    "eyebrow": "Size of the damping branch",
-   "title": "Twice the filter inductance sets the size of the damping capacitor",
+   "title": "The voltage filter decreases the necessary branch capacitance",
    "start": 0,
    "chart": {
-    "title": "Largest link voltage deviation against branch capacitance",
+    "title": "Largest link voltage deviation with twice the inductance, acceleration and late sag",
     "xlabel": "Branch capacitance (µF)",
     "ylabel": "Largest deviation (V)",
     "ymin": 0,
-    "ymax": 25,
+    "ymax": 30,
     "target": {
      "value": 6,
      "label": "Limit, 6 V"
     },
     "variants": [
      {
-      "label": "Nominal",
-      "say": "With the nominal inductance, a small capacitor is sufficient in the two conditions.",
+      "label": "No filter",
+      "say": "Without the voltage filter, the sag sets the size. If the motor has four pole pairs, 150 µF is not sufficient.",
       "metrics": [
        {
-        "value": "{{branch_size.smallest_branch_nominal|0}}",
+        "value": "{{branch_size.smallest_branch_unfiltered|0}}",
         "unit": "µF",
         "label": "Smallest capacitor that meets the limit"
        }
@@ -602,20 +723,14 @@
        {
         "run": "branch_size",
         "x": "C_branch_uF",
-        "y": "accel_V",
-        "label": "Acceleration"
-       },
-       {
-        "run": "branch_size",
-        "x": "C_branch_uF",
-        "y": "sag_V",
-        "label": "Bus sag"
+        "y": "unfiltered_V",
+        "label": "No voltage filter"
        }
       ]
      },
      {
-      "label": "Twice",
-      "say": "With twice the inductance, a larger capacitor is necessary. A tolerance of 20 % then gives 150 µF.",
+      "label": "1250 rad/s",
+      "say": "With the voltage filter, the acceleration sets the size. We selected 100 µF. It also meets the limit with capacitors 20 % below nominal.",
       "metrics": [
        {
         "value": "{{branch_size.smallest_branch|0}}",
@@ -627,14 +742,15 @@
        {
         "run": "branch_size",
         "x": "C_branch_uF",
-        "y": "accel2L_V",
-        "label": "Acceleration"
+        "y": "unfiltered_V",
+        "label": "No voltage filter",
+        "muted": true
        },
        {
         "run": "branch_size",
         "x": "C_branch_uF",
-        "y": "sag2L_V",
-        "label": "Bus sag"
+        "y": "filtered_V",
+        "label": "Filter of 1250 rad/s"
        }
       ]
      }
@@ -643,8 +759,8 @@
   },
   {
    "type": "result",
-   "eyebrow": "Known exceptions",
-   "title": "The link voltage exceeds the 6 V limit in two short transients",
+   "eyebrow": "Short transients",
+   "title": "The link voltage is outside the 6 V limit for less than 10 ms",
    "start": 0,
    "chart": {
     "title": "Link voltage at the start of the bus sag",
@@ -655,7 +771,7 @@
     "variants": [
      {
       "label": "Nominal",
-      "say": "The bus voltage falls in 1 ms, and the filter follows with a short oscillation. When the ram stops, the deviation is {{sag.arrival_deviation|1}} V.",
+      "say": "The bus voltage falls in 1 ms, and the filter follows with a short oscillation. The requirement permits transients of less than 10 ms.",
       "metrics": [
        {
         "value": "{{sag.entry_deviation|1}}",
@@ -663,7 +779,7 @@
         "label": "Largest deviation"
        },
        {
-        "value": "{{sag.entry_time_outside|1}}",
+        "value": "{{sag.longest_outside|1}}",
         "unit": "ms",
         "label": "Time outside the 6 V limit"
        }
@@ -694,7 +810,7 @@
         "label": "Largest deviation"
        },
        {
-        "value": "{{sag_2L.entry_time_outside|1}}",
+        "value": "{{sag_2L.longest_outside|1}}",
         "unit": "ms",
         "label": "Time outside the 6 V limit"
        }
@@ -725,38 +841,38 @@
    "items": [
     {
      "name": "Unified system model",
-     "claim": "The air load on the spoiler changes the electrical stability",
+     "claim": "The model includes the filter, the controller and the air load",
      "metrics": [
       {
-       "value": "{{sag.steady_power|0}}",
-       "unit": "W",
-       "label": "Drive power before the sag"
+       "value": "{{cause_270V.accel_deviation|1}}",
+       "unit": "V",
+       "label": "Largest deviation during the acceleration at 270 V"
       },
       {
-       "value": "{{sag.late_power|0}}",
-       "unit": "W",
-       "label": "Drive power near the closed position"
+       "value": "{{cause_unfiltered.late_deviation|1}}",
+       "unit": "V",
+       "label": "Largest deviation late in the sag"
       }
      ],
-     "say": "The air load increases while the spoiler closes. With a 50 µF branch and twice the inductance, the filter is stable at first. Then the power increases, and the filter oscillates.",
-     "proof": "In the full strokes, the bus energy agrees with the load work, the losses and the stored energy."
+     "say": "The same filter meets the limit at 270 V, but oscillates in the sag. The air load, field weakening and the filter together cause this effect.",
+     "proof": "Without field weakening, or with the voltage filter, the same model does not oscillate."
     },
     {
      "name": "Interchangeable components",
-     "claim": "Each filter design is one part in the diagram",
+     "claim": "The damped filter replaces the published filter in the diagram",
      "metrics": [
       {
-       "value": "{{published.largest_deviation|0}}",
+       "value": "{{published.accel_deviation|0}}",
        "unit": "V",
        "label": "Largest deviation, published filter"
       },
       {
-       "value": "{{damped.largest_deviation|1}}",
+       "value": "{{damped.accel_deviation|1}}",
        "unit": "V",
        "label": "Largest deviation, damped filter"
       }
      ],
-     "say": "The models share the drive, the screw, the spoiler and the controller. Only the filter is different.",
+     "say": "The two models share the drive, the screw, the spoiler and the controller. Only the filter component is different.",
      "proof": "The same motor drive component also represents the laboratory test."
     },
     {
@@ -782,7 +898,7 @@
   {
    "type": "proof",
    "eyebrow": "Comparison with measured data",
-   "title": "The drive model agrees with the frequency of a measured oscillation within {{rig.frequency_error|0}} %",
+   "title": "The system model agrees with the frequency of a measured oscillation within {{rig.frequency_error|0}} %",
    "metrics": [
     {
      "value": "{{rig_measured.frequency|1}}",
@@ -796,7 +912,7 @@
     }
    ],
    "reference": "Laboratory test: A.-B. Awan, INPL Nancy, 2011. Actuator and filter: K. P. Louganski, Virginia Tech, 1999.",
-   "limits": "We did not adjust parameters. The simulated oscillation is larger. The laboratory test has a much lower frequency than the actuator. No measured data for the link voltage of the actuator.",
+   "limits": "The filter mainly sets the frequency of the test. The simulated amplitude is larger. Two tests with a stabilizing control do not agree. No measured data for the link voltage of the actuator.",
    "chart": {
     "title": "Amplitude of the link voltage oscillation after a load step",
     "xlabel": "Time after the load step (s)",
@@ -822,43 +938,43 @@
   },
   {
    "type": "replay",
-   "eyebrow": "Simulated acceleration at 270 V",
-   "title": "A damping branch prevents the oscillation of the link voltage",
-   "ask": "The same actuator and the same command. The only difference is the damping branch in the filter.",
-   "say": "The curves come from saved simulation results. The two pictures show the model with the damping branch. The marked part is the filter.",
+   "eyebrow": "Simulated bus sag to 200 V",
+   "title": "A voltage filter in the controller stops the oscillation",
+   "ask": "The same actuator, the same input filter and the same sag. The only difference is the voltage filter in the controller.",
+   "say": "The curves come from saved simulation results. The marked part is the input filter, with a damping branch of 75 µF and twice the nominal inductance.",
    "critical": {
     "name": "Link voltage",
     "unit": "V",
     "y": "link_V",
     "must": ">=",
-    "limit": 264,
+    "limit": 194,
     "limit_label": "Lower limit",
     "digits": 0,
-    "ymin": 150,
-    "ymax": 390
+    "ymin": 175,
+    "ymax": 225
    },
    "time": {
     "x": "time_ms",
     "unit": "ms",
-    "from": -3,
-    "to": 42,
+    "from": 250,
+    "to": 300,
     "seconds": 12
    },
    "cases": [
     {
-     "run": "published",
-     "label": "Published filter",
-     "end": "Lowest voltage {{published.lowest_link|0}} V"
+     "run": "cause_unfiltered",
+     "label": "No voltage filter",
+     "end": "Largest deviation {{cause_unfiltered.late_deviation|0}} V"
     },
     {
-     "run": "damped",
-     "label": "With damping branch",
-     "end": "Lowest voltage {{damped.lowest_link|0}} V"
+     "run": "cause_filtered",
+     "label": "With voltage filter",
+     "end": "Largest deviation {{cause_filtered.late_deviation|0}} V"
     }
    ],
    "scene": {
     "kind": "diagram",
-    "model": "SpoilerActuatorDampedFilter",
+    "model": "SpoilerActuatorSag",
     "part": {
      "name": "Input filter",
      "box": [
@@ -869,29 +985,29 @@
      ]
     }
    },
-   "alt": "Replay of the link voltage with the two filters"
+   "alt": "Replay of the link voltage with and without the voltage filter"
   },
   {
    "type": "conclusion",
-   "title": "A 150 µF damping branch keeps the link voltage of the spoiler actuator stable",
+   "title": "A damping branch and a voltage filter keep the link voltage stable",
    "findings": [
     {
-     "value": "{{damped.largest_deviation|1}}",
+     "value": "{{damped_2L.accel_deviation|1}}",
      "unit": "V",
-     "label": "Largest deviation with the damping branch, compared with {{published.largest_deviation|0}} V with the published filter"
+     "label": "Largest deviation during the acceleration, with twice the filter inductance. Published filter: {{published_2L.accel_deviation|0}} V"
     },
     {
-     "value": "{{damped_2L.largest_deviation|1}}",
+     "value": "{{sag_2L.late_deviation|1}}",
      "unit": "V",
-     "label": "Largest deviation with twice the filter inductance"
+     "label": "Largest deviation late in the sag, with twice the filter inductance"
     },
     {
-     "value": "{{sag.late_lowest_rate|0}}",
+     "value": "{{sag.lowest_rate|0}}",
      "unit": "mm/s",
-     "label": "Lowest ram rate at 200 V with field weakening, compared with {{sag_no_weakening.late_lowest_rate|0}} mm/s without it"
+     "label": "Lowest ram rate in the sag. Without field weakening: {{sag_no_weakening.lowest_rate|0}} mm/s"
     }
    ],
-   "meaning": "The deviation is more than 6 V for up to {{sag_2L.entry_time_outside|2}} ms when the bus voltage falls or the ram stops. The branch needs six times the original filter capacitance. In the sag, field weakening restores the rate, but the motor copper loss increases from {{sag_no_weakening.late_copper_loss|0}} W to {{sag.late_copper_loss|0}} W. This rate assumes five pole pairs. The model does not include switching ripple or temperature."
+   "meaning": "Short transients reach {{sag_2L.entry_deviation|0}} V from the bus for {{sag_2L.longest_outside|1}} ms. The damping branch of 100 µF has four times the original capacitance of the spoiler actuator. In the sag, the motor copper loss increases from {{sag_no_weakening.late_copper_loss|0}} W to {{sag.late_copper_loss|0}} W. The rate assumes five pole pairs. With four, the rate is {{sag_4_pole_pairs.lowest_rate|0}} mm/s. The model does not include switching ripple or temperature."
   }
  ]
 }

@@ -12,8 +12,9 @@ const LIMIT = 6.0
 const RATE = 55.0
 const ACCELERATING = (0.05, 0.09)
 const SAG_START = (0.35, 0.45)
-const LATE = (0.55, 0.69)
-const ARRIVAL = (0.69, 0.8)
+const LATE_START = 0.55
+# No transient of the link may last longer (ms). MIL-STD-704F allows 200 V on the bus for this time
+const SHORT = 10.0
 
 """
     deviation(r, window)
@@ -24,13 +25,32 @@ deviation(r, window) = maximum(abs, deviations(r, window))
 deviations(r, (start, stop)) =
     r.sol(start:1.0e-5:stop, idxs = symbolic_container(r).link_deviation).u
 
-"""
-    time_outside(r, window)
+"Find the time (s) at which the position loop starts to slow the ram: at `v_max / w_pos` = 1.42 mm."
+function slowing(r)
+    k = findfirst(<(1.42), r.sol[symbolic_container(r).x_mm])
+    return k === nothing ? r.sol.t[end] : r.sol.t[k]
+end
 
-Add up the time (ms) in a window in which the link is more than `LIMIT` from the bus.
-"""
-time_outside(r, window) = 0.01 * count(d -> abs(d) > LIMIT, deviations(r, window))
+"Find the largest difference (V) late in the stroke, before the ram slows down."
+late_deviation(r) = deviation(r, (LATE_START, slowing(r)))
 
-"Find the lowest closing rate (mm/s) in a time window."
-lowest_rate(r, (start, stop)) =
-    minimum(r.sol(start:1.0e-4:stop, idxs = symbolic_container(r).rate_mm_s).u)
+"""
+    longest_outside(r)
+
+Find the longest time (ms) from the first to the last instant of a transient in which the link is
+more than `LIMIT` from the bus. A transient ends after 5 ms within the limit, which is longer than a
+period of any oscillation of the filter.
+"""
+function longest_outside(r)
+    k = findall(d -> abs(d) > LIMIT, deviations(r, (0.05, r.sol.t[end])))
+    longest, first = 0, 0
+    for i in eachindex(k)
+        (i == 1 || k[i] - k[i - 1] > 500) && (first = k[i])
+        longest = max(longest, k[i] - first)
+    end
+    return 0.01 * longest
+end
+
+"Find the lowest closing rate (mm/s), from the acceleration until the ram slows down."
+lowest_rate(r) =
+    minimum(r.sol(0.09:1.0e-4:slowing(r), idxs = symbolic_container(r).rate_mm_s).u)

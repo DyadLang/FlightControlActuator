@@ -6,7 +6,7 @@
 
 using DyadInterface
 using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
-@component function SpoilerActuatorDampedFilterTransient__System(; name = nothing, var"alg"=ODEAlg.AutoImplicit(), var"start"=0, var"stop"=0.8, var"abstol"=0.000001, var"reltol"=0.000001, var"saveat"=0, var"dtmax"=0, var"dt"=0, var"tstops"=[], var"automatic_discontinuity_detection"=false, var"optimize"=OptimizationLevel.Aggressive(), var"progress"=true, var"respecialize"=false, var"specialization"=SpecializationLevel.Despecialize(), var"verbose"=DEVerbosity.Standard(), var"log_file"="", var"maxiters"=0, var"inline_linear_sccs"=true, var"V_bus"=270, var"L_filter"=0.0003, var"C_filter"=0.000025, var"R_damping"=0.12, var"C_branch"=0.00015, var"R_branch"=1.5, __overrides = Dict{String, Any}())
+@component function SpoilerActuatorDampedFilterTransient__System(; name = nothing, var"alg"=ODEAlg.AutoImplicit(), var"start"=0, var"stop"=0.8, var"abstol"=0.000001, var"reltol"=0.000001, var"saveat"=0, var"dtmax"=0, var"dt"=0, var"tstops"=[], var"automatic_discontinuity_detection"=false, var"optimize"=OptimizationLevel.Aggressive(), var"progress"=true, var"respecialize"=false, var"specialization"=SpecializationLevel.Despecialize(), var"verbose"=DEVerbosity.Standard(), var"log_file"="", var"maxiters"=0, var"inline_linear_sccs"=true, var"V_bus"=270, var"L_filter"=0.0003, var"C_filter"=0.000025, var"R_damping"=0.12, var"C_branch"=0.0001, var"R_branch"=1.5, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -217,7 +217,7 @@ export SpoilerActuatorDampedFilterTransient__System
   # Resistance added in series to damp the filter
   var"R_damping"::Float64 = 0.12
   # Capacitance of the damping branch
-  var"C_branch"::Float64 = 0.00015
+  var"C_branch"::Float64 = 0.0001
   # Resistance of the damping branch
   var"R_branch"::Float64 = 1.5
   # Closes the same spoiler with a damping branch across the link.

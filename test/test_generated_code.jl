@@ -28,7 +28,7 @@ function drive(dir; field_weakening, i_max)
     settings = (;
         field_weakening, w_pos = 40.6, w_speed = 2pi * 100, v_max = 0.05766, i_max,
         k_screw = 30872, J_total = 2.774e-5, p = 5, Rs = 0.25, Ls = 0.225e-3,
-        psi_m = 0.0149, m_max = 0.95,
+        psi_m = 0.0149, m_max = 0.95, w_weakening = 1250,
     )
     FCA.Components.begin_controller!(
         code,

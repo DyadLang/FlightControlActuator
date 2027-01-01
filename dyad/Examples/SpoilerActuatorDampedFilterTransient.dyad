@@ -10,7 +10,7 @@ analysis SpoilerActuatorDampedFilterTransient
   "Resistance added in series to damp the filter"
   parameter R_damping::Resistance = 0.12
   "Capacitance of the damping branch"
-  parameter C_branch::Capacitance = 150e-6
+  parameter C_branch::Capacitance = 100e-6
   "Resistance of the damping branch"
   parameter R_branch::Resistance = 1.5
   model = SpoilerActuatorDampedFilter(V_bus = V_bus, L_filter = L_filter, C_filter = C_filter, R_damping = R_damping, C_branch = C_branch, R_branch = R_branch)

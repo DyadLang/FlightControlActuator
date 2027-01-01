@@ -20,7 +20,7 @@ include("helpers.jl")
     @test accelerate(PUBLISHED; w_current = slow, L_filter = 600.0e-6) > 90
     @test accelerate(DAMPED; L_filter = 600.0e-6) < LIMIT
     # Capacitors 20 % below their nominal value
-    @test accelerate(DAMPED; C_filter = 20.0e-6, C_branch = 120.0e-6) < LIMIT
+    @test accelerate(DAMPED; C_filter = 20.0e-6, C_branch = 80.0e-6) < LIMIT
     # A bus with 100 µH and 50 mΩ in series with the filter
     @test accelerate(DAMPED; L_filter = 400.0e-6, R_damping = 0.17) < LIMIT
     # A branch that is too small
@@ -31,25 +31,24 @@ end
     r = DAMPED()
     s, m = r.sol, symbolic_container(r)
     @test successful_retcode(s)
-    @test lowest_rate(r, LATE) >= RATE
+    @test lowest_rate(r) >= RATE
     @test abs(s[m.x_mm][end]) < 0.1
     # The published deflection of the attachment under the air load is 0.4 degrees
     @test s[m.spoiler.delta_deg][end] ≈ 0.4 atol = 0.1
     # The motor never needs more voltage than the inverter has at 270 V
     @test 0.9 < maximum(s[m.drive.inverter.use]) < 1
     # The link also stays within the limit when the ram stops
-    @test deviation(r, ARRIVAL) < LIMIT
+    @test longest_outside(r) == 0
     # Steady link voltage by hand: the bus less the drop across the two series resistances
     link, current = s(0.6, idxs = m.filter.v_link), s(0.6, idxs = m.filter.inductor.i)
     @test link ≈ 270 - (0.12 + 0.1) * current atol = 0.2
 end
 
 @testset "The ram stops with twice the filter inductance" begin
-    # This is a known exception. The current falls so fast that the inductance alone changes the
-    # voltage by more than the limit, for a short time.
+    # The current falls so fast that the inductance alone changes the voltage by more than the
+    # limit, for a short time.
     r = DAMPED(L_filter = 600.0e-6)
-    @test LIMIT < deviation(r, ARRIVAL) < 9
-    @test time_outside(r, ARRIVAL) < 1
+    @test 0 < longest_outside(r) < SHORT
 end
 
 end

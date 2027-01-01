@@ -16,8 +16,10 @@ Config actuator_controller_config(void) {
         .speed_pi_initialization_x0 = 0.0,
         .speed_pi_wp = 1.0,
         .v_max = 0.05766,
+        .voltage_filter_V0 = 270.0,
         .w_pos = 40.6,
         .w_speed = 628.3185307179587,
+        .w_weakening = 1250.0,
         .weakening_k_v = 0.98,
     };
     return config;
@@ -39,6 +41,7 @@ void actuator_controller_configure(Config *config, const double *settings) {
     config->Ls = settings[9];
     config->psi_m = settings[10];
     config->m_max = settings[11];
+    config->w_weakening = settings[12];
 }
 
 size_t actuator_controller_config_size(void) { return sizeof(Config); }

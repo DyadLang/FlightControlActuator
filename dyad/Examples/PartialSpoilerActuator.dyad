@@ -9,7 +9,7 @@ partial component PartialSpoilerActuator
   bus = FlightControlActuatorDemo.Components.AircraftSupply(V_nominal = V_bus, V_drop = V_drop, t_sag = t_sag) {^bus}
   ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
   command = FlightControlActuatorDemo.Components.StrokeCommand(x_start = x_start, stroke = x_end - x_start, rate = (x_end - x_start) / t_command, t_accel = 1e-3, t_start = t_start) {^command}
-  controller = FlightControlActuatorDemo.Components.DigitalOuterController(generated_c = generated_c, field_weakening = field_weakening, w_pos = w_pos, w_speed = w_speed, v_max = v_limit, i_max = i_limit, k_screw = ratio, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m * flux_assumed, m_max = m_max) {^controller}
+  controller = FlightControlActuatorDemo.Components.DigitalOuterController(generated_c = generated_c, field_weakening = field_weakening, w_weakening = w_weakening, w_pos = w_pos, w_speed = w_speed, v_max = v_limit, i_max = i_limit, k_screw = ratio, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m * flux_assumed, m_max = m_max) {^controller}
   drive = FlightControlActuatorDemo.Components.MotorDrive(w_bw = w_current, w_filter = w_voltage, V0 = V_bus, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m * (1 + flux_error), psi_m_control = psi_m * flux_assumed, J = J_motor, m_max = m_max) {^drive}
   housing = RotationalComponents.Components.Fixed() {^housing}
   screw = FlightControlActuatorDemo.Components.ScrewActuator(ratio = ratio, d_bearing = d_bearing, c_screw = c_screw, m_ram = m_ram, d_ram = d_ram, s0 = x_start) {^screw}
@@ -25,6 +25,8 @@ partial component PartialSpoilerActuator
   parameter t_sag::Time = 0.35
   "Turns field weakening on"
   parameter field_weakening::Boolean = false
+  "Bandwidth of the filter on the link voltage that field weakening uses"
+  parameter w_weakening::AngularVelocity = 1250
   "Current-loop bandwidth, a tenth of the 20 kHz switching frequency"
   parameter w_current::AngularVelocity = 2 * pi * 2000
   "Bandwidth of the filter on the measured link voltage. The default is no filter"

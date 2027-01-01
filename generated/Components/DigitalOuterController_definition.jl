@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   DigitalOuterController(; name, generated_c, Ts, field_weakening, w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m, m_max, __overrides)
+   DigitalOuterController(; name, generated_c, Ts, field_weakening, w_weakening, w_pos, w_speed, v_max, i_max, k_screw, J_total, p, Rs, Ls, psi_m, m_max, __overrides)
 
 Runs the outer controller as it runs on the actuator, with clock, samplers and holds.
 
@@ -19,6 +19,7 @@ C, and a hold on each output.
 | `generated_c`         | Runs the C generated from `OuterController` instead of the Dyad blocks                         | --  |   false |
 | `Ts`         | Sample period                         | --  |   5e-4 |
 | `field_weakening`         | Turns field weakening on                         | --  |   false |
+| `w_weakening`         | Bandwidth of the filter on the link voltage that field weakening uses                         | rad/s  |   1250 |
 | `w_pos`         | Position-loop bandwidth                         | rad/s  |   40.6 |
 | `w_speed`         | Speed-loop bandwidth                         | rad/s  |   2 * pi * 100 |
 | `v_max`         | Ram speed limit                         | m/s  |   0.05766 |
@@ -40,7 +41,7 @@ C, and a hold on each output.
  * `i_d_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `i_q_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function DigitalOuterController(; name = nothing, var"generated_c"=false, var"Ts"=0.0005, var"field_weakening"=false, var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_max"=0.05766, var"i_max"=22.29, var"k_screw"=Float64(30872), var"J_total"=0.00002774, var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"psi_m"=0.0149, var"m_max"=0.95, __overrides = Dict{String, Any}())
+@component function DigitalOuterController(; name = nothing, var"generated_c"=false, var"Ts"=0.0005, var"field_weakening"=false, var"w_weakening"=Float64(1250), var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_max"=0.05766, var"i_max"=22.29, var"k_screw"=Float64(30872), var"J_total"=0.00002774, var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"psi_m"=0.0149, var"m_max"=0.95, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -62,6 +63,7 @@ C, and a hold on each output.
   haskey(__overrides, "generated_c") && (generated_c = pop!(__overrides, "generated_c"))
   haskey(__overrides, "Ts") && (Ts = pop!(__overrides, "Ts"))
   haskey(__overrides, "field_weakening") && (field_weakening = pop!(__overrides, "field_weakening"))
+  haskey(__overrides, "w_weakening") && (w_weakening = pop!(__overrides, "w_weakening"))
   haskey(__overrides, "w_pos") && (w_pos = pop!(__overrides, "w_pos"))
   haskey(__overrides, "w_speed") && (w_speed = pop!(__overrides, "w_speed"))
   haskey(__overrides, "v_max") && (v_max = pop!(__overrides, "v_max"))
@@ -90,6 +92,9 @@ C, and a hold on each output.
   __local__field_weakening = field_weakening
   append!(__params, @parameters (field_weakening::Bool), [description = "Turns field weakening on"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, field_weakening, __local__field_weakening)
+  __local__w_weakening = w_weakening
+  append!(__params, @parameters (w_weakening::Real), [description = "Bandwidth of the filter on the link voltage that field weakening uses"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, w_weakening, __local__w_weakening)
   __local__w_pos = w_pos
   append!(__params, @parameters (w_pos::Real), [description = "Position-loop bandwidth"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, w_pos, __local__w_pos)
@@ -160,12 +165,12 @@ C, and a hold on each output.
   # Subcomponent core of type FlightControlActuatorDemo.Components.OuterController
   __sub_core_overrides = __pop_subcomponent_overrides!(__overrides, "core")
   if !generated_c
-    push!(__systems, @named core = FlightControlActuatorDemo.Components.OuterController(; field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_core_overrides))
+    push!(__systems, @named core = FlightControlActuatorDemo.Components.OuterController(; field_weakening=field_weakening, w_weakening=w_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __overrides = __sub_core_overrides))
   end
   # Subcomponent c_core of type FlightControlActuatorDemo.Components.GeneratedOuterController
   __sub_c_core_overrides = __pop_subcomponent_overrides!(__overrides, "c_core")
   if generated_c
-    push!(__systems, @named c_core = FlightControlActuatorDemo.Components.GeneratedOuterController(; Ts=Ts, field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __symbol_overrides(__sub_c_core_overrides)...))
+    push!(__systems, @named c_core = FlightControlActuatorDemo.Components.GeneratedOuterController(; Ts=Ts, field_weakening=field_weakening, w_weakening=w_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_max, i_max=i_max, k_screw=k_screw, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m, m_max=m_max, __symbol_overrides(__sub_c_core_overrides)...))
   end
   # Subcomponent hold_d of type DiscreteComponents.ZeroOrderHold
   __sub_hold_d_overrides = __pop_subcomponent_overrides!(__overrides, "hold_d")

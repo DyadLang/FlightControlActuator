@@ -15,6 +15,16 @@ double f3;
 double f4;
 int64_t f5;
 } Tuple_f64_f64_f64_f64_i64;
+typedef struct {
+uint64_t elements[256];
+} NTuple256_u64;
+typedef struct {
+double f1;
+int64_t f2;
+} Tuple_f64_i64;
+typedef struct {
+double elements[1];
+} NTuple1_f64;
 
 /* mutable struct SynchToolkit.SynchRuntime.Config */
 struct Config {
@@ -31,8 +41,10 @@ double speed_pi_Ni;
 double speed_pi_initialization_x0;
 double speed_pi_wp;
 double v_max;
+double voltage_filter_V0;
 double w_pos;
 double w_speed;
+double w_weakening;
 double weakening_k_v;
 };
 
@@ -46,9 +58,11 @@ bool has_i_q_ref;
 } actuator_controller_out;
 
 typedef struct {
-bool first_tick_5;
-bool first_tick_6;
+bool first_tick_7;
+bool first_tick_8;
+bool first_tick_9;
 double speed_pi_I_u28_t_u29;
+double voltage_filter_v_f_u28_t_u29;
 double speed_pi_eI_u28_t_u29;
 } actuator_controller_mem;
 

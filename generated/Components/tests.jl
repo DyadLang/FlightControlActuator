@@ -35,4 +35,5 @@ include("ScrewActuator_test.jl")
 include("SpoilerAirLoad_test.jl")
 include("SpoilerSurface_test.jl")
 include("StrokeCommand_test.jl")
+include("VoltageFilter_test.jl")
 end

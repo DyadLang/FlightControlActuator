@@ -28,6 +28,7 @@ const CONTROLLER_SETTINGS = (
     :Ls,
     :psi_m,
     :m_max,
+    :w_weakening,
 )
 
 # The compiled node lives in a newer world than this code
@@ -254,6 +255,7 @@ function GeneratedOuterController(;
         Ls,
         psi_m,
         m_max,
+        w_weakening,
     )
     Ts ≈ CONTROLLER_PERIOD || error(
         "The C in c/ was generated for a period of $CONTROLLER_PERIOD s, not $Ts s. " *
@@ -278,6 +280,7 @@ function GeneratedOuterController(;
         Ls,
         psi_m,
         m_max,
+        w_weakening,
     ]
     @parameters settings[1:length(CONTROLLER_SETTINGS)] = values
     @parameters (session::ControllerSession) = ControllerSession() [tunable = false]

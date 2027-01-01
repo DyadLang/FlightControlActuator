@@ -5,6 +5,8 @@ analysis SpoilerActuatorSagTransient
   parameter V_drop::Voltage = 70
   "Turns field weakening on"
   parameter field_weakening::Boolean = true
+  "Bandwidth of the filter on the link voltage that field weakening uses"
+  parameter w_weakening::AngularVelocity = 1250
   "Motor flux above its nominal value, as a fraction"
   parameter flux_error::Real = 0
   "Magnet flux that the controllers assume, relative to nominal"
@@ -16,9 +18,9 @@ analysis SpoilerActuatorSagTransient
   "Filter capacitance"
   parameter C_filter::Capacitance = 25e-6
   "Capacitance of the damping branch"
-  parameter C_branch::Capacitance = 150e-6
+  parameter C_branch::Capacitance = 100e-6
   "Resistance of the damping branch"
   parameter R_branch::Resistance = 1.5
-  model = SpoilerActuatorSag(V_drop = V_drop, field_weakening = field_weakening, flux_error = flux_error, flux_assumed = flux_assumed, p = p, L_filter = L_filter, C_filter = C_filter, C_branch = C_branch, R_branch = R_branch)
+  model = SpoilerActuatorSag(V_drop = V_drop, field_weakening = field_weakening, w_weakening = w_weakening, flux_error = flux_error, flux_assumed = flux_assumed, p = p, L_filter = L_filter, C_filter = C_filter, C_branch = C_branch, R_branch = R_branch)
 relations
 end

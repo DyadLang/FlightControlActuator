@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   SpoilerActuator(; name, generated_c, V_bus, V_drop, t_sag, field_weakening, w_current, w_voltage, p, Rs, Ls, k_e, flux_error, flux_assumed, m_max, i_limit, J_motor, d_bearing, ratio, c_screw, m_ram, d_ram, r_horn, c_attach, J_panel, d_hinge, F_closed, F_knee, F_open, w_pos, w_speed, v_limit, x_start, x_end, t_command, t_start, L_filter, C_filter, R_damping, __overrides)
+   SpoilerActuator(; name, generated_c, V_bus, V_drop, t_sag, field_weakening, w_weakening, w_current, w_voltage, p, Rs, Ls, k_e, flux_error, flux_assumed, m_max, i_limit, J_motor, d_bearing, ratio, c_screw, m_ram, d_ram, r_horn, c_attach, J_panel, d_hinge, F_closed, F_knee, F_open, w_pos, w_speed, v_limit, x_start, x_end, t_command, t_start, L_filter, C_filter, R_damping, __overrides)
 
 Closes an inboard spoiler against the air load, on a 270 V bus, through the published input filter.
 
@@ -21,6 +21,7 @@ up at its current limit, the drive and the filter oscillate against each other.
 | `V_drop`         | Fall in bus voltage during the sag                         | V  |   0 |
 | `t_sag`         | Start of the sag                         | s  |   0.35 |
 | `field_weakening`         | Turns field weakening on                         | --  |   false |
+| `w_weakening`         | Bandwidth of the filter on the link voltage that field weakening uses                         | rad/s  |   1250 |
 | `w_current`         | Current-loop bandwidth, a tenth of the 20 kHz switching frequency                         | rad/s  |   2 * pi * 2000 |
 | `w_voltage`         | Bandwidth of the filter on the measured link voltage. The default is no filter                         | rad/s  |   1e6 |
 | `p`         | Number of pole pairs. Assumed, because the source gives none                         | --  |   5 |
@@ -64,7 +65,7 @@ up at its current limit, the drive and the filter oscillate against each other.
 | `link_deviation`         | Link voltage above or below the bus. It has to stay within 6 V, apart from short transients                         | V  |
 | `P_drive`         | Power drawn by the drive                         | W  |
 """
-@component function SpoilerActuator(; name = nothing, var"generated_c"=false, var"V_bus"=Float64(270), var"V_drop"=Float64(0), var"t_sag"=0.35, var"field_weakening"=false, var"w_current"=2 * pi * 2000, var"w_voltage"=Float64(1000000.0), var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"k_e"=0.129, var"flux_error"=Float64(0), var"flux_assumed"=Float64(1), var"m_max"=0.95, var"i_limit"=22.29, var"J_motor"=0.00002746, var"d_bearing"=0.00003531, var"ratio"=Float64(30872), var"c_screw"=Float64(157600000.0), var"m_ram"=0.951, var"d_ram"=Float64(2627), var"r_horn"=0.12446, var"c_attach"=Float64(58380000.0), var"J_panel"=4.09, var"d_hinge"=192.3, var"F_closed"=Float64(43300.0), var"F_knee"=Float64(16500.0), var"F_open"=Float64(6250.0), var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_limit"=0.05766, var"x_start"=0.0381, var"x_end"=Float64(0), var"t_command"=0.05, var"t_start"=0.05, var"L_filter"=0.0003, var"C_filter"=0.000025, var"R_damping"=0.12, __overrides = Dict{String, Any}())
+@component function SpoilerActuator(; name = nothing, var"generated_c"=false, var"V_bus"=Float64(270), var"V_drop"=Float64(0), var"t_sag"=0.35, var"field_weakening"=false, var"w_weakening"=Float64(1250), var"w_current"=2 * pi * 2000, var"w_voltage"=Float64(1000000.0), var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"k_e"=0.129, var"flux_error"=Float64(0), var"flux_assumed"=Float64(1), var"m_max"=0.95, var"i_limit"=22.29, var"J_motor"=0.00002746, var"d_bearing"=0.00003531, var"ratio"=Float64(30872), var"c_screw"=Float64(157600000.0), var"m_ram"=0.951, var"d_ram"=Float64(2627), var"r_horn"=0.12446, var"c_attach"=Float64(58380000.0), var"J_panel"=4.09, var"d_hinge"=192.3, var"F_closed"=Float64(43300.0), var"F_knee"=Float64(16500.0), var"F_open"=Float64(6250.0), var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_limit"=0.05766, var"x_start"=0.0381, var"x_end"=Float64(0), var"t_command"=0.05, var"t_start"=0.05, var"L_filter"=0.0003, var"C_filter"=0.000025, var"R_damping"=0.12, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -88,6 +89,7 @@ up at its current limit, the drive and the filter oscillate against each other.
   haskey(__overrides, "V_drop") && (V_drop = pop!(__overrides, "V_drop"))
   haskey(__overrides, "t_sag") && (t_sag = pop!(__overrides, "t_sag"))
   haskey(__overrides, "field_weakening") && (field_weakening = pop!(__overrides, "field_weakening"))
+  haskey(__overrides, "w_weakening") && (w_weakening = pop!(__overrides, "w_weakening"))
   haskey(__overrides, "w_current") && (w_current = pop!(__overrides, "w_current"))
   haskey(__overrides, "w_voltage") && (w_voltage = pop!(__overrides, "w_voltage"))
   haskey(__overrides, "p") && (p = pop!(__overrides, "p"))
@@ -149,6 +151,9 @@ up at its current limit, the drive and the filter oscillate against each other.
   __local__field_weakening = field_weakening
   append!(__params, @parameters (field_weakening::Bool), [description = "Turns field weakening on"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, field_weakening, __local__field_weakening)
+  __local__w_weakening = w_weakening
+  append!(__params, @parameters (w_weakening::Real), [description = "Bandwidth of the filter on the link voltage that field weakening uses"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, w_weakening, __local__w_weakening)
   __local__w_current = w_current
   append!(__params, @parameters (w_current::Real), [description = "Current-loop bandwidth, a tenth of the 20 kHz switching frequency"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, w_current, __local__w_current)
@@ -290,7 +295,7 @@ up at its current limit, the drive and the filter oscillate against each other.
   push!(__systems, @named command = FlightControlActuatorDemo.Components.StrokeCommand(; x_start=x_start, stroke=x_end - x_start, rate=(x_end - x_start) / t_command, t_accel=0.001, t_start=t_start, __overrides = __sub_command_overrides))
   # Subcomponent controller of type FlightControlActuatorDemo.Components.DigitalOuterController
   __sub_controller_overrides = __pop_subcomponent_overrides!(__overrides, "controller")
-  push!(__systems, @named controller = FlightControlActuatorDemo.Components.DigitalOuterController(; generated_c=generated_c, field_weakening=field_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_limit, i_max=i_limit, k_screw=ratio, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m * flux_assumed, m_max=m_max, __overrides = __sub_controller_overrides))
+  push!(__systems, @named controller = FlightControlActuatorDemo.Components.DigitalOuterController(; generated_c=generated_c, field_weakening=field_weakening, w_weakening=w_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_limit, i_max=i_limit, k_screw=ratio, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m * flux_assumed, m_max=m_max, __overrides = __sub_controller_overrides))
   # Subcomponent drive of type FlightControlActuatorDemo.Components.MotorDrive
   __sub_drive_overrides = __pop_subcomponent_overrides!(__overrides, "drive")
   push!(__systems, @named drive = FlightControlActuatorDemo.Components.MotorDrive(; w_bw=w_current, w_filter=w_voltage, V0=V_bus, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m * (1 + flux_error), psi_m_control=psi_m * flux_assumed, J=J_motor, m_max=m_max, __overrides = __sub_drive_overrides))

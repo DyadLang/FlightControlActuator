@@ -4,7 +4,8 @@ Controls position and speed, and sets the current references, on one clock.
 - **Position:** proportional, limited to `v_max`.
 - **Speed:** PI on motor speed. Its output is the q-axis current, limited to `i_max`.
 - **Field weakening:** `FieldWeakeningReference` adds the negative d-axis current that keeps
-  the motor inside the available voltage. `field_weakening` turns it on.
+  the motor inside the available voltage. `field_weakening` turns it on. It reads the link voltage
+  through a filter.
 
 This component has no continuous-time parts, so it can be exported as C.
 """
@@ -23,9 +24,12 @@ component OuterController@[input clk extends Discrete]
   i_q_ref = RealOutput@[clk]() {^i_q_ref}
   position_loop = PositionLoop(w_pos = w_pos, v_max = v_max, k_screw = k_screw) {^position_loop}
   speed_pi = DiscreteComponents.DiscretePIDParallel(with_D = false, kp = kp, ki = ki, y_max = i_max) {^speed_pi}
+  voltage_filter = VoltageFilter(w_filter = w_weakening) {^voltage_filter}
   weakening = ElectricDriveDemoComponents.Components.FieldWeakeningReference(enable = field_weakening, i_max = i_max, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) {^weakening}
   "Turns field weakening on"
   parameter field_weakening::Boolean = false
+  "Bandwidth of the filter on the link voltage that field weakening uses"
+  parameter w_weakening::AngularVelocity = 1250
   "Position-loop bandwidth"
   parameter w_pos::AngularVelocity = 40.6
   "Speed-loop bandwidth"
@@ -53,14 +57,15 @@ component OuterController@[input clk extends Discrete]
   "Speed-loop integral gain, for a zero at a quarter of the bandwidth"
   final parameter ki::Real = kp * w_speed / 4
 relations
-  connect(x_ref, position_loop.x_ref) {^id10}
-  connect(x, position_loop.x) {^id11}
-  connect(position_loop.w_ref, speed_pi.u_s) {^id12}
-  connect(w, speed_pi.u_m, weakening.w) {^id13}
-  connect(speed_pi.y, weakening.i_q_in) {^id14}
-  connect(v_dc, weakening.v_dc) {^id15}
-  connect(weakening.i_d_ref, i_d_ref) {^id16}
-  connect(weakening.i_q_ref, i_q_ref) {^id17}
+  connect(x_ref, position_loop.x_ref) {^id11}
+  connect(x, position_loop.x) {^id12}
+  connect(position_loop.w_ref, speed_pi.u_s) {^id13}
+  connect(w, speed_pi.u_m, weakening.w) {^id14}
+  connect(speed_pi.y, weakening.i_q_in) {^id15}
+  connect(v_dc, voltage_filter.u) {^id16}
+  connect(voltage_filter.y, weakening.v_dc) {^id17}
+  connect(weakening.i_d_ref, i_d_ref) {^id18}
+  connect(weakening.i_q_ref, i_q_ref) {^id19}
 metadata {
   "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/OuterController.svg"}},
   "_links": {
@@ -68,7 +73,7 @@ metadata {
       "Dyad": {
         "placement": {
           "icon": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0},
-          "diagram": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0}
+          "diagram": {"iconName": "input", "x1": -100, "y1": 160, "x2": 0, "y2": 260, "rot": 0}
         }
       }
     },
@@ -76,7 +81,7 @@ metadata {
       "Dyad": {
         "placement": {
           "icon": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0},
-          "diagram": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0}
+          "diagram": {"iconName": "input", "x1": -100, "y1": 280, "x2": 0, "y2": 380, "rot": 0}
         }
       }
     },
@@ -84,7 +89,7 @@ metadata {
       "Dyad": {
         "placement": {
           "icon": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0},
-          "diagram": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0}
+          "diagram": {"iconName": "input", "x1": -100, "y1": 420, "x2": 0, "y2": 520, "rot": 0}
         }
       }
     },
@@ -92,7 +97,7 @@ metadata {
       "Dyad": {
         "placement": {
           "icon": {"iconName": "input", "x1": -100, "y1": 783, "x2": 0, "y2": 883, "rot": 0},
-          "diagram": {"iconName": "input", "x1": -100, "y1": 783, "x2": 0, "y2": 883, "rot": 0}
+          "diagram": {"iconName": "input", "x1": -100, "y1": 570, "x2": 0, "y2": 670, "rot": 0}
         }
       }
     },
@@ -100,7 +105,7 @@ metadata {
       "Dyad": {
         "placement": {
           "icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0},
-          "diagram": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0}
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 240, "x2": 1100, "y2": 340, "rot": 0}
         }
       }
     },
@@ -108,81 +113,84 @@ metadata {
       "Dyad": {
         "placement": {
           "icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0},
-          "diagram": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0}
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 400, "x2": 1100, "y2": 500, "rot": 0}
         }
       }
     },
     "position_loop": {
       "Dyad": {
         "placement": {
-          "diagram": {"iconName": "default", "x1": 130, "y1": 253, "x2": 290, "y2": 413, "rot": 0}
+          "diagram": {"iconName": "default", "x1": 130, "y1": 170, "x2": 290, "y2": 330, "rot": 0}
         }
       }
     },
     "speed_pi": {
       "Dyad": {
         "placement": {
-          "diagram": {"iconName": "default", "x1": 400, "y1": 250, "x2": 560, "y2": 410, "rot": 0}
+          "diagram": {"iconName": "default", "x1": 400, "y1": 170, "x2": 560, "y2": 330, "rot": 0}
+        }
+      }
+    },
+    "voltage_filter": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 420, "y1": 550, "x2": 560, "y2": 690, "rot": 0}
         }
       }
     },
     "weakening": {
       "Dyad": {
         "placement": {
-          "diagram": {"iconName": "default", "x1": 680, "y1": 380, "x2": 880, "y2": 580, "rot": 0}
+          "diagram": {"iconName": "default", "x1": 680, "y1": 270, "x2": 880, "y2": 470, "rot": 0}
         }
       }
     },
-    "id10": {
-      "Dyad": {
-        "edges": [{"S": 1, "M": [{"x": 70, "y": 166}, {"x": 70, "y": 293}], "E": 2}],
-        "renderStyle": "standard"
-      }
-    },
-    "id11": {
-      "Dyad": {
-        "edges": [{"S": 1, "M": [{"x": 70, "y": 500}, {"x": 70, "y": 373}], "E": 2}],
-        "renderStyle": "standard"
-      }
-    },
+    "id11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
     "id12": {
       "Dyad": {
-        "edges": [{"S": 1, "M": [{"x": 345, "y": 333}, {"x": 345, "y": 290}], "E": 2}],
+        "edges": [{"S": 1, "M": [{"x": 70, "y": 330}, {"x": 70, "y": 290}], "E": 2}],
         "renderStyle": "standard"
       }
     },
     "id13": {
       "Dyad": {
-        "edges": [
-          {"S": 1, "M": [], "E": -1},
-          {"S": -1, "M": [{"x": 345, "y": 370}], "E": 2},
-          {"S": -1, "M": [{"x": 600, "y": 666}, {"x": 600, "y": 480}], "E": 3}
-        ],
-        "junctions": [{"x": 345, "y": 666}],
+        "edges": [{"S": 1, "M": [{"x": 345, "y": 250}, {"x": 345, "y": 206.5}], "E": 2}],
         "renderStyle": "standard"
       }
     },
     "id14": {
       "Dyad": {
-        "edges": [{"S": 1, "M": [{"x": 620, "y": 330}, {"x": 620, "y": 430}], "E": 2}],
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [{"x": 345, "y": 289}], "E": 2},
+          {"S": -1, "M": [{"x": 600, "y": 470}, {"x": 600, "y": 370}], "E": 3}
+        ],
+        "junctions": [{"x": 345, "y": 470}],
         "renderStyle": "standard"
       }
     },
     "id15": {
       "Dyad": {
-        "edges": [{"S": 1, "M": [{"x": 640, "y": 833}, {"x": 640, "y": 530}], "E": 2}],
+        "edges": [{"S": 1, "M": [{"x": 620, "y": 250}, {"x": 620, "y": 320}], "E": 2}],
         "renderStyle": "standard"
       }
     },
-    "id16": {
-      "Dyad": {
-        "edges": [{"S": 1, "M": [{"x": 940, "y": 447}, {"x": 940, "y": 333}], "E": 2}],
-        "renderStyle": "standard"
-      }
-    },
+    "id16": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
     "id17": {
       "Dyad": {
-        "edges": [{"S": 1, "M": [{"x": 940, "y": 513}, {"x": 940, "y": 666}], "E": 2}],
+        "edges": [{"S": 1, "M": [{"x": 640, "y": 620}, {"x": 640, "y": 420}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id18": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 940, "y": 337}, {"x": 940, "y": 290}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id19": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 940, "y": 403}, {"x": 940, "y": 450}], "E": 2}],
         "renderStyle": "standard"
       }
     }

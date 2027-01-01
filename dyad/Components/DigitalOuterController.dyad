@@ -22,8 +22,8 @@ component DigitalOuterController
   sample_x = DiscreteComponents.Sampler() {^sample_x}
   sample_w = DiscreteComponents.Sampler() {^sample_w}
   sample_v_dc = DiscreteComponents.Sampler() {^sample_v_dc}
-  core = OuterController(field_weakening = field_weakening, w_pos = w_pos, w_speed = w_speed, v_max = v_max, i_max = i_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) if !generated_c {^core}
-  c_core = GeneratedOuterController(final Ts = Ts, field_weakening = field_weakening, w_pos = w_pos, w_speed = w_speed, v_max = v_max, i_max = i_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) if generated_c {^c_core}
+  core = OuterController(field_weakening = field_weakening, w_weakening = w_weakening, w_pos = w_pos, w_speed = w_speed, v_max = v_max, i_max = i_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) if !generated_c {^core}
+  c_core = GeneratedOuterController(final Ts = Ts, field_weakening = field_weakening, w_weakening = w_weakening, w_pos = w_pos, w_speed = w_speed, v_max = v_max, i_max = i_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) if generated_c {^c_core}
   hold_d = DiscreteComponents.ZeroOrderHold() {^hold_d}
   hold_q = DiscreteComponents.ZeroOrderHold() {^hold_q}
   "Runs the C generated from `OuterController` instead of the Dyad blocks"
@@ -32,6 +32,8 @@ component DigitalOuterController
   structural parameter Ts::Real = 5e-4
   "Turns field weakening on"
   parameter field_weakening::Boolean = false
+  "Bandwidth of the filter on the link voltage that field weakening uses"
+  parameter w_weakening::AngularVelocity = 1250
   "Position-loop bandwidth"
   parameter w_pos::AngularVelocity = 40.6
   "Speed-loop bandwidth"

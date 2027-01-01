@@ -1,15 +1,15 @@
 # FlightControlActuatorDemo
 
-<!-- story:start sources=f45ea7bed823 body=145ac05d5cd5 - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=958c1c65242c body=e5502b14282e - generated from deck/deck.json; edit that and build the deck again -->
 **Supply Stability Analysis of an Electric Spoiler Actuator.** System simulation of the 270 V supply, input filter, motor drive, ball screw and spoiler.
 
 ## Problem
 
 A spoiler is a panel on the top of an aircraft wing. An electric motor turns a screw that opens and closes the panel. The spoiler helps to control roll and to decrease lift.
 
-The motor drive takes constant power. When its input voltage (the link voltage) decreases, its current increases. The filter between the aircraft supply (the bus) and the drive then oscillates more.
+The motor drive takes constant power. When its input voltage (the link voltage) decreases, its current increases. This decreases the damping of the filter between the aircraft supply (the bus) and the drive.
 
-**Requirement:** Apart from short transients, the link voltage must stay within 6 V of the bus, also with twice the filter inductance. In a sag to 200 V, the ram must move at 55 mm/s or more.
+**Requirement:** Apart from transients below 10 ms, the link voltage must stay within 6 V of the bus, also with twice the filter inductance. In a sag to 200 V, the ram must move at 55 mm/s or more.
 
 ## Model
 
@@ -19,19 +19,19 @@ Bus, input filter, motor drive, ball screw and spoiler, with published parameter
 
 ## Result
 
-**A 150 µF damping branch keeps the link voltage of the spoiler actuator stable.**
+**A damping branch and a voltage filter keep the link voltage stable.**
 
 ![Link voltage against time](media/readme-result.svg)
 
 | Result | Value |
 |---|---|
-| Largest deviation with the damping branch, compared with 105 V with the published filter | 4.5 V |
-| Largest deviation with twice the filter inductance | 5.5 V |
-| Lowest ram rate at 200 V with field weakening, compared with 45 mm/s without it | 56 mm/s |
+| Largest deviation during the acceleration, with twice the filter inductance. Published filter: 173 V | 5.8 V |
+| Largest deviation late in the sag, with twice the filter inductance | 2.9 V |
+| Lowest ram rate in the sag. Without field weakening: 44 mm/s | 55 mm/s |
 
-The deviation is more than 6 V for up to 2.05 ms when the bus voltage falls or the ram stops. The branch needs six times the original filter capacitance. In the sag, field weakening restores the rate, but the motor copper loss increases from 35 W to 183 W. This rate assumes five pole pairs. The model does not include switching ripple or temperature.
+Short transients reach 19 V from the bus for 2.8 ms. The damping branch of 100 µF has four times the original capacitance of the spoiler actuator. In the sag, the motor copper loss increases from 42 W to 183 W. The rate assumes five pole pairs. With four, the rate is 52 mm/s. The model does not include switching ripple or temperature.
 
-**Limits:** We did not adjust parameters. The simulated oscillation is larger. The laboratory test has a much lower frequency than the actuator. No measured data for the link voltage of the actuator.
+**Limits:** The filter mainly sets the frequency of the test. The simulated amplitude is larger. Two tests with a stabilizing control do not agree. No measured data for the link voltage of the actuator.
 
 **Technical notes:** [`docs/notes.md`](docs/notes.md) discusses the model, the decisions behind it and what we learned.
 <!-- story:end -->
@@ -43,16 +43,28 @@ the libraries from the JuliaHub package server.
 
 ```julia
 using FlightControlActuatorDemo.Examples
-SpoilerActuatorTransient()                            # the published filter at 270 V
-SpoilerActuatorTransient(R_damping = 0.65)            # more resistance in series
-SpoilerActuatorTransient(w_voltage = 600)             # a filter on the measured link voltage
-SpoilerActuatorDampedFilterTransient()                # the damping branch
-SpoilerActuatorSagTransient()                         # the recommended design in a sag to 200 V
-SpoilerActuatorSagTransient(L_filter = 600e-6)        # twice the filter inductance
-SpoilerActuatorSagTransient(field_weakening = false)  # without field weakening
-SpoilerActuatorGeneratedCTransient()                  # the controller as generated C
-PublishedActuatorTransient()                          # the published simulation
-DriveTestRigTransient()                               # the published laboratory test
+# The published filter at 270 V
+SpoilerActuatorTransient()
+# More resistance in series
+SpoilerActuatorTransient(R_damping = 0.65)
+# A slow voltage measurement in the drive
+SpoilerActuatorTransient(w_voltage = 600)
+# The damping branch
+SpoilerActuatorDampedFilterTransient()
+# The recommended design in a sag to 200 V
+SpoilerActuatorSagTransient()
+# Without field weakening
+SpoilerActuatorSagTransient(field_weakening = false, flux_assumed = 1.0, stop = 1.0)
+# A smaller branch, twice the inductance
+SpoilerActuatorSagTransient(L_filter = 600e-6, C_branch = 75e-6)
+# The same, without the voltage filter
+SpoilerActuatorSagTransient(L_filter = 600e-6, C_branch = 75e-6, w_weakening = 1e6)
+# The controller as generated C
+SpoilerActuatorGeneratedCTransient()
+# The published simulation
+PublishedActuatorTransient()
+# The published laboratory test
+DriveTestRigTransient()
 ```
 
 The first run in a session compiles the model and takes a few minutes.

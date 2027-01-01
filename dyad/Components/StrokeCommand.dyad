@@ -9,9 +9,9 @@ component StrokeCommand
   "Position before the move"
   parameter x_start::Length = 0
   "Length of the move"
-  parameter stroke::Length = 0.105
+  parameter stroke::Length
   "Commanded speed"
-  parameter rate::Velocity = 0.1
+  parameter rate::Velocity
   "Start of the move"
   parameter t_start::Time = 0.2
   "Time to reach full speed, and to stop"

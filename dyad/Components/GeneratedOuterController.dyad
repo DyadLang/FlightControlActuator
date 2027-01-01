@@ -22,6 +22,8 @@ external component GeneratedOuterController@[input clk extends Discrete]
   structural parameter Ts::Real = 5e-4
   "Turns field weakening on"
   parameter field_weakening::Boolean = false
+  "Bandwidth of the filter on the link voltage that field weakening uses"
+  parameter w_weakening::AngularVelocity = 1250
   "Position-loop bandwidth"
   parameter w_pos::AngularVelocity = 40.6
   "Speed-loop bandwidth"

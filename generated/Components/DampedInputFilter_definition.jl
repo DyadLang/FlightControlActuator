@@ -24,7 +24,7 @@ branch has no loss and no voltage drop.
 | `R_capacitor`         | Series resistance of the capacitor                         | Ω  |   0.01 |
 | `V0`         | Initial capacitor voltage                         | V  |   270 |
 | `I0`         | Initial inductor current                         | A  |   0 |
-| `C_branch`         | Capacitance of the damping branch                         | F  |   150e-6 |
+| `C_branch`         | Capacitance of the damping branch                         | F  |   100e-6 |
 | `R_branch`         | Resistance of the damping branch                         | Ω  |   1.5 |
 
 ## Connectors
@@ -42,7 +42,7 @@ branch has no loss and no voltage drop.
 | `P_loss`         | Power lost in the filter                         | W  |
 | `P_branch`         | Power lost in the damping branch                         | W  |
 """
-@component function DampedInputFilter(; name = nothing, var"L"=0.0003, var"C"=0.000025, var"R_damping"=0.12, var"R_winding"=0.1, var"R_capacitor"=0.01, var"V0"=Float64(270), var"I0"=Float64(0), var"C_branch"=0.00015, var"R_branch"=1.5, __overrides = Dict{String, Any}())
+@component function DampedInputFilter(; name = nothing, var"L"=0.0003, var"C"=0.000025, var"R_damping"=0.12, var"R_winding"=0.1, var"R_capacitor"=0.01, var"V0"=Float64(270), var"I0"=Float64(0), var"C_branch"=0.0001, var"R_branch"=1.5, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
