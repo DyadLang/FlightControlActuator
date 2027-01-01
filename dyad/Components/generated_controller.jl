@@ -28,7 +28,8 @@ const CONTROLLER_SETTINGS = (
     :Ls,
     :psi_m,
     :m_max,
-    :w_weakening,
+    :w_rise,
+    :w_fall,
 )
 
 # The compiled node lives in a newer world than this code
@@ -93,12 +94,14 @@ function generate_controller_code(dir = CONTROLLER_CODE)
     end
     Config = last(node.input_types.parameters)
     config = _in_node_world(Config, node)
+    # The exporter changes some names, such as `w_fall`
+    c_name = SynchToolkit.SynchJulia.mangle_ident
     fields = [
-        "    .$(SynchToolkit.SynchJulia.mangle_ident(f)) = $(getfield(config, f)),"
+        "    .$(c_name(f)) = $(getfield(config, f)),"
             for f in fieldnames(Config)
     ]
     setters = [
-        "    config->$s = settings[$(i - 1)]$(s === :field_weakening ? " > 0.5" : "");"
+        "    config->$(c_name(s)) = settings[$(i - 1)]$(s === :field_weakening ? " > 0.5" : "");"
             for (i, s) in enumerate(CONTROLLER_SETTINGS)
     ]
     write(
@@ -255,7 +258,8 @@ function GeneratedOuterController(;
         Ls,
         psi_m,
         m_max,
-        w_weakening,
+        w_rise,
+        w_fall,
     )
     Ts ≈ CONTROLLER_PERIOD || error(
         "The C in c/ was generated for a period of $CONTROLLER_PERIOD s, not $Ts s. " *
@@ -280,7 +284,8 @@ function GeneratedOuterController(;
         Ls,
         psi_m,
         m_max,
-        w_weakening,
+        w_rise,
+        w_fall,
     ]
     @parameters settings[1:length(CONTROLLER_SETTINGS)] = values
     @parameters (session::ControllerSession) = ControllerSession() [tunable = false]

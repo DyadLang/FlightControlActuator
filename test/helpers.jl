@@ -8,13 +8,15 @@ const DAMPED = SpoilerActuatorDampedFilterTransient
 const SAG = SpoilerActuatorSagTransient
 # The largest ripple amplitude that MIL-STD-704F allows on a 270 V bus, applied to the link
 const LIMIT = 6.0
-# The lowest rate allowed: 95 % of the published limit of 57.66 mm/s, rounded up
-const RATE = 55.0
+# The lowest rate allowed (mm/s): 95 % of the published limit
+const RATE = 0.95 * 57.66
 const ACCELERATING = (0.05, 0.09)
 const SAG_START = (0.35, 0.45)
 const LATE_START = 0.55
-# No transient of the link may last longer (ms). MIL-STD-704F allows 200 V on the bus for this time
+# No transient of the link may last longer (ms) or go further from the bus (V). In MIL-STD-704F, a
+# normal transient may hold the bus at 200 V for 10 ms, and it may reach 60 V above nominal
 const SHORT = 10.0
+const PEAK = 60.0
 
 """
     deviation(r, window)
@@ -50,6 +52,9 @@ function longest_outside(r)
     end
     return 0.01 * longest
 end
+
+"Check the requirement for the link over the whole run."
+link_ok(r) = longest_outside(r) < SHORT && deviation(r, (0.05, r.sol.t[end])) < PEAK
 
 "Find the lowest closing rate (mm/s), from the acceleration until the ram slows down."
 lowest_rate(r) =

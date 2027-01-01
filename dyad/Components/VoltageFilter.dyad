@@ -2,7 +2,9 @@
 Smooths the measured link voltage before field weakening uses it.
 
 Field weakening sets the motor current from the link voltage, so it can react to an oscillation of
-the input filter and amplify it. This first-order low-pass filter breaks that path.
+the input filter and amplify it. This first-order low-pass filter breaks that path. It has one
+bandwidth for a falling voltage and one for a rising voltage. With a fast `w_fall`, field weakening
+reacts at once when the bus falls. With a slow `w_rise`, it doesn't follow an oscillation.
 """
 component VoltageFilter@[input clk extends Discrete]
   "Measured link voltage"
@@ -11,15 +13,17 @@ component VoltageFilter@[input clk extends Discrete]
   y = RealOutput@[clk]() {^y}
   "Sample period"
   structural parameter Ts::Real = SampleTime()
-  "Bandwidth"
-  parameter w_filter::AngularVelocity
+  "Bandwidth while the voltage rises"
+  parameter w_rise::AngularVelocity
+  "Bandwidth while the voltage falls"
+  parameter w_fall::AngularVelocity
   "Smoothed voltage at the start"
   parameter V0::Voltage = 270
   "Smoothed voltage"
   variable v_f::Voltage
 relations
   initial v_f@(clk-1) = V0
-  v_f@clk = v_f@(clk-1) + (1 - exp(-w_filter * Ts)) * (u - v_f@(clk-1))
+  v_f@clk = v_f@(clk-1) + (1 - exp(-ifelse(u < v_f@(clk-1), w_fall, w_rise) * Ts)) * (u - v_f@(clk-1))
   y = v_f@clk
 metadata {
   "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/VoltageFilter.svg"}},

@@ -5,14 +5,14 @@
 
 
 @doc Markdown.doc"""
-   SpoilerActuatorSag(; name, generated_c, V_bus, V_drop, t_sag, field_weakening, w_weakening, w_current, w_voltage, p, Rs, Ls, k_e, flux_error, flux_assumed, m_max, i_limit, J_motor, d_bearing, ratio, c_screw, m_ram, d_ram, r_horn, c_attach, J_panel, d_hinge, F_closed, F_knee, F_open, w_pos, w_speed, v_limit, x_start, x_end, t_command, t_start, L_filter, C_filter, R_damping, C_branch, R_branch, __overrides)
+   SpoilerActuatorSag(; name, generated_c, V_bus, V_drop, t_sag, field_weakening, w_rise, w_fall, w_current, w_voltage, p, Rs, Ls, k_e, flux_error, flux_assumed, m_max, i_limit, J_motor, d_bearing, ratio, c_screw, m_ram, d_ram, r_horn, c_attach, J_panel, d_hinge, F_closed, F_knee, F_open, w_pos, w_speed, v_limit, x_start, x_end, t_command, t_start, L_filter, C_filter, R_damping, C_branch, R_branch, __overrides)
 
 Closes the spoiler while the bus sags from 270 V to 200 V. This is the recommended design.
 
 It has the damping branch across the link and field weakening in the controller. Field weakening
 reads the link voltage through a filter. Without that filter, it can amplify the oscillation of the
-input filter. The controllers assume 5 % more magnet flux than nominal, so that the rate holds if
-the real flux is higher.
+input filter. The controllers assume 3 % more magnet flux than nominal. This keeps voltage in
+reserve for a motor with more flux.
 
 ## Parameters:
 
@@ -23,7 +23,8 @@ the real flux is higher.
 | `V_drop`         | Fall in bus voltage during the sag                         | V  |   70 |
 | `t_sag`         | Start of the sag                         | s  |   0.35 |
 | `field_weakening`         | Turns field weakening on                         | --  |   true |
-| `w_weakening`         | Bandwidth of the filter on the link voltage that field weakening uses                         | rad/s  |   1250 |
+| `w_rise`         | Bandwidth of the voltage filter of field weakening while the link voltage rises                         | rad/s  |   300 |
+| `w_fall`         | Bandwidth of the voltage filter of field weakening while the link voltage falls                         | rad/s  |   1e6 |
 | `w_current`         | Current-loop bandwidth, a tenth of the 20 kHz switching frequency                         | rad/s  |   2 * pi * 2000 |
 | `w_voltage`         | Bandwidth of the filter on the measured link voltage. The default is no filter                         | rad/s  |   1e6 |
 | `p`         | Number of pole pairs. Assumed, because the source gives none                         | --  |   5 |
@@ -31,7 +32,7 @@ the real flux is higher.
 | `Ls`         | Phase inductance                         | H  |   0.225e-3 |
 | `k_e`         | Back-EMF constant of the published DC equivalent, in V s/rad                         | --  |   0.129 |
 | `flux_error`         | Motor flux above its nominal value, as a fraction                         | --  |   0 |
-| `flux_assumed`         | Flux that both controllers assume, relative to nominal                         | --  |   1.05 |
+| `flux_assumed`         | Flux that both controllers assume, relative to nominal                         | --  |   1.03 |
 | `m_max`         | Usable part of the inverter's linear modulation range                         | --  |   0.95 |
 | `i_limit`         | Limit on the phase current reference, peak                         | A  |   22.29 |
 | `J_motor`         | Rotor inertia                         | kg.m2  |   2.746e-5 |
@@ -69,7 +70,7 @@ the real flux is higher.
 | `link_deviation`         | Link voltage above or below the bus. It has to stay within 6 V, apart from short transients                         | V  |
 | `P_drive`         | Power drawn by the drive                         | W  |
 """
-@component function SpoilerActuatorSag(; name = nothing, var"generated_c"=false, var"V_bus"=Float64(270), var"V_drop"=Float64(70), var"t_sag"=0.35, var"field_weakening"=true, var"w_weakening"=Float64(1250), var"w_current"=2 * pi * 2000, var"w_voltage"=Float64(1000000.0), var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"k_e"=0.129, var"flux_error"=Float64(0), var"flux_assumed"=1.05, var"m_max"=0.95, var"i_limit"=22.29, var"J_motor"=0.00002746, var"d_bearing"=0.00003531, var"ratio"=Float64(30872), var"c_screw"=Float64(157600000.0), var"m_ram"=0.951, var"d_ram"=Float64(2627), var"r_horn"=0.12446, var"c_attach"=Float64(58380000.0), var"J_panel"=4.09, var"d_hinge"=192.3, var"F_closed"=Float64(43300.0), var"F_knee"=Float64(16500.0), var"F_open"=Float64(6250.0), var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_limit"=0.05766, var"x_start"=0.0381, var"x_end"=Float64(0), var"t_command"=0.05, var"t_start"=0.05, var"L_filter"=0.0003, var"C_filter"=0.000025, var"R_damping"=0.12, var"C_branch"=0.0001, var"R_branch"=1.5, __overrides = Dict{String, Any}())
+@component function SpoilerActuatorSag(; name = nothing, var"generated_c"=false, var"V_bus"=Float64(270), var"V_drop"=Float64(70), var"t_sag"=0.35, var"field_weakening"=true, var"w_rise"=Float64(300), var"w_fall"=Float64(1000000.0), var"w_current"=2 * pi * 2000, var"w_voltage"=Float64(1000000.0), var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"k_e"=0.129, var"flux_error"=Float64(0), var"flux_assumed"=1.03, var"m_max"=0.95, var"i_limit"=22.29, var"J_motor"=0.00002746, var"d_bearing"=0.00003531, var"ratio"=Float64(30872), var"c_screw"=Float64(157600000.0), var"m_ram"=0.951, var"d_ram"=Float64(2627), var"r_horn"=0.12446, var"c_attach"=Float64(58380000.0), var"J_panel"=4.09, var"d_hinge"=192.3, var"F_closed"=Float64(43300.0), var"F_knee"=Float64(16500.0), var"F_open"=Float64(6250.0), var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_limit"=0.05766, var"x_start"=0.0381, var"x_end"=Float64(0), var"t_command"=0.05, var"t_start"=0.05, var"L_filter"=0.0003, var"C_filter"=0.000025, var"R_damping"=0.12, var"C_branch"=0.0001, var"R_branch"=1.5, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -93,7 +94,8 @@ the real flux is higher.
   haskey(__overrides, "V_drop") && (V_drop = pop!(__overrides, "V_drop"))
   haskey(__overrides, "t_sag") && (t_sag = pop!(__overrides, "t_sag"))
   haskey(__overrides, "field_weakening") && (field_weakening = pop!(__overrides, "field_weakening"))
-  haskey(__overrides, "w_weakening") && (w_weakening = pop!(__overrides, "w_weakening"))
+  haskey(__overrides, "w_rise") && (w_rise = pop!(__overrides, "w_rise"))
+  haskey(__overrides, "w_fall") && (w_fall = pop!(__overrides, "w_fall"))
   haskey(__overrides, "w_current") && (w_current = pop!(__overrides, "w_current"))
   haskey(__overrides, "w_voltage") && (w_voltage = pop!(__overrides, "w_voltage"))
   haskey(__overrides, "p") && (p = pop!(__overrides, "p"))
@@ -157,9 +159,12 @@ the real flux is higher.
   __local__field_weakening = field_weakening
   append!(__params, @parameters (field_weakening::Bool), [description = "Turns field weakening on"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, field_weakening, __local__field_weakening)
-  __local__w_weakening = w_weakening
-  append!(__params, @parameters (w_weakening::Real), [description = "Bandwidth of the filter on the link voltage that field weakening uses"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, w_weakening, __local__w_weakening)
+  __local__w_rise = w_rise
+  append!(__params, @parameters (w_rise::Real), [description = "Bandwidth of the voltage filter of field weakening while the link voltage rises"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, w_rise, __local__w_rise)
+  __local__w_fall = w_fall
+  append!(__params, @parameters (w_fall::Real), [description = "Bandwidth of the voltage filter of field weakening while the link voltage falls"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, w_fall, __local__w_fall)
   __local__w_current = w_current
   append!(__params, @parameters (w_current::Real), [description = "Current-loop bandwidth, a tenth of the 20 kHz switching frequency"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, w_current, __local__w_current)
@@ -307,7 +312,7 @@ the real flux is higher.
   push!(__systems, @named command = FlightControlActuatorDemo.Components.StrokeCommand(; x_start=x_start, stroke=x_end - x_start, rate=(x_end - x_start) / t_command, t_accel=0.001, t_start=t_start, __overrides = __sub_command_overrides))
   # Subcomponent controller of type FlightControlActuatorDemo.Components.DigitalOuterController
   __sub_controller_overrides = __pop_subcomponent_overrides!(__overrides, "controller")
-  push!(__systems, @named controller = FlightControlActuatorDemo.Components.DigitalOuterController(; generated_c=generated_c, field_weakening=field_weakening, w_weakening=w_weakening, w_pos=w_pos, w_speed=w_speed, v_max=v_limit, i_max=i_limit, k_screw=ratio, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m * flux_assumed, m_max=m_max, __overrides = __sub_controller_overrides))
+  push!(__systems, @named controller = FlightControlActuatorDemo.Components.DigitalOuterController(; generated_c=generated_c, field_weakening=field_weakening, w_rise=w_rise, w_fall=w_fall, w_pos=w_pos, w_speed=w_speed, v_max=v_limit, i_max=i_limit, k_screw=ratio, J_total=J_total, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m * flux_assumed, m_max=m_max, __overrides = __sub_controller_overrides))
   # Subcomponent drive of type FlightControlActuatorDemo.Components.MotorDrive
   __sub_drive_overrides = __pop_subcomponent_overrides!(__overrides, "drive")
   push!(__systems, @named drive = FlightControlActuatorDemo.Components.MotorDrive(; w_bw=w_current, w_filter=w_voltage, V0=V_bus, p=p, Rs=Rs, Ls=Ls, psi_m=psi_m * (1 + flux_error), psi_m_control=psi_m * flux_assumed, J=J_motor, m_max=m_max, __overrides = __sub_drive_overrides))

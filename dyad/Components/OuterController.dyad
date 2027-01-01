@@ -5,7 +5,7 @@ Controls position and speed, and sets the current references, on one clock.
 - **Speed:** PI on motor speed. Its output is the q-axis current, limited to `i_max`.
 - **Field weakening:** `FieldWeakeningReference` adds the negative d-axis current that keeps
   the motor inside the available voltage. `field_weakening` turns it on. It reads the link voltage
-  through a filter.
+  through a filter that follows a falling voltage faster than a rising one.
 
 This component has no continuous-time parts, so it can be exported as C.
 """
@@ -24,12 +24,14 @@ component OuterController@[input clk extends Discrete]
   i_q_ref = RealOutput@[clk]() {^i_q_ref}
   position_loop = PositionLoop(w_pos = w_pos, v_max = v_max, k_screw = k_screw) {^position_loop}
   speed_pi = DiscreteComponents.DiscretePIDParallel(with_D = false, kp = kp, ki = ki, y_max = i_max) {^speed_pi}
-  voltage_filter = VoltageFilter(w_filter = w_weakening) {^voltage_filter}
+  voltage_filter = VoltageFilter(w_rise = w_rise, w_fall = w_fall) {^voltage_filter}
   weakening = ElectricDriveDemoComponents.Components.FieldWeakeningReference(enable = field_weakening, i_max = i_max, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m, m_max = m_max) {^weakening}
   "Turns field weakening on"
   parameter field_weakening::Boolean = false
-  "Bandwidth of the filter on the link voltage that field weakening uses"
-  parameter w_weakening::AngularVelocity = 1250
+  "Bandwidth of the voltage filter of field weakening while the link voltage rises"
+  parameter w_rise::AngularVelocity = 300
+  "Bandwidth of the voltage filter of field weakening while the link voltage falls"
+  parameter w_fall::AngularVelocity = 1e6
   "Position-loop bandwidth"
   parameter w_pos::AngularVelocity = 40.6
   "Speed-loop bandwidth"

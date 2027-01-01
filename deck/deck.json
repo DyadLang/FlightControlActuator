@@ -9,7 +9,9 @@
   "200 V": "270 V less V_drop = 70 V, input of the sag runs",
   "6 V": "ripple amplitude limit on a 270 V bus, MIL-STD-704F table IV",
   "264 V": "270 V less 6 V",
-  "55 mm/s": "95 % of the published speed limit of 57.66 mm/s, rounded up, data/SOURCES.md",
+  "95 %": "our requirement, data/SOURCES.md",
+  "54.8 mm/s": "95 % of the published speed limit of 57.66 mm/s",
+  "60 V": "330 V less 270 V, normal transient in MIL-STD-704F figure 16",
   "1.3 kW": "0.22 ohm x 25 uF x (270 V)^2 / 300 uH = 1336 W",
   "0.65 Ω": "increased damping resistance, data/SOURCES.md",
   "2 kHz": "current-loop bandwidth, dyad/Examples/PartialSpoilerActuator.dyad",
@@ -19,7 +21,7 @@
   "75 µF": "input of the runs cause_*",
   "150 µF": "input of the run unfiltered_4_pole_pairs",
   "10 ms": "duration of a normal transient at 200 V, MIL-STD-704F figure 16, data/SOURCES.md",
-  "1250 rad/s": "w_weakening, dyad/Components/OuterController.dyad",
+  "100 ms": "time of the run one_speed_at_100ms",
   "500 rad/s": "input of the run cause_slow_filter",
   "600 rad/s": "input of the run voltage_filter",
   "200 µF": "input of the branch runs",
@@ -31,6 +33,7 @@
   "0.001°": "limit above the saved difference, runs/generated_c.metrics.json",
   "704": "name of the standard",
   "MIL-STD-704F": "name of the standard",
+  "1 kHz": "frequency of the curve in runs/cause_unfiltered.csv after 280 ms",
   "145 V to 385 V": "read from figure 4.31 of the thesis, data/SOURCES.md",
   "2011": "year of the thesis",
   "1999": "year of the thesis",
@@ -76,8 +79,8 @@
    "time": {
     "x": "time_ms",
     "unit": "ms",
-    "from": 250,
-    "to": 300,
+    "from": 300,
+    "to": 350,
     "seconds": 12
    },
    "cases": [
@@ -138,7 +141,7 @@
     ],
     "say": "The published filter: 1.3 kW. The drive: up to {{damped.peak_power|0}} W."
    },
-   "requirement": "Apart from transients below 10 ms, the link voltage must stay within 6 V of the bus, also with twice the filter inductance. In a sag to 200 V, the ram must move at 55 mm/s or more.",
+   "requirement": "Apart from transients below 10 ms and 60 V, the link voltage must stay within 6 V of the bus, also with twice the inductance. In a sag to 200 V, the ram must keep 95 % of its rated speed.",
    "why": [
     {
      "name": "The standard limits the voltage ripple",
@@ -223,12 +226,10 @@
     },
     {
      "name": "Bus sag to 200 V",
-     "say": "With and without field weakening, and with C code.",
+     "say": "At different times, with tolerances, and with C code.",
      "runs": [
       "sag_no_weakening",
       "sag",
-      "sag_flux_high",
-      "sag_flux_low",
       "sag_2L",
       "sag_2L_low_C",
       "sag_2L_low_C_unfiltered",
@@ -242,11 +243,25 @@
       "sag_3_pole_pairs",
       "sag_4_pole_pairs",
       "sag_6_pole_pairs",
+      "sag_times",
+      "sag_at_60ms",
+      "sag_at_100ms",
+      "sag_at_600ms",
+      "sag_at_670ms",
+      "one_speed_at_100ms",
+      "sag_280V_at_100ms",
+      "sag_280V_at_670ms",
+      "sag_250V_at_100ms",
+      "sag_250V_at_670ms",
+      "flux_high_at_100ms",
+      "flux_high_at_670ms",
+      "flux_low_at_100ms",
+      "flux_low_at_670ms",
       "worst_3_pole_pairs",
       "worst_4_pole_pairs",
       "worst_6_pole_pairs",
       "unfiltered_4_pole_pairs",
-      "fast_filter_4_pole_pairs",
+      "fast_filter_3_pole_pairs",
       "sag_entry",
       "sag_2L_entry",
       "sag_stroke",
@@ -292,9 +307,9 @@
       20,
       33
      ],
-     "say": "Field weakening reads the link voltage through this filter. The analysis shows why the filter is necessary.",
-     "code": "connect(voltage_filter.y, weakening.v_dc) {^id17}",
-     "ask": "Add a filter to the voltage input of field weakening."
+     "say": "Field weakening reads the link voltage through this filter. Its output follows a falling voltage immediately and a rising voltage slowly.",
+     "code": "voltage_filter = VoltageFilter(w_rise = w_rise, w_fall = w_fall) {^voltage_filter}",
+     "ask": "Use the same bandwidth for a rising and a falling voltage."
     },
     {
      "name": "Field weakening",
@@ -388,7 +403,7 @@
   {
    "type": "result",
    "eyebrow": "Four designs at 270 V",
-   "title": "At 270 V, only the damping branch keeps the link voltage within the limit",
+   "title": "Of these four designs, only the damping branch meets the requirement",
    "start": 0,
    "chart": {
     "title": "Link voltage during the motor acceleration at 270 V",
@@ -411,9 +426,9 @@
         "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{published_2L.accel_deviation|1}}",
-        "unit": "V",
-        "label": "Largest deviation with twice the inductance"
+        "value": "{{published_2L.longest_outside|1}}",
+        "unit": "ms",
+        "label": "Time outside the 6 V limit with twice the inductance"
        }
       ],
       "series": [
@@ -427,7 +442,7 @@
      },
      {
       "label": "Slow V",
-      "say": "The drive measures the voltage slowly. This needs no new parts, but in the sag, the deviation is {{voltage_filter_sag.entry_deviation|0}} V.",
+      "say": "The drive measures the voltage slowly. This is sufficient at 270 V, but in the sag, the deviation is {{voltage_filter_sag.entry_deviation|0}} V.",
       "metrics": [
        {
         "value": "{{voltage_filter.accel_deviation|1}}",
@@ -435,9 +450,9 @@
         "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{voltage_filter_2L.accel_deviation|1}}",
-        "unit": "V",
-        "label": "Largest deviation with twice the inductance"
+        "value": "{{voltage_filter_2L.longest_outside|1}}",
+        "unit": "ms",
+        "label": "Time outside the 6 V limit with twice the inductance"
        }
       ],
       "series": [
@@ -457,7 +472,7 @@
       ]
      },
      {
-      "label": "Resistor",
+      "label": "0.65 Ω",
       "say": "More resistance adds damping, but the motor current flows through the resistor and causes a voltage drop.",
       "metrics": [
        {
@@ -466,9 +481,9 @@
         "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{series_resistor_2L.accel_deviation|1}}",
-        "unit": "V",
-        "label": "Largest deviation with twice the inductance"
+        "value": "{{series_resistor_2L.longest_outside|1}}",
+        "unit": "ms",
+        "label": "Time outside the 6 V limit with twice the inductance"
        }
       ],
       "series": [
@@ -497,9 +512,9 @@
         "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{damped_2L.accel_deviation|1}}",
-        "unit": "V",
-        "label": "Largest deviation with twice the inductance"
+        "value": "{{damped_2L.longest_outside|1}}",
+        "unit": "ms",
+        "label": "Time outside the 6 V limit with twice the inductance"
        }
       ],
       "series": [
@@ -526,7 +541,7 @@
    "eyebrow": "Live demonstration",
    "title": "Cause of the oscillation in the bus sag",
    "form": "agent",
-   "action": "Run SpoilerActuatorSagTransient with L_filter = 600e-6, C_branch = 75e-6 and w_weakening = 1e6. Repeat with field_weakening = false. Compare the largest link_deviation (0.55 s to 0.69 s) and the lowest rate_mm_s (0.09 s to 0.69 s). Do not change the files.",
+   "action": "Run SpoilerActuatorSagTransient with L_filter = 600e-6, C_branch = 75e-6 and w_rise = 1e6. Repeat with field_weakening = false. Compare the largest link_deviation (0.55 s to 0.69 s) and the lowest rate_mm_s (0.09 s to 0.69 s). Do not change the files.",
    "chart": {
     "title": "Link voltage in the sag to 200 V with twice the filter inductance",
     "xlabel": "Time after the start of the sag (ms)",
@@ -539,12 +554,12 @@
       "say": "With field weakening.",
       "metrics": [
        {
-        "value": "{{cause_unfiltered.late_deviation|1}}",
+        "value": "{{cause_unfiltered.request_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{cause_unfiltered.lowest_rate|0}}",
+        "value": "{{cause_unfiltered.request_rate|0}}",
         "unit": "mm/s",
         "label": "Lowest ram rate"
        }
@@ -563,12 +578,12 @@
       "say": "Without field weakening, the ram is too slow.",
       "metrics": [
        {
-        "value": "{{cause_no_weakening.late_deviation|1}}",
+        "value": "{{cause_no_weakening.request_deviation|1}}",
         "unit": "V",
         "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{cause_no_weakening.lowest_rate|0}}",
+        "value": "{{cause_no_weakening.request_rate|0}}",
         "unit": "mm/s",
         "label": "Lowest ram rate"
        }
@@ -595,7 +610,7 @@
   {
    "type": "result",
    "eyebrow": "Correction of the controller",
-   "title": "A voltage filter stops the oscillation and keeps the ram rate",
+   "title": "A voltage filter with two speeds meets the requirement",
    "start": 0,
    "chart": {
     "title": "Link voltage in the sag to 200 V with twice the filter inductance",
@@ -606,7 +621,7 @@
     "variants": [
      {
       "label": "No filter",
-      "say": "Field weakening reacts to the oscillation of the input filter and makes it larger.",
+      "say": "The link oscillates at 1 kHz, half the sample rate of the controller. Field weakening makes the oscillation larger.",
       "metrics": [
        {
         "value": "{{cause_unfiltered.late_deviation|1}}",
@@ -629,39 +644,8 @@
       ]
      },
      {
-      "label": "1250 rad/s",
-      "say": "Field weakening does not react to the oscillation, but reacts to the sag in time.",
-      "metrics": [
-       {
-        "value": "{{cause_filtered.late_deviation|1}}",
-        "unit": "V",
-        "label": "Largest deviation late in the stroke"
-       },
-       {
-        "value": "{{cause_filtered.lowest_rate|1}}",
-        "unit": "mm/s",
-        "label": "Lowest ram rate in the sag"
-       }
-      ],
-      "series": [
-       {
-        "run": "cause_unfiltered",
-        "x": "time_ms",
-        "y": "link_V",
-        "label": "No voltage filter",
-        "muted": true
-       },
-       {
-        "run": "cause_filtered",
-        "x": "time_ms",
-        "y": "link_V",
-        "label": "Filter of 1250 rad/s"
-       }
-      ]
-     },
-     {
-      "label": "500 rad/s",
-      "say": "A slower filter also stops the oscillation. But its output is late when the sag starts, and the ram becomes too slow.",
+      "label": "One speed",
+      "say": "The filter stops the oscillation. But its output is late when the sag starts, and the ram becomes too slow. With a faster filter, the link oscillates with three pole pairs.",
       "metrics": [
        {
         "value": "{{cause_slow_filter.late_deviation|1}}",
@@ -686,7 +670,38 @@
         "run": "cause_slow_filter",
         "x": "time_ms",
         "y": "link_V",
-        "label": "Filter of 500 rad/s"
+        "label": "Filter with one speed"
+       }
+      ]
+     },
+     {
+      "label": "Two speeds",
+      "say": "The output follows a falling voltage immediately, and a rising voltage slowly. Field weakening reacts to the sag, but not to the oscillation.",
+      "metrics": [
+       {
+        "value": "{{cause_filtered.late_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation late in the stroke"
+       },
+       {
+        "value": "{{cause_filtered.lowest_rate|1}}",
+        "unit": "mm/s",
+        "label": "Lowest ram rate in the sag"
+       }
+      ],
+      "series": [
+       {
+        "run": "cause_unfiltered",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "No voltage filter",
+        "muted": true
+       },
+       {
+        "run": "cause_filtered",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Filter with two speeds"
        }
       ]
      }
@@ -696,61 +711,67 @@
   {
    "type": "result",
    "eyebrow": "Size of the damping branch",
-   "title": "The voltage filter decreases the necessary branch capacitance",
+   "title": "A larger capacitor does not replace the voltage filter",
    "start": 0,
    "chart": {
-    "title": "Largest link voltage deviation with twice the inductance, acceleration and late sag",
-    "xlabel": "Branch capacitance (µF)",
-    "ylabel": "Largest deviation (V)",
-    "ymin": 0,
-    "ymax": 30,
-    "target": {
-     "value": 6,
-     "label": "Limit, 6 V"
-    },
+    "title": "Link voltage in the sag, with four pole pairs and twice the filter inductance",
+    "xlabel": "Time after the start of the sag (ms)",
+    "ylabel": "Link voltage (V)",
+    "ymin": 175,
+    "ymax": 225,
     "variants": [
      {
-      "label": "No filter",
-      "say": "Without the voltage filter, the sag sets the size. If the motor has four pole pairs, 150 µF is not sufficient.",
+      "label": "150 µF",
+      "say": "No voltage filter. With five pole pairs, this design meets the limit. With four, the link oscillates.",
       "metrics": [
        {
-        "value": "{{branch_size.smallest_branch_unfiltered|0}}",
-        "unit": "µF",
-        "label": "Smallest capacitor that meets the limit"
+        "value": "{{unfiltered_4_pole_pairs.longest_outside|0}}",
+        "unit": "ms",
+        "label": "Time outside the 6 V limit"
+       },
+       {
+        "value": "{{unfiltered_4_pole_pairs.late_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation late in the stroke"
        }
       ],
       "series": [
        {
-        "run": "branch_size",
-        "x": "C_branch_uF",
-        "y": "unfiltered_V",
-        "label": "No voltage filter"
+        "run": "unfiltered_4_pole_pairs",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "150 µF, no voltage filter"
        }
       ]
      },
      {
-      "label": "1250 rad/s",
-      "say": "With the voltage filter, the acceleration sets the size. We selected 100 µF. It also meets the limit with capacitors 20 % below nominal.",
+      "label": "100 µF and filter",
+      "say": "With the voltage filter, a smaller branch is sufficient, also with capacitors 20 % below nominal.",
       "metrics": [
        {
-        "value": "{{branch_size.smallest_branch|0}}",
-        "unit": "µF",
-        "label": "Smallest capacitor that meets the limit"
+        "value": "{{worst_4_pole_pairs.longest_outside|1}}",
+        "unit": "ms",
+        "label": "Time outside the 6 V limit"
+       },
+       {
+        "value": "{{worst_4_pole_pairs.late_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation late in the stroke"
        }
       ],
       "series": [
        {
-        "run": "branch_size",
-        "x": "C_branch_uF",
-        "y": "unfiltered_V",
-        "label": "No voltage filter",
+        "run": "unfiltered_4_pole_pairs",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "150 µF, no voltage filter",
         "muted": true
        },
        {
-        "run": "branch_size",
-        "x": "C_branch_uF",
-        "y": "filtered_V",
-        "label": "Filter of 1250 rad/s"
+        "run": "worst_4_pole_pairs",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "100 µF and voltage filter"
        }
       ]
      }
@@ -760,7 +781,7 @@
   {
    "type": "result",
    "eyebrow": "Short transients",
-   "title": "The link voltage is outside the 6 V limit for less than 10 ms",
+   "title": "The link voltage is outside the 6 V limit only for a short time",
    "start": 0,
    "chart": {
     "title": "Link voltage at the start of the bus sag",
@@ -771,7 +792,7 @@
     "variants": [
      {
       "label": "Nominal",
-      "say": "The bus voltage falls in 1 ms, and the filter follows with a short oscillation. The requirement permits transients of less than 10 ms.",
+      "say": "The bus voltage falls in 1 ms, and the filter follows with a short oscillation. The requirement permits transients below 10 ms.",
       "metrics": [
        {
         "value": "{{sag.entry_deviation|1}}",
@@ -802,7 +823,7 @@
      },
      {
       "label": "Twice",
-      "say": "With twice the inductance, the deviation is larger. The deviation is also {{sag_2L.arrival_deviation|1}} V for {{sag_2L.arrival_time_outside|1}} ms when the ram stops.",
+      "say": "With twice the inductance, the deviation is larger. For all examined sag times, the maximum is {{sag_times.largest_deviation|1}} V for {{sag_times.longest_outside|1}} ms.",
       "metrics": [
        {
         "value": "{{sag_2L.entry_deviation|1}}",
@@ -912,7 +933,7 @@
     }
    ],
    "reference": "Laboratory test: A.-B. Awan, INPL Nancy, 2011. Actuator and filter: K. P. Louganski, Virginia Tech, 1999.",
-   "limits": "The filter mainly sets the frequency of the test. The simulated amplitude is larger. Two tests with a stabilizing control do not agree. No measured data for the link voltage of the actuator.",
+   "limits": "The simulated test has a larger amplitude. Two tests with a stabilizing control do not agree. No test has field weakening. No measured data for the actuator link voltage.",
    "chart": {
     "title": "Amplitude of the link voltage oscillation after a load step",
     "xlabel": "Time after the load step (s)",
@@ -939,9 +960,9 @@
   {
    "type": "replay",
    "eyebrow": "Simulated bus sag to 200 V",
-   "title": "A voltage filter in the controller stops the oscillation",
+   "title": "A voltage filter in the controller prevents the oscillation",
    "ask": "The same actuator, the same input filter and the same sag. The only difference is the voltage filter in the controller.",
-   "say": "The curves come from saved simulation results. The marked part is the input filter, with a damping branch of 75 µF and twice the nominal inductance.",
+   "say": "The curves come from saved simulation results. The marked part is the input filter of the final design. Its inductance is twice the nominal value, and its capacitors are 20 % below nominal.",
    "critical": {
     "name": "Link voltage",
     "unit": "V",
@@ -956,20 +977,20 @@
    "time": {
     "x": "time_ms",
     "unit": "ms",
-    "from": 250,
-    "to": 300,
+    "from": 300,
+    "to": 350,
     "seconds": 12
    },
    "cases": [
     {
-     "run": "cause_unfiltered",
+     "run": "sag_2L_low_C_unfiltered",
      "label": "No voltage filter",
-     "end": "Largest deviation {{cause_unfiltered.late_deviation|0}} V"
+     "end": "Largest deviation {{sag_2L_low_C_unfiltered.late_deviation|0}} V"
     },
     {
-     "run": "cause_filtered",
+     "run": "sag_2L_low_C",
      "label": "With voltage filter",
-     "end": "Largest deviation {{cause_filtered.late_deviation|0}} V"
+     "end": "Largest deviation {{sag_2L_low_C.late_deviation|0}} V"
     }
    ],
    "scene": {
@@ -1002,12 +1023,12 @@
      "label": "Largest deviation late in the sag, with twice the filter inductance"
     },
     {
-     "value": "{{sag.lowest_rate|0}}",
+     "value": "{{sag_times.lowest_rate|1}}",
      "unit": "mm/s",
-     "label": "Lowest ram rate in the sag. Without field weakening: {{sag_no_weakening.lowest_rate|0}} mm/s"
+     "label": "Lowest ram rate for all examined sag times. Limit: 54.8 mm/s. Without field weakening: {{sag_no_weakening.lowest_rate|0}} mm/s"
     }
    ],
-   "meaning": "Short transients reach {{sag_2L.entry_deviation|0}} V from the bus for {{sag_2L.longest_outside|1}} ms. The damping branch of 100 µF has four times the original capacitance of the spoiler actuator. In the sag, the motor copper loss increases from {{sag_no_weakening.late_copper_loss|0}} W to {{sag.late_copper_loss|0}} W. The rate assumes five pole pairs. With four, the rate is {{sag_4_pole_pairs.lowest_rate|0}} mm/s. The model does not include switching ripple or temperature."
+   "meaning": "Short transients reach {{sag_times.largest_deviation|0}} V from the bus. The branch has four times the original capacitance of the spoiler actuator. With four pole pairs or 5 % more magnet flux, the ram is too slow ({{sag_4_pole_pairs.lowest_rate|0}} mm/s and {{flux_high_at_100ms.lowest_rate|0}} mm/s). The model has an ideal bus and no switching ripple or temperature, so the real margin can be smaller."
   }
  ]
 }

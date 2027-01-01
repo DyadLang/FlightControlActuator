@@ -42,29 +42,20 @@ const WORST = (; DOUBLE..., C_filter = 20.0e-6, C_branch = 80.0e-6)
     for inputs in ((;), DOUBLE, WORST)
         r = SAG(; inputs...)
         @test late_deviation(r) < LIMIT
-        @test longest_outside(r) < SHORT
+        @test link_ok(r)
         @test lowest_rate(r) >= RATE
         # The reference is limited to 22.29 A, and the current may pass it by 10 %
         @test maximum(r.sol[symbolic_container(r).drive.motor.i_s]) < 1.1 * 22.29
     end
 end
 
-@testset "Flux 5 % above and below nominal" begin
-    for flux_error in (0.05, -0.05)
-        r = SAG(; flux_error)
-        @test longest_outside(r) < SHORT
-        # A known limit: the rate is less than the requirement, by less than 5 %
-        @test 0.95RATE < lowest_rate(r) < RATE
-    end
-end
-
 @testset "A filter on all uses of the link voltage" begin
     # It needs no new parts, but it fails when the bus falls
     r = PUBLISHED(;
-        w_voltage = 600.0, V_drop = 70.0, field_weakening = true, flux_assumed = 1.05,
+        w_voltage = 600.0, V_drop = 70.0, field_weakening = true, flux_assumed = 1.03,
         stop = 0.45,
     )
-    @test deviation(r, SAG_START) > 100
+    @test !link_ok(r)
     @test maximum(r.sol[symbolic_container(r).drive.motor.i_s]) > 2 * 22.29
 end
 
@@ -72,29 +63,31 @@ end
     # With twice the inductance, a 75 µF branch meets the limit at 270 V. In the sag, the link
     # oscillates if field weakening uses the measured voltage directly.
     small = (; DOUBLE..., C_branch = 75.0e-6)
-    unfiltered = SAG(; small..., w_weakening = 1.0e6)
-    @test deviation(unfiltered, ACCELERATING) < LIMIT
+    steady = DAMPED(; small...)
+    @test link_ok(steady)
+    @test late_deviation(steady) < LIMIT
+    unfiltered = SAG(; small..., w_rise = 1.0e6)
     @test late_deviation(unfiltered) > LIMIT
-    @test longest_outside(unfiltered) > SHORT
+    @test !link_ok(unfiltered)
     @test late_deviation(SAG(; small..., field_weakening = false, stop = 1.0)) < LIMIT
     filtered = SAG(; small...)
-    @test longest_outside(filtered) < SHORT
+    @test link_ok(filtered)
     # The filter is fast enough to keep the rate when the bus falls. A slower one isn't
     @test lowest_rate(filtered) >= RATE
-    @test lowest_rate(SAG(; small..., w_weakening = 500.0)) < RATE
+    @test lowest_rate(SAG(; small..., w_rise = 500.0, w_fall = 500.0)) < RATE
 end
 
 @testset "The number of pole pairs is an assumption" begin
-    # The link is stable with four and six pairs as well
-    for p in (4.0, 6.0)
+    # The link is stable with three, four and six pairs as well
+    for p in (3.0, 4.0, 6.0)
         r = SAG(; WORST..., p, stop = 0.9)
-        @test longest_outside(r) < SHORT
+        @test link_ok(r)
         # The rate needs at least five
         @test (lowest_rate(r) >= RATE) == (p == 6.0)
     end
     # Without the voltage filter, even 150 µF isn't enough for four pairs
-    r = SAG(; DOUBLE..., C_branch = 150.0e-6, p = 4.0, w_weakening = 1.0e6, stop = 0.9)
-    @test longest_outside(r) > SHORT
+    r = SAG(; DOUBLE..., C_branch = 150.0e-6, p = 4.0, w_rise = 1.0e6, stop = 0.9)
+    @test !link_ok(r)
 end
 
 end

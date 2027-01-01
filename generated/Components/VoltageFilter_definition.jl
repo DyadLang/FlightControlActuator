@@ -5,19 +5,22 @@
 
 
 @doc Markdown.doc"""
-   VoltageFilter(; name, Ts, w_filter, V0, __overrides)
+   VoltageFilter(; name, Ts, w_rise, w_fall, V0, __overrides)
 
 Smooths the measured link voltage before field weakening uses it.
 
 Field weakening sets the motor current from the link voltage, so it can react to an oscillation of
-the input filter and amplify it. This first-order low-pass filter breaks that path.
+the input filter and amplify it. This first-order low-pass filter breaks that path. It has one
+bandwidth for a falling voltage and one for a rising voltage. With a fast `w_fall`, field weakening
+reacts at once when the bus falls. With a slow `w_rise`, it doesn't follow an oscillation.
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
 | `Ts`         | Sample period                         | --  |   SampleTime() |
-| `w_filter`         | Bandwidth                         | rad/s  |    |
+| `w_rise`         | Bandwidth while the voltage rises                         | rad/s  |    |
+| `w_fall`         | Bandwidth while the voltage falls                         | rad/s  |    |
 | `V0`         | Smoothed voltage at the start                         | V  |   270 |
 
 ## Connectors
@@ -31,7 +34,7 @@ the input filter and amplify it. This first-order low-pass filter breaks that pa
 | ------------ | ----------------------------------- | ------ |
 | `v_f`         | Smoothed voltage                         | V  |
 """
-@component function VoltageFilter(; name = nothing, var"Ts"=SampleTime(), var"w_filter"=nothing, var"V0"=Float64(270), __overrides = Dict{String, Any}())
+@component function VoltageFilter(; name = nothing, var"Ts"=SampleTime(), var"w_rise"=nothing, var"w_fall"=nothing, var"V0"=Float64(270), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -51,7 +54,8 @@ the input filter and amplify it. This first-order low-pass filter breaks that pa
 
   ### Keyword argument overrides
   haskey(__overrides, "Ts") && (Ts = pop!(__overrides, "Ts"))
-  haskey(__overrides, "w_filter") && (w_filter = pop!(__overrides, "w_filter"))
+  haskey(__overrides, "w_rise") && (w_rise = pop!(__overrides, "w_rise"))
+  haskey(__overrides, "w_fall") && (w_fall = pop!(__overrides, "w_fall"))
   haskey(__overrides, "V0") && (V0 = pop!(__overrides, "V0"))
 
   ### Structural Parameters (functions)
@@ -67,9 +71,12 @@ the input filter and amplify it. This first-order low-pass filter breaks that pa
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
-  __local__w_filter = w_filter
-  append!(__params, @parameters (w_filter::Real), [description = "Bandwidth"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, w_filter, __local__w_filter)
+  __local__w_rise = w_rise
+  append!(__params, @parameters (w_rise::Real), [description = "Bandwidth while the voltage rises"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, w_rise, __local__w_rise)
+  __local__w_fall = w_fall
+  append!(__params, @parameters (w_fall::Real), [description = "Bandwidth while the voltage falls"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, w_fall, __local__w_fall)
   __local__V0 = V0
   append!(__params, @parameters (V0::Real), [description = "Smoothed voltage at the start"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, V0, __local__V0)
@@ -106,7 +113,7 @@ the input filter and amplify it. This first-order low-pass filter breaks that pa
   __assertions = []
 
   ### Equations
-  push!(__eqs, v_f ~ v_f(ShiftIndex() -1) + (1 - exp(-(w_filter * Ts))) * (u - v_f(ShiftIndex() -1)))
+  push!(__eqs, v_f ~ v_f(ShiftIndex() -1) + (1 - exp(-(ifelse(u < v_f(ShiftIndex() -1), w_fall, w_rise) * Ts))) * (u - v_f(ShiftIndex() -1)))
   push!(__eqs, y ~ v_f)
 
   # Return completely constructed System

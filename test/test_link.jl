@@ -6,18 +6,17 @@ include("helpers.jl")
     accelerate(analysis; inputs...) =
         deviation(analysis(; stop = 0.1, inputs...), ACCELERATING)
     slow = 2pi * 1000
-    # The published filter oscillates, by far more than the limit
-    @test accelerate(PUBLISHED) > 90
-    # Three changes without a second capacitor reduce the deviation, but not enough
-    @test LIMIT < accelerate(PUBLISHED; w_current = slow) < 20
-    @test LIMIT < accelerate(PUBLISHED; R_damping = 0.65) < 25
-    @test LIMIT < accelerate(PUBLISHED; w_voltage = 600.0) < 20
+    run(analysis; inputs...) = analysis(; stop = 0.12, inputs...)
+    # The published filter oscillates
+    @test !link_ok(run(PUBLISHED))
+    # Two changes without a second capacitor don't meet the requirement. `test_sag.jl` has the third
+    @test !link_ok(run(PUBLISHED; w_current = slow, L_filter = 600.0e-6))
+    @test !link_ok(run(PUBLISHED; R_damping = 0.65))
     # The damping branch meets the limit over the range of steady bus voltages
     for V_bus in (250.0, 270.0, 280.0)
         @test accelerate(DAMPED; V_bus) < LIMIT
     end
     # Twice the inductance halves the power at which the filter becomes unstable
-    @test accelerate(PUBLISHED; w_current = slow, L_filter = 600.0e-6) > 90
     @test accelerate(DAMPED; L_filter = 600.0e-6) < LIMIT
     # Capacitors 20 % below their nominal value
     @test accelerate(DAMPED; C_filter = 20.0e-6, C_branch = 80.0e-6) < LIMIT
