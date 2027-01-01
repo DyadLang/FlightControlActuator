@@ -29,7 +29,7 @@ component OuterController@[input clk extends Discrete]
   "Turns field weakening on"
   parameter field_weakening::Boolean = false
   "Bandwidth of the voltage filter of field weakening while the link voltage rises"
-  parameter w_rise::AngularVelocity = 300
+  parameter w_rise::AngularVelocity = 1000
   "Bandwidth of the voltage filter of field weakening while the link voltage falls"
   parameter w_fall::AngularVelocity = 1e6
   "Position-loop bandwidth"

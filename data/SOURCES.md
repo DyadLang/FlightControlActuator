@@ -112,8 +112,10 @@ terminals of the equipment. Applying the 6 V to the link inside the equipment is
 The 6 V is a limit for steady state. Transients have their own limits, and a normal transient may
 reach 200 V for 10 ms. We apply the 6 V while the motor accelerates and after the sag has settled.
 A transient of the link may last 10 ms and reach 60 V from the bus at most. The envelope of a normal
-transient (figure 16) holds 200 V for 10 ms, and it reaches 330 V, which is 60 V above nominal. The lasting sag to 200 V is an abnormal case and a stricter example of our own.
+transient (figure 16) holds 200 V for 10 ms, and it reaches 330 V, which is 60 V above nominal. The lasting
+sag to 200 V is an abnormal case and a stricter example of our own.
 
 The second requirement is also ours: in the sag, the ram keeps 95 % of the published speed
 limit, which is 54.8 mm/s, until the position loop slows it down. An earlier version rounded this up to
-55 mm/s without a reason. The lowest rate of the final design is 54.9 mm/s, so the margin is small.
+55 mm/s without a reason. The lowest saved rate of the final
+design is 54.83 mm/s, so there is almost no margin.

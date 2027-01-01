@@ -10,7 +10,8 @@
   "6 V": "ripple amplitude limit on a 270 V bus, MIL-STD-704F table IV",
   "264 V": "270 V less 6 V",
   "95 %": "our requirement, data/SOURCES.md",
-  "54.8 mm/s": "95 % of the published speed limit of 57.66 mm/s",
+  "2 %": "flux_error of the run flux_2_percent_high",
+  "54.78 mm/s": "95 % of the published speed limit of 57.66 mm/s",
   "60 V": "330 V less 270 V, normal transient in MIL-STD-704F figure 16",
   "1.3 kW": "0.22 ohm x 25 uF x (270 V)^2 / 300 uH = 1336 W",
   "0.65 Ω": "increased damping resistance, data/SOURCES.md",
@@ -247,21 +248,23 @@
       "sag_at_60ms",
       "sag_at_100ms",
       "sag_at_600ms",
-      "sag_at_670ms",
+      "sag_at_690ms",
       "one_speed_at_100ms",
       "sag_280V_at_100ms",
-      "sag_280V_at_670ms",
+      "sag_280V_at_690ms",
+      "fast_sag_at_690ms",
       "sag_250V_at_100ms",
-      "sag_250V_at_670ms",
+      "sag_250V_at_690ms",
+      "flux_1_percent_high",
+      "flux_2_percent_high",
       "flux_high_at_100ms",
-      "flux_high_at_670ms",
       "flux_low_at_100ms",
-      "flux_low_at_670ms",
+      "flux_low_at_690ms",
       "worst_3_pole_pairs",
       "worst_4_pole_pairs",
       "worst_6_pole_pairs",
       "unfiltered_4_pole_pairs",
-      "fast_filter_3_pole_pairs",
+      "fast_filter_4_pole_pairs",
       "sag_entry",
       "sag_2L_entry",
       "sag_stroke",
@@ -645,7 +648,7 @@
      },
      {
       "label": "One speed",
-      "say": "The filter stops the oscillation. But its output is late when the sag starts, and the ram becomes too slow. With a faster filter, the link oscillates with three pole pairs.",
+      "say": "The filter stops the oscillation. But its output is late when the sag starts, and the ram becomes too slow. With a faster filter, the link oscillates with four pole pairs.",
       "metrics": [
        {
         "value": "{{cause_slow_filter.late_deviation|1}}",
@@ -865,9 +868,9 @@
      "claim": "The model includes the filter, the controller and the air load",
      "metrics": [
       {
-       "value": "{{cause_270V.accel_deviation|1}}",
+       "value": "{{cause_270V.late_deviation|1}}",
        "unit": "V",
-       "label": "Largest deviation during the acceleration at 270 V"
+       "label": "Largest deviation late in the stroke at 270 V"
       },
       {
        "value": "{{cause_unfiltered.late_deviation|1}}",
@@ -875,7 +878,7 @@
        "label": "Largest deviation late in the sag"
       }
      ],
-     "say": "The same filter meets the limit at 270 V, but oscillates in the sag. The air load, field weakening and the filter together cause this effect.",
+     "say": "The same filter is stable at 270 V, but oscillates in the sag. The air load, field weakening and the filter together cause this effect.",
      "proof": "Without field weakening, or with the voltage filter, the same model does not oscillate."
     },
     {
@@ -1023,12 +1026,12 @@
      "label": "Largest deviation late in the sag, with twice the filter inductance"
     },
     {
-     "value": "{{sag_times.lowest_rate|1}}",
+     "value": "{{sag_times.lowest_rate|2}}",
      "unit": "mm/s",
-     "label": "Lowest ram rate for all examined sag times. Limit: 54.8 mm/s. Without field weakening: {{sag_no_weakening.lowest_rate|0}} mm/s"
+     "label": "Lowest ram rate for all examined sag times. Limit: 54.78 mm/s. Without field weakening: {{sag_no_weakening.lowest_rate|0}} mm/s"
     }
    ],
-   "meaning": "Short transients reach {{sag_times.largest_deviation|0}} V from the bus. The branch has four times the original capacitance of the spoiler actuator. With four pole pairs or 5 % more magnet flux, the ram is too slow ({{sag_4_pole_pairs.lowest_rate|0}} mm/s and {{flux_high_at_100ms.lowest_rate|0}} mm/s). The model has an ideal bus and no switching ripple or temperature, so the real margin can be smaller."
+   "meaning": "Short transients reach {{sag_times.largest_deviation|0}} V from the bus. The branch has four times the original capacitance of the spoiler actuator. With four pole pairs or 2 % more magnet flux, the ram is too slow ({{sag_4_pole_pairs.lowest_rate|1}} mm/s and {{flux_2_percent_high.lowest_rate|1}} mm/s). The model has an ideal bus and no switching ripple or temperature, so the real margin can be smaller."
   }
  ]
 }

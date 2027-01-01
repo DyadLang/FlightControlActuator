@@ -19,7 +19,7 @@ C, and a hold on each output.
 | `generated_c`         | Runs the C generated from `OuterController` instead of the Dyad blocks                         | --  |   false |
 | `Ts`         | Sample period                         | --  |   5e-4 |
 | `field_weakening`         | Turns field weakening on                         | --  |   false |
-| `w_rise`         | Bandwidth of the voltage filter of field weakening while the link voltage rises                         | rad/s  |   300 |
+| `w_rise`         | Bandwidth of the voltage filter of field weakening while the link voltage rises                         | rad/s  |   1000 |
 | `w_fall`         | Bandwidth of the voltage filter of field weakening while the link voltage falls                         | rad/s  |   1e6 |
 | `w_pos`         | Position-loop bandwidth                         | rad/s  |   40.6 |
 | `w_speed`         | Speed-loop bandwidth                         | rad/s  |   2 * pi * 100 |
@@ -42,7 +42,7 @@ C, and a hold on each output.
  * `i_d_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `i_q_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function DigitalOuterController(; name = nothing, var"generated_c"=false, var"Ts"=0.0005, var"field_weakening"=false, var"w_rise"=Float64(300), var"w_fall"=Float64(1000000.0), var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_max"=0.05766, var"i_max"=22.29, var"k_screw"=Float64(30872), var"J_total"=0.00002774, var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"psi_m"=0.0149, var"m_max"=0.95, __overrides = Dict{String, Any}())
+@component function DigitalOuterController(; name = nothing, var"generated_c"=false, var"Ts"=0.0005, var"field_weakening"=false, var"w_rise"=Float64(1000), var"w_fall"=Float64(1000000.0), var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_max"=0.05766, var"i_max"=22.29, var"k_screw"=Float64(30872), var"J_total"=0.00002774, var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"psi_m"=0.0149, var"m_max"=0.95, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:

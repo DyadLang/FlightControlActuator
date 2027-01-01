@@ -12,7 +12,8 @@ Smooths the measured link voltage before field weakening uses it.
 Field weakening sets the motor current from the link voltage, so it can react to an oscillation of
 the input filter and amplify it. This first-order low-pass filter breaks that path. It has one
 bandwidth for a falling voltage and one for a rising voltage. With a fast `w_fall`, field weakening
-reacts at once when the bus falls. With a slow `w_rise`, it doesn't follow an oscillation.
+reacts at once when the bus falls. With a slower `w_rise`, it sees
+only a part of an oscillation. But after a short dip, the output is too low for some milliseconds.
 
 ## Parameters:
 

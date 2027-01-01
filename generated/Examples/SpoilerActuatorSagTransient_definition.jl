@@ -6,7 +6,7 @@
 
 using DyadInterface
 using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
-@component function SpoilerActuatorSagTransient__System(; name = nothing, var"alg"=ODEAlg.AutoImplicit(), var"start"=0, var"stop"=0.8, var"abstol"=0.000001, var"reltol"=0.000001, var"saveat"=0, var"dtmax"=0, var"dt"=0, var"tstops"=[], var"automatic_discontinuity_detection"=false, var"optimize"=OptimizationLevel.Aggressive(), var"progress"=true, var"respecialize"=false, var"specialization"=SpecializationLevel.Despecialize(), var"verbose"=DEVerbosity.Standard(), var"log_file"="", var"maxiters"=0, var"inline_linear_sccs"=true, var"V_bus"=270, var"V_drop"=70, var"t_sag"=0.35, var"field_weakening"=true, var"w_rise"=300, var"w_fall"=1000000.0, var"flux_error"=0, var"flux_assumed"=1.03, var"p"=5, var"L_filter"=0.0003, var"C_filter"=0.000025, var"C_branch"=0.0001, var"R_branch"=1.5, __overrides = Dict{String, Any}())
+@component function SpoilerActuatorSagTransient__System(; name = nothing, var"alg"=ODEAlg.AutoImplicit(), var"start"=0, var"stop"=0.8, var"abstol"=0.000001, var"reltol"=0.000001, var"saveat"=0, var"dtmax"=0, var"dt"=0, var"tstops"=[], var"automatic_discontinuity_detection"=false, var"optimize"=OptimizationLevel.Aggressive(), var"progress"=true, var"respecialize"=false, var"specialization"=SpecializationLevel.Despecialize(), var"verbose"=DEVerbosity.Standard(), var"log_file"="", var"maxiters"=0, var"inline_linear_sccs"=true, var"V_bus"=270, var"V_drop"=70, var"t_sag"=0.35, var"t_edge"=0.001, var"field_weakening"=true, var"w_rise"=1000, var"w_fall"=1000000.0, var"flux_error"=0, var"flux_assumed"=1.03, var"p"=5, var"L_filter"=0.0003, var"C_filter"=0.000025, var"C_branch"=0.0001, var"R_branch"=1.5, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -46,6 +46,7 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   haskey(__overrides, "V_bus") && (V_bus = pop!(__overrides, "V_bus"))
   haskey(__overrides, "V_drop") && (V_drop = pop!(__overrides, "V_drop"))
   haskey(__overrides, "t_sag") && (t_sag = pop!(__overrides, "t_sag"))
+  haskey(__overrides, "t_edge") && (t_edge = pop!(__overrides, "t_edge"))
   haskey(__overrides, "field_weakening") && (field_weakening = pop!(__overrides, "field_weakening"))
   haskey(__overrides, "w_rise") && (w_rise = pop!(__overrides, "w_rise"))
   haskey(__overrides, "w_fall") && (w_fall = pop!(__overrides, "w_fall"))
@@ -133,6 +134,9 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   __local__t_sag = t_sag
   append!(__params, @parameters (t_sag::Float64), [description = "Time at which the sag starts"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, t_sag, __local__t_sag)
+  __local__t_edge = t_edge
+  append!(__params, @parameters (t_edge::Float64), [description = "Time in which the bus voltage falls"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, t_edge, __local__t_edge)
   __local__field_weakening = field_weakening
   append!(__params, @parameters (field_weakening::Bool), [description = "Turns field weakening on"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, field_weakening, __local__field_weakening)
@@ -178,7 +182,7 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   ### Components
   # Subcomponent model of type FlightControlActuatorDemo.Examples.SpoilerActuatorSag
   __sub_model_overrides = __pop_subcomponent_overrides!(__overrides, "model")
-  push!(__systems, @named model = FlightControlActuatorDemo.Examples.SpoilerActuatorSag(; V_bus=V_bus, V_drop=V_drop, t_sag=t_sag, field_weakening=field_weakening, w_rise=w_rise, w_fall=w_fall, flux_error=flux_error, flux_assumed=flux_assumed, p=p, L_filter=L_filter, C_filter=C_filter, C_branch=C_branch, R_branch=R_branch, __overrides = __sub_model_overrides))
+  push!(__systems, @named model = FlightControlActuatorDemo.Examples.SpoilerActuatorSag(; V_bus=V_bus, V_drop=V_drop, t_sag=t_sag, t_edge=t_edge, field_weakening=field_weakening, w_rise=w_rise, w_fall=w_fall, flux_error=flux_error, flux_assumed=flux_assumed, p=p, L_filter=L_filter, C_filter=C_filter, C_branch=C_branch, R_branch=R_branch, __overrides = __sub_model_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -242,10 +246,12 @@ export SpoilerActuatorSagTransient__System
   var"V_drop"::Float64 = 70
   # Time at which the sag starts
   var"t_sag"::Float64 = 0.35
+  # Time in which the bus voltage falls
+  var"t_edge"::Float64 = 0.001
   # Turns field weakening on
   var"field_weakening"::Bool = true
   # Bandwidth of the voltage filter of field weakening while the link voltage rises
-  var"w_rise"::Float64 = 300
+  var"w_rise"::Float64 = 1000
   # Bandwidth of the voltage filter of field weakening while the link voltage falls
   var"w_fall"::Float64 = 1000000.0
   # Motor flux above its nominal value, as a fraction
@@ -269,7 +275,7 @@ export SpoilerActuatorSagTransient__System
   # input filter. The controllers assume 3 % more magnet flux than nominal. This keeps voltage in
   # reserve for a motor with more flux.
   var"model"::Union{Nothing, System} = FlightControlActuatorDemo.Examples.SpoilerActuatorSag(; name=:SpoilerActuatorSag)
-  __system::System = SpoilerActuatorSagTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"dt"=var"dt", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file", var"maxiters"=var"maxiters", var"inline_linear_sccs"=var"inline_linear_sccs", var"V_bus"=var"V_bus", var"V_drop"=var"V_drop", var"t_sag"=var"t_sag", var"field_weakening"=var"field_weakening", var"w_rise"=var"w_rise", var"w_fall"=var"w_fall", var"flux_error"=var"flux_error", var"flux_assumed"=var"flux_assumed", var"p"=var"p", var"L_filter"=var"L_filter", var"C_filter"=var"C_filter", var"C_branch"=var"C_branch", var"R_branch"=var"R_branch")
+  __system::System = SpoilerActuatorSagTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"dt"=var"dt", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file", var"maxiters"=var"maxiters", var"inline_linear_sccs"=var"inline_linear_sccs", var"V_bus"=var"V_bus", var"V_drop"=var"V_drop", var"t_sag"=var"t_sag", var"t_edge"=var"t_edge", var"field_weakening"=var"field_weakening", var"w_rise"=var"w_rise", var"w_fall"=var"w_fall", var"flux_error"=var"flux_error", var"flux_assumed"=var"flux_assumed", var"p"=var"p", var"L_filter"=var"L_filter", var"C_filter"=var"C_filter", var"C_branch"=var"C_branch", var"R_branch"=var"R_branch")
 end
 
 function __dyad_base_analysis_spec(spec::SpoilerActuatorSagTransient__Spec)
@@ -278,6 +284,7 @@ function __dyad_base_analysis_spec(spec::SpoilerActuatorSagTransient__Spec)
   push!(overrides, no_namespace_model.V_bus => spec.var"V_bus")
   push!(overrides, no_namespace_model.V_drop => spec.var"V_drop")
   push!(overrides, no_namespace_model.t_sag => spec.var"t_sag")
+  push!(overrides, no_namespace_model.t_edge => spec.var"t_edge")
   push!(overrides, no_namespace_model.field_weakening => spec.var"field_weakening")
   push!(overrides, no_namespace_model.w_rise => spec.var"w_rise")
   push!(overrides, no_namespace_model.w_fall => spec.var"w_fall")

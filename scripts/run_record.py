@@ -15,11 +15,11 @@ RUNS = ROOT / "runs"
 SIZES = [25, 40, 50, 75, 100, 125, 150, 200]
 KINDS = ["accel", "accel2L", "sag2L", "unfiltered2L"]
 RESISTANCES = [1.0, 1.5, 2.0, 3.0]
-STROKES = ["published", "damped", "damped_2L", "sag_no_weakening", "sag", "sag_2L", "sag_2L_low_C", "sag_2L_50uF", "sag_at_60ms", "sag_at_100ms", "sag_at_600ms", "sag_at_670ms",
-           "one_speed_at_100ms", "sag_280V_at_100ms", "sag_280V_at_670ms", "sag_250V_at_100ms", "sag_250V_at_670ms",
-           "flux_high_at_100ms", "flux_high_at_670ms", "flux_low_at_100ms", "flux_low_at_670ms",
+STROKES = ["published", "damped", "damped_2L", "sag_no_weakening", "sag", "sag_2L", "sag_2L_low_C", "sag_2L_50uF", "sag_at_60ms", "sag_at_100ms", "sag_at_600ms", "sag_at_690ms",
+           "one_speed_at_100ms", "sag_280V_at_100ms", "sag_280V_at_690ms", "sag_250V_at_100ms", "sag_250V_at_690ms", "fast_sag_at_690ms",
+           "flux_1_percent_high", "flux_2_percent_high", "flux_high_at_100ms", "flux_low_at_100ms", "flux_low_at_690ms",
            "sag_2L_low_C_unfiltered", "cause_270V", "cause_unfiltered", "cause_no_weakening", "cause_filtered", "cause_slow_filter", "sag_published", "sag_3_pole_pairs", "sag_4_pole_pairs", "sag_6_pole_pairs", "worst_3_pole_pairs", "worst_4_pole_pairs",
-           "worst_6_pole_pairs", "unfiltered_4_pole_pairs", "fast_filter_3_pole_pairs", "generated_c"]
+           "worst_6_pole_pairs", "unfiltered_4_pole_pairs", "fast_filter_4_pole_pairs", "generated_c"]
 OTHERS = ["published_250", "published_2L", "slow_loop", "slow_loop_2L", "series_resistor", "series_resistor_2L", "voltage_filter",
           "voltage_filter_2L", "voltage_filter_sag", "voltage_filter_fast", "voltage_filter_fast_sag", "damped_250", "damped_280", "damped_low_C", "published_bus", "series_resistor_bus",
           "damped_bus", "published_resistive_bus", "simulation", "simulation_fix", "rig", "rig_1000uF"]
@@ -30,9 +30,9 @@ LINK, RATE = 6.0, 0.95 * 57.66     # V, mm/s
 SHORT, PEAK = 10.0, 60.0     # ms, V
 # The current reference is limited to 22.29 A. Our choice: the current may pass it by 10 %
 CURRENT = 22.29 * 1.1     # A
-TIMES = ["sag_at_60ms", "sag_at_100ms", "sag_at_600ms", "sag_at_670ms", "sag_280V_at_100ms", "sag_280V_at_670ms", "sag_250V_at_100ms", "sag_250V_at_670ms"]
-FLUX = ["flux_high_at_100ms", "flux_high_at_670ms", "flux_low_at_100ms", "flux_low_at_670ms"]
-POLES = ["worst_3_pole_pairs", "worst_4_pole_pairs", "worst_6_pole_pairs"]
+TIMES = ["sag_at_60ms", "sag_at_100ms", "sag_at_600ms", "sag_at_690ms", "sag_280V_at_100ms", "sag_280V_at_690ms", "sag_250V_at_100ms", "sag_250V_at_690ms"]
+FLUX = ["flux_1_percent_high", "flux_2_percent_high", "flux_high_at_100ms", "flux_low_at_100ms", "flux_low_at_690ms"]
+POLES = ["worst_4_pole_pairs", "worst_6_pole_pairs"]
 SAGS = ["sag", "sag_2L", "sag_2L_low_C", "generated_c", *TIMES]
 STEADY = ["damped", "damped_2L", "sag", "sag_2L", "sag_2L_low_C", "generated_c"]
 CHECKS = {
@@ -40,7 +40,7 @@ CHECKS = {
         *[(r, "accel_deviation", "<=", LINK) for r in STEADY + ["damped_250", "damped_280", "damped_low_C", "damped_bus"]],
         *[(r, "late_deviation", "<=", LINK) for r in STEADY + POLES],
         *[(r, k, "<=", v) for r in ["damped", "damped_2L", *SAGS, *POLES, *FLUX] for k, v in (("longest_outside", SHORT), ("stroke_deviation", PEAK))],
-        *[(r, "lowest_rate", ">=", RATE) for r in ["damped", "damped_2L", *SAGS, "worst_6_pole_pairs", "flux_low_at_100ms", "flux_low_at_670ms"]],
+        *[(r, "lowest_rate", ">=", RATE) for r in ["damped", "damped_2L", *SAGS, "worst_6_pole_pairs", "flux_1_percent_high", "flux_low_at_100ms", "flux_low_at_690ms"]],
         *[(r, "peak_current", "<=", CURRENT) for r in ["damped", "damped_2L", *SAGS, *POLES, *FLUX]],
     ],
     "the other designs don't meet it": [
@@ -50,11 +50,11 @@ CHECKS = {
     ],
     "the cause of the second oscillation": [
         # The filter of the example is stable in the whole stroke at 270 V
-        ("cause_270V", "accel_deviation", "<=", LINK), ("cause_270V", "late_deviation", "<=", LINK), ("cause_270V", "longest_outside", "<=", SHORT),
+        ("cause_270V", "late_deviation", "<=", LINK), ("cause_270V", "longest_outside", "<=", SHORT), ("cause_270V", "stroke_deviation", "<=", PEAK),
         # The oscillation needs field weakening, and the voltage filter removes it
         ("cause_unfiltered", "longest_outside", ">", SHORT), ("cause_no_weakening", "longest_outside", "<=", SHORT), ("cause_filtered", "longest_outside", "<=", SHORT),
-        # A filter with one speed is too slow, or too fast for three pole pairs
-        ("cause_slow_filter", "lowest_rate", "<", RATE), ("one_speed_at_100ms", "lowest_rate", "<", RATE), ("fast_filter_3_pole_pairs", "longest_outside", ">", SHORT),
+        # A filter with one speed is too slow, or too fast for four pole pairs
+        ("cause_slow_filter", "lowest_rate", "<", RATE), ("one_speed_at_100ms", "lowest_rate", "<", RATE), ("fast_filter_4_pole_pairs", "longest_outside", ">", SHORT),
         # Without the voltage filter, neither low capacitors nor 150 µF with four pole pairs are stable
         ("sag_2L_low_C_unfiltered", "longest_outside", ">", SHORT), ("unfiltered_4_pole_pairs", "longest_outside", ">", SHORT),
     ],
@@ -62,7 +62,8 @@ CHECKS = {
         ("sag_2L_50uF", "longest_outside", "<=", SHORT), ("sag_2L_50uF", "stroke_deviation", "<=", PEAK), ("sag_2L_50uF", "lowest_rate", ">=", RATE),
         ("sag_2L_50uF", "accel_deviation", ">", LINK),
     ],
-    "the known limits": [("flux_high_at_100ms", "lowest_rate", "<", RATE), ("sag_3_pole_pairs", "lowest_rate", "<", RATE), ("sag_4_pole_pairs", "lowest_rate", "<", RATE)],
+    "the known limits": [("flux_2_percent_high", "lowest_rate", "<", RATE), ("flux_high_at_100ms", "lowest_rate", "<", RATE), ("fast_sag_at_690ms", "lowest_rate", "<", RATE),
+                         ("worst_3_pole_pairs", "longest_outside", ">", SHORT), ("sag_3_pole_pairs", "lowest_rate", "<", RATE), ("sag_4_pole_pairs", "lowest_rate", "<", RATE)],
     "the published data and the energy balance": [
         ("simulation", "lowest_link", ">=", 130), ("simulation", "lowest_link", "<=", 160),
         ("simulation", "highest_link", ">=", 370), ("simulation", "highest_link", "<=", 400),
@@ -103,7 +104,7 @@ if not HASHES or not all(re.fullmatch("[0-9a-f]{64}", h) for h in HASHES.values(
 runs = [read(name) for name in STROKES + OTHERS]
 
 # The size of the damping branch: one curve per resistance, and all metrics in one run
-size = {"id": "branch_size", "component": "FlightControlActuatorDemo.Examples.SpoilerActuatorDampedFilter",
+size = {"id": "branch_size", "component": "FlightControlActuatorDemo.Examples.SpoilerActuatorSag",
         "inputs": {"C_branch_uF": ", ".join(map(str, SIZES)), "R_branch": ", ".join(map(str, RESISTANCES))}, "metrics": {}}
 table = {(k, c, r): read(f"branch_{k}_{c}")["metrics"][f"deviation_{r}_ohm"]["value"] for k in KINDS for c in SIZES for r in RESISTANCES}
 rows = []

@@ -81,37 +81,42 @@ const GROUPS = Dict(
             (; WORST..., w_rise = 1.0e6), 0.8,
         ),
     ],
-    # A 75 µF branch with twice the inductance meets the limit at 270 V. These runs show what
-    # makes it oscillate in the sag: only field weakening or its voltage filter changes.
+    # A 75 µF branch with twice the inductance is stable at 270 V, without the voltage filter.
+    # These runs show what makes it oscillate in the sag. Each changes one thing.
     "cause" => [
-        ("cause_270V", DAMPED, SMALL, 0.8),
+        ("cause_270V", SAG, (; SMALL..., w_rise = 1.0e6, V_drop = 0.0), 0.8),
         ("cause_unfiltered", SAG, (; SMALL..., w_rise = 1.0e6), 0.8),
         ("cause_no_weakening", SAG, (; SMALL..., field_weakening = false), 1.0),
         ("cause_filtered", SAG, SMALL, 0.8),
         ("cause_slow_filter", SAG, (; SMALL..., w_rise = 500.0, w_fall = 500.0), 0.8),
     ],
-    # The sag can start at any time. These runs have twice the inductance and capacitors 20 % low
+    # The sag can start at any time. The controller samples every 0.5 ms, and these sags start
+    # between two samples. Twice the inductance, and capacitors 20 % low
     "sag_time" => [
-        ("sag_at_60ms", SAG, (; WORST..., t_sag = 0.06), 1.0),
-        ("sag_at_100ms", SAG, (; WORST..., t_sag = 0.1), 0.8),
-        ("sag_at_600ms", SAG, (; WORST..., t_sag = 0.6), 0.8),
-        ("sag_at_670ms", SAG, (; WORST..., t_sag = 0.67), 0.8),
+        ("sag_at_60ms", SAG, (; WORST..., t_sag = 0.0602), 1.0),
+        ("sag_at_100ms", SAG, (; WORST..., t_sag = 0.1002), 0.8),
+        ("sag_at_600ms", SAG, (; WORST..., t_sag = 0.6002), 0.8),
+        ("sag_at_690ms", SAG, (; WORST..., t_sag = 0.6902), 0.8),
         # A filter with one speed: its output is late when the bus falls
-        ("one_speed_at_100ms", SAG, (; WORST..., t_sag = 0.1, w_rise = 1250.0, w_fall = 1250.0), 0.8),
+        ("one_speed_at_100ms", SAG, (; WORST..., t_sag = 0.1002, w_rise = 3000.0, w_fall = 3000.0), 0.8),
     ],
-    # The same from the highest and the lowest bus voltage in steady state
+    # From the highest and the lowest bus voltage in steady state, with twice the inductance. The
+    # nominal capacitors are the worst case for the rate
     "sag_bus" => [
-        ("sag_280V_at_100ms", SAG, (; WORST..., V_bus = 280.0, V_drop = 80.0, t_sag = 0.1), 0.8),
-        ("sag_280V_at_670ms", SAG, (; WORST..., V_bus = 280.0, V_drop = 80.0, t_sag = 0.67), 0.8),
-        ("sag_250V_at_100ms", SAG, (; WORST..., V_bus = 250.0, V_drop = 50.0, t_sag = 0.1), 0.8),
-        ("sag_250V_at_670ms", SAG, (; WORST..., V_bus = 250.0, V_drop = 50.0, t_sag = 0.67), 0.8),
+        ("sag_280V_at_100ms", SAG, (; DOUBLE_L..., V_bus = 280.0, V_drop = 80.0, t_sag = 0.1002), 0.8),
+        ("sag_280V_at_690ms", SAG, (; DOUBLE_L..., V_bus = 280.0, V_drop = 80.0, t_sag = 0.6911), 0.8),
+        ("sag_250V_at_100ms", SAG, (; DOUBLE_L..., V_bus = 250.0, V_drop = 50.0, t_sag = 0.1002), 0.8),
+        ("sag_250V_at_690ms", SAG, (; DOUBLE_L..., V_bus = 250.0, V_drop = 50.0, t_sag = 0.6911), 0.8),
+        # The bus falls in 0.2 ms instead of 1 ms
+        ("fast_sag_at_690ms", SAG, (; DOUBLE_L..., t_sag = 0.6902, t_edge = 0.2e-3), 0.8),
     ],
-    # Motor flux 5 % above and below nominal, with twice the inductance
+    # Motor flux above and below nominal
     "sag_flux" => [
-        ("flux_high_at_100ms", SAG, (; DOUBLE_L..., flux_error = 0.05, t_sag = 0.1), 0.8),
-        ("flux_high_at_670ms", SAG, (; DOUBLE_L..., flux_error = 0.05, t_sag = 0.67), 0.8),
-        ("flux_low_at_100ms", SAG, (; DOUBLE_L..., flux_error = -0.05, t_sag = 0.1), 0.8),
-        ("flux_low_at_670ms", SAG, (; DOUBLE_L..., flux_error = -0.05, t_sag = 0.67), 0.8),
+        ("flux_1_percent_high", SAG, (flux_error = 0.01, t_sag = 0.1002), 0.8),
+        ("flux_2_percent_high", SAG, (flux_error = 0.02, t_sag = 0.1002), 0.8),
+        ("flux_high_at_100ms", SAG, (; DOUBLE_L..., flux_error = 0.05, t_sag = 0.1002), 0.8),
+        ("flux_low_at_100ms", SAG, (; DOUBLE_L..., flux_error = -0.05, t_sag = 0.1002), 0.8),
+        ("flux_low_at_690ms", SAG, (; DOUBLE_L..., flux_error = -0.05, t_sag = 0.6902), 0.8),
     ],
     # The source gives no number of pole pairs
     "pole_pairs" => [
@@ -127,7 +132,7 @@ const GROUPS = Dict(
             "unfiltered_4_pole_pairs", SAG,
             (; DOUBLE_L..., C_branch = 150.0e-6, p = 4.0, w_rise = 1.0e6), 1.0,
         ),
-        ("fast_filter_3_pole_pairs", SAG, (; WORST..., p = 3.0, w_rise = 2000.0, w_fall = 2000.0), 1.0),
+        ("fast_filter_4_pole_pairs", SAG, (; WORST..., p = 4.0, w_rise = 3000.0, w_fall = 3000.0), 1.0),
     ],
     # A bus with 100 µH and 50 mΩ. In series with the filter, it has the same effect on the
     # link as a larger inductance and resistance in the filter.
@@ -385,14 +390,13 @@ branch resistors.
 """
 function save_branch(kind, C_uF)
     accelerating = startswith(kind, "accel")
-    analysis = accelerating ? DAMPED : SAG
     inputs = endswith(kind, "2L") ? DOUBLE_L : (;)
     if startswith(kind, "unfiltered")
         inputs = (; inputs..., w_rise = 1.0e6)
     end
     metrics = Dict{String, Any}()
     for R_branch in (1.0, 1.5, 2.0, 3.0)
-        r = analysis(; stop = accelerating ? ACCELERATING[2] : 0.75, C_branch = C_uF * 1.0e-6, R_branch, inputs...)
+        r = SAG(; stop = accelerating ? ACCELERATING[2] : 0.75, C_branch = C_uF * 1.0e-6, R_branch, inputs...)
         s, m = r.sol, symbolic_container(r)
         k = within(s.t, accelerating ? ACCELERATING : (LATE_START, slowing(s, m)))
         off = maximum(abs.(s[m.filter.v_link][k] .- s[m.bus.v][k]))
@@ -400,7 +404,7 @@ function save_branch(kind, C_uF)
     end
     return save_metrics(
         "branch_$(kind)_$C_uF",
-        analysis == SAG ? "SpoilerActuatorSag" : "SpoilerActuatorDampedFilter",
+        "SpoilerActuatorSag",
         (; C_branch = C_uF * 1.0e-6, R_branch = "1.0, 1.5, 2.0 and 3.0", inputs...),
         metrics,
     )

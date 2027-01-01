@@ -1,8 +1,8 @@
 """
 Supplies a DC voltage with an optional sag.
 
-An ideal source holds `V_nominal` and falls by `V_drop` at `t_sag`, in a ramp that takes `t_edge`. The source has no impedance, so the voltage doesn't depend on
-the current drawn.
+An ideal source holds `V_nominal` and falls by `V_drop` at `t_sag`, in a ramp that takes `t_edge`.
+The source has no impedance, so the voltage doesn't depend on the current drawn.
 """
 component AircraftSupply
   "Positive terminal"

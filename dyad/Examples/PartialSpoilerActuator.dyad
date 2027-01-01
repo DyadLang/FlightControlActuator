@@ -6,7 +6,7 @@ published 270 V inboard spoiler actuator. `data/SOURCES.md` lists each one with 
 conversion to SI units and what had to be assumed.
 """
 partial component PartialSpoilerActuator
-  bus = FlightControlActuatorDemo.Components.AircraftSupply(V_nominal = V_bus, V_drop = V_drop, t_sag = t_sag) {^bus}
+  bus = FlightControlActuatorDemo.Components.AircraftSupply(V_nominal = V_bus, V_drop = V_drop, t_sag = t_sag, t_edge = t_edge) {^bus}
   ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
   command = FlightControlActuatorDemo.Components.StrokeCommand(x_start = x_start, stroke = x_end - x_start, rate = (x_end - x_start) / t_command, t_accel = 1e-3, t_start = t_start) {^command}
   controller = FlightControlActuatorDemo.Components.DigitalOuterController(generated_c = generated_c, field_weakening = field_weakening, w_rise = w_rise, w_fall = w_fall, w_pos = w_pos, w_speed = w_speed, v_max = v_limit, i_max = i_limit, k_screw = ratio, J_total = J_total, p = p, Rs = Rs, Ls = Ls, psi_m = psi_m * flux_assumed, m_max = m_max) {^controller}
@@ -23,10 +23,12 @@ partial component PartialSpoilerActuator
   parameter V_drop::Voltage = 0
   "Start of the sag"
   parameter t_sag::Time = 0.35
+  "Time in which the bus voltage falls"
+  parameter t_edge::Time = 1e-3
   "Turns field weakening on"
   parameter field_weakening::Boolean = false
   "Bandwidth of the voltage filter of field weakening while the link voltage rises"
-  parameter w_rise::AngularVelocity = 300
+  parameter w_rise::AngularVelocity = 1000
   "Bandwidth of the voltage filter of field weakening while the link voltage falls"
   parameter w_fall::AngularVelocity = 1e6
   "Current-loop bandwidth, a tenth of the 20 kHz switching frequency"

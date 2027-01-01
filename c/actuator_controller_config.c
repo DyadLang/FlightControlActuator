@@ -19,7 +19,7 @@ Config actuator_controller_config(void) {
         .voltage_filter_V0 = 270.0,
         .w_falL = 1.0e6,
         .w_pos = 40.6,
-        .w_rise = 300.0,
+        .w_rise = 1000.0,
         .w_speed = 628.3185307179587,
         .weakening_k_v = 0.98,
     };

@@ -1,6 +1,6 @@
 # FlightControlActuatorDemo
 
-<!-- story:start sources=4e0b9d1befe6 body=20078691eff0 - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=7f8c9b11c679 body=794959995ed2 - generated from deck/deck.json; edit that and build the deck again -->
 **Supply Stability Analysis of an Electric Spoiler Actuator.** System simulation of the 270 V supply, input filter, motor drive, ball screw and spoiler.
 
 ## Problem
@@ -27,9 +27,9 @@ Bus, input filter, motor drive, ball screw and spoiler, with published parameter
 |---|---|
 | Largest deviation during the acceleration, with twice the filter inductance. Published filter: 173 V | 5.8 V |
 | Largest deviation late in the sag, with twice the filter inductance | 3.0 V |
-| Lowest ram rate for all examined sag times. Limit: 54.8 mm/s. Without field weakening: 44 mm/s | 54.9 mm/s |
+| Lowest ram rate for all examined sag times. Limit: 54.78 mm/s. Without field weakening: 44 mm/s | 54.83 mm/s |
 
-Short transients reach 24 V from the bus. The branch has four times the original capacitance of the spoiler actuator. With four pole pairs or 5 % more magnet flux, the ram is too slow (54 mm/s and 53 mm/s). The model has an ideal bus and no switching ripple or temperature, so the real margin can be smaller.
+Short transients reach 24 V from the bus. The branch has four times the original capacitance of the spoiler actuator. With four pole pairs or 2 % more magnet flux, the ram is too slow (53.7 mm/s and 54.6 mm/s). The model has an ideal bus and no switching ripple or temperature, so the real margin can be smaller.
 
 **Limits:** The simulated test has a larger amplitude. Two tests with a stabilizing control do not agree. No test has field weakening. No measured data for the actuator link voltage.
 

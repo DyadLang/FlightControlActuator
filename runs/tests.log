@@ -4,45 +4,45 @@ Test Summary:               | Total  Time
 Test Summary:                          | Total  Time
 `FlightControlActuatorDemo.Components` |     0  0.0s
 Test Summary:                        | Pass  Total     Time
-`FlightControlActuatorDemo.Examples` |   16     16  1m58.8s
+`FlightControlActuatorDemo.Examples` |   16     16  2m03.9s
 exit 0
 == GROUP Link
 Test Summary:                            | Pass  Total     Time
-Five designs while the motor accelerates |   10     10  1m32.0s
-Test Summary:           | Pass  Total   Time
-Closing stroke at 270 V |    7      7  10.6s
+Five designs while the motor accelerates |   10     10  1m33.1s
+Test Summary:           | Pass  Total  Time
+Closing stroke at 270 V |    7      7  9.4s
 Test Summary:                                  | Pass  Total  Time
-The ram stops with twice the filter inductance |    1      1  9.9s
+The ram stops with twice the filter inductance |    1      1  9.2s
 exit 0
 == GROUP Sag
 Test Summary:                        | Pass  Total   Time
-Sag to 200 V without field weakening |    5      5  40.3s
+Sag to 200 V without field weakening |    5      5  41.3s
 Test Summary:                     | Pass  Total   Time
-The recommended design in the sag |   12     12  25.2s
+The recommended design in the sag |   12     12  25.4s
 Test Summary:                            | Pass  Total   Time
-A filter on all uses of the link voltage |    2      2  10.1s
+A filter on all uses of the link voltage |    2      2  10.9s
 Test Summary:                        | Pass  Total   Time
-Field weakening and the input filter |    8      8  46.9s
+Field weakening and the input filter |    8      8  45.8s
 Test Summary:                             | Pass  Total   Time
-The number of pole pairs is an assumption |    7      7  37.5s
+The number of pole pairs is an assumption |    5      5  28.5s
 exit 0
 == GROUP Corners
 Test Summary:                                   | Pass  Total     Time
-Sags at other times and from other bus voltages |   11     11  1m04.8s
-Test Summary:                    | Pass  Total   Time
-Flux 5 % above and below nominal |    4      4  16.8s
+Sags at other times and from other bus voltages |   18     18  1m42.1s
+Test Summary:                | Pass  Total   Time
+Flux above and below nominal |    6      6  26.8s
 exit 0
 == GROUP Data
-Test Summary:                                | Pass  Total  Time
-Published simulation of the spoiler actuator |    4      4  9.8s
+Test Summary:                                | Pass  Total   Time
+Published simulation of the spoiler actuator |    4      4  10.2s
 Test Summary:                                       | Pass  Total   Time
-Measured oscillation of a drive behind an LC filter |    4      4  24.2s
+Measured oscillation of a drive behind an LC filter |    4      4  25.5s
 exit 0
 == GROUP Code
 Test Summary:                                       | Pass  Total   Time
-Generated C closes the spoiler like the Dyad blocks |    2      2  50.8s
+Generated C closes the spoiler like the Dyad blocks |    2      2  54.4s
 Test Summary:                                      | Pass  Total  Time
 The C runs only at the period it was generated for |    1      1  0.3s
 Test Summary:                           | Pass  Total   Time
-The committed C matches the Dyad source |    9      9  17.6s
+The committed C matches the Dyad source |    9      9  20.0s
 exit 0

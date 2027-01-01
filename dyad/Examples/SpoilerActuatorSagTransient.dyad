@@ -7,10 +7,12 @@ analysis SpoilerActuatorSagTransient
   parameter V_drop::Voltage = 70
   "Time at which the sag starts"
   parameter t_sag::Time = 0.35
+  "Time in which the bus voltage falls"
+  parameter t_edge::Time = 1e-3
   "Turns field weakening on"
   parameter field_weakening::Boolean = true
   "Bandwidth of the voltage filter of field weakening while the link voltage rises"
-  parameter w_rise::AngularVelocity = 300
+  parameter w_rise::AngularVelocity = 1000
   "Bandwidth of the voltage filter of field weakening while the link voltage falls"
   parameter w_fall::AngularVelocity = 1e6
   "Motor flux above its nominal value, as a fraction"
@@ -27,6 +29,6 @@ analysis SpoilerActuatorSagTransient
   parameter C_branch::Capacitance = 100e-6
   "Resistance of the damping branch"
   parameter R_branch::Resistance = 1.5
-  model = SpoilerActuatorSag(V_bus = V_bus, V_drop = V_drop, t_sag = t_sag, field_weakening = field_weakening, w_rise = w_rise, w_fall = w_fall, flux_error = flux_error, flux_assumed = flux_assumed, p = p, L_filter = L_filter, C_filter = C_filter, C_branch = C_branch, R_branch = R_branch)
+  model = SpoilerActuatorSag(V_bus = V_bus, V_drop = V_drop, t_sag = t_sag, t_edge = t_edge, field_weakening = field_weakening, w_rise = w_rise, w_fall = w_fall, flux_error = flux_error, flux_assumed = flux_assumed, p = p, L_filter = L_filter, C_filter = C_filter, C_branch = C_branch, R_branch = R_branch)
 relations
 end
