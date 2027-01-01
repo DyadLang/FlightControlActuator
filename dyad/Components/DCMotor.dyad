@@ -1,0 +1,150 @@
+"""
+Represents the published DC equivalent of the actuator's brushless motor.
+
+It has one winding with a resistance and an inductance, and a constant ratio of torque to current.
+"""
+component DCMotor
+  "Positive terminal"
+  p = Pin() {^p}
+  "Negative terminal"
+  n = Pin() {^n}
+  "Motor shaft"
+  shaft = Spline() {^shaft}
+  "Measured rotor speed"
+  w = RealOutput() {^w}
+  armature_resistance = ElectricalComponents.Analog.Basic.Resistor(R = R) {^armature_resistance}
+  armature_inductance = ElectricalComponents.Analog.Basic.Inductor(L = L, i(initial = 0)) {^armature_inductance}
+  emf = ElectricalComponents.Analog.Basic.RotationalEMF(k = k) {^emf}
+  rotor = RotationalComponents.Components.Inertia(J = J) {^rotor}
+  stator = RotationalComponents.Components.Fixed() {^stator}
+  speed_sensor = RotationalComponents.Sensors.VelocitySensor() {^speed_sensor}
+  "Armature resistance"
+  parameter R::Resistance = 0.5
+  "Armature inductance"
+  parameter L::Inductance = 450e-6
+  "Back-EMF constant in V.s/rad, equal to the torque constant in N.m/A"
+  parameter k::ElectricalTorqueConstant = 0.129
+  "Rotor inertia"
+  parameter J::MomentOfInertia = 2.746e-5
+relations
+  connect(p, armature_resistance.p) {^id11}
+  connect(armature_resistance.n, armature_inductance.p) {^id12}
+  connect(armature_inductance.n, emf.p) {^id13}
+  connect(emf.n, n) {^id14}
+  connect(emf.housing, stator.spline) {^id15}
+  connect(emf.rotor, rotor.spline_a) {^id16}
+  connect(rotor.spline_b, shaft, speed_sensor.spline) {^id17}
+  connect(speed_sensor.w, w) {^id18}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/DCMotor.svg"}},
+  "_links": {
+    "p": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "pos", "x1": -50, "y1": 150, "x2": 50, "y2": 250, "rot": 0},
+          "diagram": {"iconName": "pos", "x1": -30, "y1": 370, "x2": 30, "y2": 430, "rot": 0}
+        }
+      }
+    },
+    "n": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "neg", "x1": -50, "y1": 750, "x2": 50, "y2": 850, "rot": 0},
+          "diagram": {"iconName": "neg", "x1": -30, "y1": 610, "x2": 30, "y2": 670, "rot": 0}
+        }
+      }
+    },
+    "shaft": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 970, "y1": 470, "x2": 1030, "y2": 530, "rot": 0}
+        }
+      }
+    },
+    "w": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 850, "y1": -100, "x2": 950, "y2": 0, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 830, "y1": 150, "x2": 890, "y2": 210, "rot": 0}
+        }
+      }
+    },
+    "armature_resistance": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 150, "y1": 350, "x2": 250, "y2": 450, "rot": 0}
+        }
+      }
+    },
+    "armature_inductance": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 320, "y1": 350, "x2": 420, "y2": 450, "rot": 0}
+        }
+      }
+    },
+    "emf": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 490, "y1": 450, "x2": 590, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "rotor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 660, "y1": 450, "x2": 760, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "stator": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 410, "y1": 530, "x2": 470, "y2": 590, "rot": 0}
+        }
+      }
+    },
+    "speed_sensor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 820, "y1": 310, "x2": 900, "y2": 390, "rot": 270}
+        }
+      }
+    },
+    "id11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id13": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 540, "y": 400}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id14": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 540, "y": 640}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id15": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 440, "y": 500}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id16": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id17": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 860, "y": 500}],
+        "renderStyle": "standard"
+      }
+    },
+    "id18": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end

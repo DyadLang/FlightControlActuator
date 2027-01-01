@@ -1,0 +1,200 @@
+"""
+Reproduces the published simulation of the spoiler actuator, to check the parameters.
+
+The source replaces the brushless drive by a DC motor and a chopper with analog control. The filter,
+the screw and the spoiler are the same parts as in `SpoilerActuator`. There is no air load, as in
+the published figure. The ram extends by 38.1 mm, which opens the spoiler to 18 degrees.
+"""
+example component PublishedActuator
+  bus = FlightControlActuatorDemo.Components.AircraftSupply() {^bus}
+  ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
+  filter = FlightControlActuatorDemo.Components.InputFilter(R_damping = R_damping) {^filter}
+  motor_ground = ElectricalComponents.Analog.Basic.Ground() {^motor_ground}
+  chopper = FlightControlActuatorDemo.Components.DutyChopper() {^chopper}
+  motor = FlightControlActuatorDemo.Components.DCMotor() {^motor}
+  screw = FlightControlActuatorDemo.Components.ScrewActuator(ratio = 30872, d_bearing = 3.531e-5, c_screw = 1.576e8, m_ram = 0.951, d_ram = 2627) {^screw}
+  ram_position = TranslationalComponents.Sensors.PositionSensor() {^ram_position}
+  spoiler = FlightControlActuatorDemo.Components.SpoilerSurface(r_horn = 0.12446, c_attach = 5.838e7, J = 4.09, d_hinge = 192.3, F_closed = 0, F_knee = 0, F_open = 0) {^spoiler}
+  command = BlockComponents.Sources.Ramp(height = 0.0381, duration = 0.05, start_time = 0.005) {^command}
+  controller = FlightControlActuatorDemo.Components.PublishedController() {^controller}
+  "Resistance added in series to damp the filter"
+  parameter R_damping::Resistance = 0.12
+relations
+  connect(bus.dc_p, filter.bus_p) {^id12}
+  connect(bus.dc_n, filter.bus_n, ground.g) {^id13}
+  connect(filter.link_p, chopper.link_p) {^id14}
+  connect(filter.link_n, chopper.link_n) {^id15}
+  connect(chopper.motor_p, motor.p) {^id16}
+  connect(screw.ram, spoiler.rod, ram_position.flange) {^id17}
+  connect(command.y, controller.x_ref) {^id18}
+  connect(ram_position.s, controller.x) {^id19}
+  connect(motor.w, controller.w) {^id20}
+  connect(chopper.i, controller.i) {^id21}
+  connect(controller.d, chopper.d) {^id22}
+  connect(motor.n, chopper.motor_n, motor_ground.g) {^id23}
+  connect(motor.shaft, screw.shaft) {^id24}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuatorDemo/PublishedActuator.svg"},
+    "tests": {
+      "case1": {
+        "stop": 0.04,
+        "solver": "AutoImplicit",
+        "abstol": 1e-06,
+        "reltol": 1e-06,
+        "atol": {"motor.rotor.w": 15.0},
+        "expect": {"final": {"motor.rotor.w": 1780.0}}
+      }
+    }
+  },
+  "_links": {
+    "bus": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 10, "y1": 520, "x2": 170, "y2": 680, "rot": 0}
+        }
+      }
+    },
+    "ground": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 180, "y1": 730, "x2": 240, "y2": 790, "rot": 0}
+        }
+      }
+    },
+    "filter": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 250, "y1": 520, "x2": 410, "y2": 680, "rot": 0}
+        }
+      }
+    },
+    "motor_ground": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 645, "y1": 730, "x2": 705, "y2": 790, "rot": 0}
+        }
+      }
+    },
+    "chopper": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 480, "y1": 520, "x2": 640, "y2": 680, "rot": 0}
+        }
+      }
+    },
+    "motor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 710, "y1": 520, "x2": 870, "y2": 680, "rot": 0}
+        }
+      }
+    },
+    "screw": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 930, "y1": 530, "x2": 1070, "y2": 670, "rot": 0}
+        }
+      }
+    },
+    "ram_position": {
+      "Dyad": {
+        "placement": {
+          "diagram": {
+            "iconName": "default",
+            "x1": 1065,
+            "y1": 410,
+            "x2": 1145,
+            "y2": 490,
+            "rot": 270
+          }
+        }
+      }
+    },
+    "spoiler": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 1140, "y1": 520, "x2": 1300, "y2": 680, "rot": 0}
+        }
+      }
+    },
+    "command": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 100, "y1": 200, "x2": 200, "y2": 300, "rot": 0}
+        }
+      }
+    },
+    "controller": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 270, "y1": 170, "x2": 430, "y2": 330, "rot": 0}
+        }
+      }
+    },
+    "id12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id13": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 210, "y": 648}],
+        "renderStyle": "standard"
+      }
+    },
+    "id14": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id15": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id16": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id17": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 1105, "y": 600}],
+        "renderStyle": "standard"
+      }
+    },
+    "id18": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id19": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 1105, "y": 202}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id20": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 854, "y": 234}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id21": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 586.6, "y": 266}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id22": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 533.3, "y": 298}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id23": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 675, "y": 648}],
+        "renderStyle": "standard"
+      }
+    },
+    "id24": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end

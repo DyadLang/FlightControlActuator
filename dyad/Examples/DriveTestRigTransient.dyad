@@ -1,0 +1,16 @@
+"Runs the laboratory test for 0.8 s after the current step."
+analysis DriveTestRigTransient
+  extends TransientAnalysis(stop = 2.3, abstol = 1e-6, reltol = 1e-6, saveat = 1e-3)
+  "Filter inductance"
+  parameter L_filter::Inductance = 39.5e-3
+  "Filter capacitance"
+  parameter C_filter::Capacitance = 500e-6
+  "Filter resistance"
+  parameter R_filter::Resistance = 1.1
+  "Bandwidth of the filter on the measured link voltage"
+  parameter w_filter::AngularVelocity = 600
+  "Current after the step, peak"
+  parameter i_after::Current = 5.36
+  model = DriveTestRig(L_filter = L_filter, C_filter = C_filter, R_filter = R_filter, w_filter = w_filter, i_after = i_after)
+relations
+end

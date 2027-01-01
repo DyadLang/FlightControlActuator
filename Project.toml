@@ -6,7 +6,6 @@ authors = ["JuliaHub"]
 [deps]
 BlockComponents = "1ef5d832-be8e-447f-9f2c-8b5d17d15fd3"
 DiscreteComponents = "b5590941-51af-4a5a-9bca-5ae7cd448b75"
-DyadControlSystems = "6f9e59d0-2838-4fee-9bce-c163a6c9592b"
 DyadInterface = "99806f68-afab-45ca-9d8c-ceff6bc61f54"
 ElectricDriveDemoComponents = "17462ed6-dd56-4b9b-9702-f0a31c106538"
 ElectricalComponents = "3fc4c519-469d-4ff5-98c9-d4d06b1514a2"
@@ -26,7 +25,6 @@ TranslationalComponents = "42acc370-819b-4877-bdd6-eb3294461f5d"
 [compat]
 BlockComponents = "5.1.0"
 DiscreteComponents = "0.6.2"
-DyadControlSystems = "2.7.1"
 ElectricDriveDemoComponents = "0.1"
 ElectricalComponents = "3.0.1"
 JSON = "0.21, 1"

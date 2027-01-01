@@ -1,0 +1,10 @@
+"Runs the sag with the outer controller as generated C."
+analysis SpoilerActuatorGeneratedCTransient
+  extends TransientAnalysis(stop = 0.8, abstol = 1e-6, reltol = 1e-6)
+  "Motor flux above its nominal value, as a fraction"
+  parameter flux_error::Real = 0
+  "Filter inductance"
+  parameter L_filter::Inductance = 300e-6
+  model = SpoilerActuatorGeneratedC(flux_error = flux_error, L_filter = L_filter)
+relations
+end

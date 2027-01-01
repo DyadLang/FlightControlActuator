@@ -17,7 +17,6 @@ end
 
 import BlockComponents
 import DiscreteComponents
-import DyadControlSystems
 import DyadInterface
 import ElectricDriveDemoComponents
 import ElectricalComponents
@@ -201,12 +200,22 @@ component.
 end
 
 
-include("ActuatorController_definition.jl")
 include("AircraftSupply_definition.jl")
-include("ContinuousOuterController_definition.jl")
-include("ControlSurface_definition.jl")
+include("DCMotor_definition.jl")
+include("DampedInputFilter_definition.jl")
 include("DigitalOuterController_definition.jl")
+include("DutyChopper_definition.jl")
+include("DutyCycle_definition.jl")
+include("DutyInverter_definition.jl")
 include("GeneratedOuterController_definition.jl")
+include("Horn_definition.jl")
+include("InputFilter_definition.jl")
+include("MotorDrive_definition.jl")
 include("OuterController_definition.jl")
 include("PositionLoop_definition.jl")
+include("PublishedController_definition.jl")
+include("SampledCurrentLoop_definition.jl")
+include("ScrewActuator_definition.jl")
+include("SpoilerAirLoad_definition.jl")
+include("SpoilerSurface_definition.jl")
 include("StrokeCommand_definition.jl")

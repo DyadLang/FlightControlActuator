@@ -1,0 +1,78 @@
+"""
+Feeds a DC motor from the link at a given duty cycle, averaged over each switching period.
+
+A full bridge gives both signs, so the duty cycle runs from -1 to 1. No loss is included.
+"""
+component DutyChopper
+  "Positive link terminal"
+  link_p = Pin() {^link_p}
+  "Negative link terminal"
+  link_n = Pin() {^link_n}
+  "Positive motor terminal"
+  motor_p = Pin() {^motor_p}
+  "Negative motor terminal"
+  motor_n = Pin() {^motor_n}
+  "Duty cycle"
+  d = RealInput() {^d}
+  "Measured motor current"
+  i = RealOutput() {^i}
+relations
+  i = -motor_p.i
+  motor_p.i + motor_n.i = 0
+  motor_p.v - motor_n.v = d * (link_p.v - link_n.v)
+  link_p.i = d * i
+  link_p.i + link_n.i = 0
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/DutyChopper.svg"}},
+  "_links": {
+    "link_p": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "pos", "x1": -50, "y1": 150, "x2": 50, "y2": 250, "rot": 0},
+          "diagram": {"iconName": "pos", "x1": -50, "y1": 150, "x2": 50, "y2": 250, "rot": 0}
+        }
+      }
+    },
+    "link_n": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "neg", "x1": -50, "y1": 750, "x2": 50, "y2": 850, "rot": 0},
+          "diagram": {"iconName": "neg", "x1": -50, "y1": 750, "x2": 50, "y2": 850, "rot": 0}
+        }
+      }
+    },
+    "motor_p": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "pos", "x1": 950, "y1": 150, "x2": 1050, "y2": 250, "rot": 0},
+          "diagram": {"iconName": "pos", "x1": 950, "y1": 150, "x2": 1050, "y2": 250, "rot": 0}
+        }
+      }
+    },
+    "motor_n": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "neg", "x1": 950, "y1": 750, "x2": 1050, "y2": 850, "rot": 0},
+          "diagram": {"iconName": "neg", "x1": 950, "y1": 750, "x2": 1050, "y2": 850, "rot": 0}
+        }
+      }
+    },
+    "d": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 283, "y1": -100, "x2": 383, "y2": 0, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 283, "y1": -50, "x2": 383, "y2": 50, "rot": 0}
+        }
+      }
+    },
+    "i": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 616, "y1": -100, "x2": 716, "y2": 0, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 616, "y1": -50, "x2": 716, "y2": 50, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

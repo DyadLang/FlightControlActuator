@@ -1,5 +1,0 @@
-"Runs the same sag with field weakening."
-analysis ElectromechanicalActuatorRecoveredTransient
-  extends ElectromechanicalActuatorSagTransient(field_weakening = true)
-relations
-end

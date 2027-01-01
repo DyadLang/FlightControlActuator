@@ -1,34 +1,42 @@
-GROUP=Generated
+== GROUP Generated
 Test Summary:               | Total  Time
 `FlightControlActuatorDemo` |     0  0.0s
 Test Summary:                          | Total  Time
 `FlightControlActuatorDemo.Components` |     0  0.0s
 Test Summary:                        | Pass  Total     Time
-`FlightControlActuatorDemo.Examples` |   11     11  4m06.3s
-GROUP=Stroke
-Test Summary:     | Pass  Total  Time
-Hand calculations |    7      7  0.2s
-Test Summary: | Pass  Total     Time
-Normal supply |   20     20  2m40.0s
-Test Summary: | Pass  Total   Time
-Sag to 200 V  |   19     19  53.1s
-Test Summary:                  | Pass  Total   Time
-Another motor winding at 200 V |   18     18  47.9s
-Test Summary:                      | Pass  Total   Time
-The supply returns during the move |   16     16  47.6s
-Test Summary: | Pass  Total     Time
-Deeper sags   |    5      5  1m38.7s
-Test Summary:                         | Pass  Total     Time
-Wrong magnet flux in both controllers |    8      8  1m38.7s
-GROUP=Code
-Test Summary:                                  | Pass  Total     Time
-Generated C flies the sag like the Dyad blocks |    2      2  3m35.2s
+`FlightControlActuatorDemo.Examples` |   16     16  2m39.8s
+exit 0
+== GROUP Link
+Test Summary:                            | Pass  Total     Time
+Five designs while the motor accelerates |   12     12  2m37.6s
+Test Summary:           | Pass  Total   Time
+Closing stroke at 270 V |    7      7  12.3s
+Test Summary:                                  | Pass  Total   Time
+The ram stops with twice the filter inductance |    2      2  11.8s
+exit 0
+== GROUP Sag
+Test Summary:                        | Pass  Total     Time
+Sag to 200 V without field weakening |    5      5  1m02.2s
+Test Summary:                     | Pass  Total   Time
+Sag to 200 V with field weakening |    9      9  42.5s
+Test Summary:                                | Pass  Total   Time
+The start of the sag and the stop of the ram |    8      8  37.8s
+Test Summary:                             | Pass  Total   Time
+The size of the damping branch in the sag |    4      4  44.4s
+Test Summary:                                        | Pass  Total   Time
+The rate depends on the assumed number of pole pairs |    4      4  22.5s
+exit 0
+== GROUP Data
+Test Summary:                                | Pass  Total   Time
+Published simulation of the spoiler actuator |    4      4  12.7s
+Test Summary:                                       | Pass  Total   Time
+Measured oscillation of a drive behind an LC filter |    4      4  33.2s
+exit 0
+== GROUP Code
+Test Summary:                                       | Pass  Total     Time
+Generated C closes the spoiler like the Dyad blocks |    2      2  1m10.7s
 Test Summary:                                      | Pass  Total  Time
-The C runs only at the period it was generated for |    1      1  0.4s
-Test Summary:                           | Pass  Total     Time
-The committed C matches the Dyad source |    9      9  1m20.3s
-GROUP=Loops
-Test Summary:                             | Pass  Total     Time
-Loop margins over the normal supply range |   12     12  1m24.0s
-Test Summary:                                                  | Pass  Total     Time
-Sampled controller and continuous twin agree on a surface step |    2      2  1m31.4s
+The C runs only at the period it was generated for |    1      1  0.6s
+Test Summary:                           | Pass  Total   Time
+The committed C matches the Dyad source |    9      9  24.2s
+exit 0

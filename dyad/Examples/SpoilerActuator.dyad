@@ -1,0 +1,49 @@
+"""
+Closes an inboard spoiler against the air load, on a 270 V bus, through the published input filter.
+
+The ram moves from 38.1 mm to 0, which closes the spoiler from 18 degrees. While the motor speeds
+up at its current limit, the drive and the filter oscillate against each other.
+"""
+example component SpoilerActuator
+  extends PartialSpoilerActuator
+  filter = FlightControlActuatorDemo.Components.InputFilter(L = L_filter, C = C_filter, R_damping = R_damping, V0 = V_bus) {^filter}
+  "Filter inductance"
+  parameter L_filter::Inductance = 300e-6
+  "Filter capacitance"
+  parameter C_filter::Capacitance = 25e-6
+  "Resistance added in series to damp the filter"
+  parameter R_damping::Resistance = 0.12
+relations
+  connect(bus.dc_p, filter.bus_p) {^id2}
+  connect(bus.dc_n, filter.bus_n) {^id3}
+  connect(filter.link_p, drive.dc_p) {^id4}
+  connect(filter.link_n, drive.dc_n) {^id5}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuatorDemo/SpoilerActuator.svg"},
+    "tests": {
+      "case1": {
+        "stop": 0.8,
+        "solver": "AutoImplicit",
+        "abstol": 1e-06,
+        "reltol": 1e-06,
+        "atol": {"x_mm": 0.1, "spoiler.delta_deg": 0.05},
+        "expect": {"final": {"x_mm": 0.0, "spoiler.delta_deg": 0.35}}
+      }
+    }
+  },
+  "_links": {
+    "filter": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 290, "y1": 520, "x2": 450, "y2": 680, "rot": 0}
+        }
+      }
+    },
+    "id2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id4": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id5": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end

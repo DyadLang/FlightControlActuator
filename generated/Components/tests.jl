@@ -16,13 +16,23 @@ end
 
 
 @testset "`FlightControlActuatorDemo.Components`" begin
-include("ActuatorController_test.jl")
 include("AircraftSupply_test.jl")
-include("ContinuousOuterController_test.jl")
-include("ControlSurface_test.jl")
+include("DCMotor_test.jl")
+include("DampedInputFilter_test.jl")
 include("DigitalOuterController_test.jl")
+include("DutyChopper_test.jl")
+include("DutyCycle_test.jl")
+include("DutyInverter_test.jl")
 include("GeneratedOuterController_test.jl")
+include("Horn_test.jl")
+include("InputFilter_test.jl")
+include("MotorDrive_test.jl")
 include("OuterController_test.jl")
 include("PositionLoop_test.jl")
+include("PublishedController_test.jl")
+include("SampledCurrentLoop_test.jl")
+include("ScrewActuator_test.jl")
+include("SpoilerAirLoad_test.jl")
+include("SpoilerSurface_test.jl")
 include("StrokeCommand_test.jl")
 end

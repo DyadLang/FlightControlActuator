@@ -23,10 +23,6 @@ import DiscreteComponents
 let api = isdefined(DiscreteComponents, :__dyad_constructor_api) ? DiscreteComponents.__dyad_constructor_api : 1
   api == 2 || error("DiscreteComponents was generated with Dyad constructor API version $api, but FlightControlActuatorDemo requires version 2 (the `__overrides` dict override channel). Regenerate DiscreteComponents with the same Dyad compiler that generated FlightControlActuatorDemo.")
 end
-import DyadControlSystems
-let api = isdefined(DyadControlSystems, :__dyad_constructor_api) ? DyadControlSystems.__dyad_constructor_api : 1
-  api == 2 || error("DyadControlSystems was generated with Dyad constructor API version $api, but FlightControlActuatorDemo requires version 2 (the `__overrides` dict override channel). Regenerate DyadControlSystems with the same Dyad compiler that generated FlightControlActuatorDemo.")
-end
 import DyadInterface
 import ElectricDriveDemoComponents
 let api = isdefined(ElectricDriveDemoComponents, :__dyad_constructor_api) ? ElectricDriveDemoComponents.__dyad_constructor_api : 1

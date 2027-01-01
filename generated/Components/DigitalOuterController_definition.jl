@@ -19,29 +19,28 @@ C, and a hold on each output.
 | `generated_c`         | Runs the C generated from `OuterController` instead of the Dyad blocks                         | --  |   false |
 | `Ts`         | Sample period                         | --  |   5e-4 |
 | `field_weakening`         | Turns field weakening on                         | --  |   false |
-| `w_pos`         | Position-loop bandwidth                         | rad/s  |   2 * pi * 5 |
-| `w_speed`         | Speed-loop bandwidth                         | rad/s  |   2 * pi * 40 |
-| `v_max`         | Ram speed limit                         | m/s  |   0.11 |
-| `i_max`         | Largest peak phase current reference                         | A  |   35 |
-| `k_screw`         | Motor turns in radians per meter of ram travel                         | --  |   2 * pi * 5 / 0.005 |
-| `J_total`         | Inertia at the motor shaft, including everything it moves. The default is the actuator's value, rounded                         | kg.m2  |   2.1e-4 |
-| `p`         | Number of pole pairs                         | --  |   4 |
-| `Rs`         | Phase resistance                         | Ω  |   0.2 |
-| `Ls`         | Phase inductance                         | H  |   0.5e-3 |
-| `psi_m`         | Magnet flux linkage, peak                         | Wb  |   0.052 |
+| `w_pos`         | Position-loop bandwidth                         | rad/s  |   40.6 |
+| `w_speed`         | Speed-loop bandwidth                         | rad/s  |   2 * pi * 100 |
+| `v_max`         | Ram speed limit                         | m/s  |   0.05766 |
+| `i_max`         | Largest peak phase current reference                         | A  |   22.29 |
+| `k_screw`         | Motor turns in radians per meter of ram travel                         | --  |   30872 |
+| `J_total`         | Inertia at the motor shaft, including everything it moves                         | kg.m2  |   2.774e-5 |
+| `p`         | Number of pole pairs                         | --  |   5 |
+| `Rs`         | Phase resistance                         | Ω  |   0.25 |
+| `Ls`         | Phase inductance                         | H  |   0.225e-3 |
+| `psi_m`         | Magnet flux linkage, peak                         | Wb  |   0.0149 |
 | `m_max`         | Usable part of the linear modulation range, the same as in the current controller                         | --  |   0.95 |
 
 ## Connectors
 
  * `x_ref` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
- * `v_ref` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `x` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `w` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `v_dc` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `i_d_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `i_q_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function DigitalOuterController(; name = nothing, var"generated_c"=false, var"Ts"=0.0005, var"field_weakening"=false, var"w_pos"=2 * pi * 5, var"w_speed"=2 * pi * 40, var"v_max"=0.11, var"i_max"=Float64(35), var"k_screw"=2 * pi * 5 / 0.005, var"J_total"=0.00021, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, var"m_max"=0.95, __overrides = Dict{String, Any}())
+@component function DigitalOuterController(; name = nothing, var"generated_c"=false, var"Ts"=0.0005, var"field_weakening"=false, var"w_pos"=40.6, var"w_speed"=2 * pi * 100, var"v_max"=0.05766, var"i_max"=22.29, var"k_screw"=Float64(30872), var"J_total"=0.00002774, var"p"=Float64(5), var"Rs"=0.25, var"Ls"=0.000225, var"psi_m"=0.0149, var"m_max"=0.95, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -107,7 +106,7 @@ C, and a hold on each output.
   append!(__params, @parameters (k_screw::Real), [description = "Motor turns in radians per meter of ram travel"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, k_screw, __local__k_screw)
   __local__J_total = J_total
-  append!(__params, @parameters (J_total::Real), [description = "Inertia at the motor shaft, including everything it moves. The default is the actuator's value, rounded"])
+  append!(__params, @parameters (J_total::Real), [description = "Inertia at the motor shaft, including everything it moves"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, J_total, __local__J_total)
   __local__p = p
   append!(__params, @parameters (p::Real), [description = "Number of pole pairs"])
@@ -129,7 +128,6 @@ C, and a hold on each output.
 
   ### Final Path Parameters
   append!(__vars, @variables (x_ref(t)::Real), [input = true])
-  append!(__vars, @variables (v_ref(t)::Real), [input = true])
   append!(__vars, @variables (x(t)::Real), [input = true])
   append!(__vars, @variables (w(t)::Real), [input = true])
   append!(__vars, @variables (v_dc(t)::Real), [input = true])
@@ -150,9 +148,6 @@ C, and a hold on each output.
   # Subcomponent sample_x_ref of type DiscreteComponents.Sampler
   __sub_sample_x_ref_overrides = __pop_subcomponent_overrides!(__overrides, "sample_x_ref")
   push!(__systems, @named sample_x_ref = DiscreteComponents.Sampler(; __overrides = __sub_sample_x_ref_overrides))
-  # Subcomponent sample_v_ref of type DiscreteComponents.Sampler
-  __sub_sample_v_ref_overrides = __pop_subcomponent_overrides!(__overrides, "sample_v_ref")
-  push!(__systems, @named sample_v_ref = DiscreteComponents.Sampler(; __overrides = __sub_sample_v_ref_overrides))
   # Subcomponent sample_x of type DiscreteComponents.Sampler
   __sub_sample_x_overrides = __pop_subcomponent_overrides!(__overrides, "sample_x")
   push!(__systems, @named sample_x = DiscreteComponents.Sampler(; __overrides = __sub_sample_x_overrides))
@@ -191,7 +186,6 @@ C, and a hold on each output.
 
   ### Equations
   push!(__eqs, connect(x_ref, sample_x_ref.u))
-  push!(__eqs, connect(v_ref, sample_v_ref.u))
   push!(__eqs, connect(x, sample_x.u))
   push!(__eqs, connect(w, sample_w.u))
   push!(__eqs, connect(v_dc, sample_v_dc.u))
@@ -202,7 +196,6 @@ C, and a hold on each output.
   ### Control Structures
   if generated_c
     push!(__eqs, connect(sample_x_ref.y, c_core.x_ref))
-    push!(__eqs, connect(sample_v_ref.y, c_core.v_ref))
     push!(__eqs, connect(sample_x.y, c_core.x))
     push!(__eqs, connect(sample_w.y, c_core.w))
     push!(__eqs, connect(sample_v_dc.y, c_core.v_dc))
@@ -210,7 +203,6 @@ C, and a hold on each output.
     push!(__eqs, connect(c_core.i_q_ref, hold_q.u))
   else
     push!(__eqs, connect(sample_x_ref.y, core.x_ref))
-    push!(__eqs, connect(sample_v_ref.y, core.v_ref))
     push!(__eqs, connect(sample_x.y, core.x))
     push!(__eqs, connect(sample_w.y, core.w))
     push!(__eqs, connect(sample_v_dc.y, core.v_dc))

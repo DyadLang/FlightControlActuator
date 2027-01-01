@@ -16,8 +16,10 @@ end
 
 
 @testset "`FlightControlActuatorDemo.Examples`" begin
-include("ElectromechanicalActuatorCruise_test.jl")
-include("ElectromechanicalActuatorGeneratedC_test.jl")
-include("ElectromechanicalActuatorTwin_test.jl")
-include("ElectromechanicalActuator_test.jl")
+include("DriveTestRig_test.jl")
+include("PublishedActuator_test.jl")
+include("SpoilerActuatorDampedFilter_test.jl")
+include("SpoilerActuatorGeneratedC_test.jl")
+include("SpoilerActuatorSag_test.jl")
+include("SpoilerActuator_test.jl")
 end

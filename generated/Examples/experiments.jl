@@ -9,7 +9,9 @@ if isfile(joinpath((@__DIR__) |> Base.dirname |> Base.dirname, "dyad", "Examples
 end
 
 
-include("ElectromechanicalActuatorCruise_experiment.jl")
-include("ElectromechanicalActuatorGeneratedC_experiment.jl")
-include("ElectromechanicalActuatorTwin_experiment.jl")
-include("ElectromechanicalActuator_experiment.jl")
+include("DriveTestRig_experiment.jl")
+include("PublishedActuator_experiment.jl")
+include("SpoilerActuatorDampedFilter_experiment.jl")
+include("SpoilerActuatorGeneratedC_experiment.jl")
+include("SpoilerActuatorSag_experiment.jl")
+include("SpoilerActuator_experiment.jl")

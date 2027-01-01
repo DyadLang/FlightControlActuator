@@ -6,105 +6,337 @@
   "git-tree-sha1": "7f8b354b3b2baaca2cc33c8d227eaf111ab8a607"
  },
  "platform": "Linux",
- "date": "2026-12-29",
+ "date": "2027-01-01",
  "tests": {
   "passed": true,
   "groups": [
    "Generated",
-   "Stroke",
-   "Code",
-   "Loops"
+   "Link",
+   "Sag",
+   "Data",
+   "Code"
   ],
   "log": "runs/tests.log",
-  "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+  "model_hashes": {
+   "SpoilerActuator": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "SpoilerActuatorDampedFilter": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "SpoilerActuatorSag": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "SpoilerActuatorGeneratedC": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "PublishedActuator": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "DriveTestRig": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba"
+  }
  },
  "acceptance": [
   {
-   "run": "rated",
-   "metric": "steady_rate",
-   "op": ">=",
-   "limit": 99.5,
-   "value": 100.0001,
+   "run": "damped",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.459457,
    "met": true
   },
   {
-   "run": "low_supply",
-   "metric": "steady_rate",
-   "op": ">=",
-   "limit": 99.5,
-   "value": 99.99962,
+   "run": "damped_2L",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 5.533285,
    "met": true
   },
   {
    "run": "sag",
-   "metric": "steady_rate",
-   "op": ">=",
-   "limit": 79.0,
-   "value": 81.73367,
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.297872,
+   "met": true
+  },
+  {
+   "run": "sag_flux_high",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.272752,
+   "met": true
+  },
+  {
+   "run": "sag_flux_low",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.082404,
+   "met": true
+  },
+  {
+   "run": "sag_2L",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 5.394503,
+   "met": true
+  },
+  {
+   "run": "sag_2L_low_C",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 5.538078,
+   "met": true
+  },
+  {
+   "run": "generated_c",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.2889,
+   "met": true
+  },
+  {
+   "run": "damped_250",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.802354,
+   "met": true
+  },
+  {
+   "run": "damped_280",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.288932,
+   "met": true
+  },
+  {
+   "run": "damped_low_C",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.924444,
+   "met": true
+  },
+  {
+   "run": "damped_bus",
+   "metric": "largest_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.96919,
+   "met": true
+  },
+  {
+   "run": "damped",
+   "metric": "late_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 2.073264,
+   "met": true
+  },
+  {
+   "run": "damped_2L",
+   "metric": "late_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 2.077566,
    "met": true
   },
   {
    "run": "sag",
-   "metric": "steady_rate",
+   "metric": "late_deviation",
    "op": "<=",
-   "limit": 85.0,
-   "value": 81.73367,
+   "limit": 6.0,
+   "value": 2.84273,
    "met": true
   },
   {
-   "run": "recovered",
-   "metric": "steady_rate",
-   "op": ">=",
-   "limit": 98.0,
-   "value": 99.99772,
-   "met": true
-  },
-  {
-   "run": "flux_error",
-   "metric": "steady_rate",
-   "op": ">=",
-   "limit": 98.0,
-   "value": 100.0045,
-   "met": true
-  },
-  {
-   "run": "winding_0_8",
-   "metric": "steady_rate",
-   "op": ">=",
-   "limit": 99.5,
-   "value": 100.0001,
-   "met": true
-  },
-  {
-   "run": "winding_0_8",
-   "metric": "steady_copper_loss",
+   "run": "sag_flux_high",
+   "metric": "late_deviation",
    "op": "<=",
-   "limit": 45.0,
-   "value": 38.68672,
+   "limit": 6.0,
+   "value": 2.878272,
    "met": true
   },
   {
-   "run": "winding_0_8",
+   "run": "sag_flux_low",
+   "metric": "late_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 2.802298,
+   "met": true
+  },
+  {
+   "run": "sag_2L",
+   "metric": "late_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 2.846444,
+   "met": true
+  },
+  {
+   "run": "sag_2L_low_C",
+   "metric": "late_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 2.846672,
+   "met": true
+  },
+  {
+   "run": "generated_c",
+   "metric": "late_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 2.842774,
+   "met": true
+  },
+  {
+   "run": "damped",
+   "metric": "late_lowest_rate",
+   "op": ">=",
+   "limit": 55.0,
+   "value": 57.19284,
+   "met": true
+  },
+  {
+   "run": "damped_2L",
+   "metric": "late_lowest_rate",
+   "op": ">=",
+   "limit": 55.0,
+   "value": 57.19284,
+   "met": true
+  },
+  {
+   "run": "sag",
+   "metric": "late_lowest_rate",
+   "op": ">=",
+   "limit": 55.0,
+   "value": 55.68079,
+   "met": true
+  },
+  {
+   "run": "sag_flux_high",
+   "metric": "late_lowest_rate",
+   "op": ">=",
+   "limit": 55.0,
+   "value": 56.24005,
+   "met": true
+  },
+  {
+   "run": "sag_flux_low",
+   "metric": "late_lowest_rate",
+   "op": ">=",
+   "limit": 55.0,
+   "value": 55.05725,
+   "met": true
+  },
+  {
+   "run": "sag_2L",
+   "metric": "late_lowest_rate",
+   "op": ">=",
+   "limit": 55.0,
+   "value": 55.67934,
+   "met": true
+  },
+  {
+   "run": "sag_2L_low_C",
+   "metric": "late_lowest_rate",
+   "op": ">=",
+   "limit": 55.0,
+   "value": 55.67938,
+   "met": true
+  },
+  {
+   "run": "generated_c",
+   "metric": "late_lowest_rate",
+   "op": ">=",
+   "limit": 55.0,
+   "value": 55.68099,
+   "met": true
+  },
+  {
+   "run": "damped",
    "metric": "peak_current",
    "op": "<=",
-   "limit": 40.0,
-   "value": 27.16791,
+   "limit": 23.4045,
+   "value": 22.29233,
    "met": true
   },
   {
-   "run": "sweep",
-   "metric": "peak_current_190V",
+   "run": "damped_2L",
+   "metric": "peak_current",
    "op": "<=",
-   "limit": 40.0,
-   "value": 39.97436,
+   "limit": 23.4045,
+   "value": 22.29237,
    "met": true
   },
   {
-   "run": "sweep",
-   "metric": "peak_current_160V_weakened",
+   "run": "sag",
+   "metric": "peak_current",
    "op": "<=",
-   "limit": 40.0,
-   "value": 37.03378,
+   "limit": 23.4045,
+   "value": 22.66414,
+   "met": true
+  },
+  {
+   "run": "sag_flux_high",
+   "metric": "peak_current",
+   "op": "<=",
+   "limit": 23.4045,
+   "value": 22.47346,
+   "met": true
+  },
+  {
+   "run": "sag_flux_low",
+   "metric": "peak_current",
+   "op": "<=",
+   "limit": 23.4045,
+   "value": 22.69152,
+   "met": true
+  },
+  {
+   "run": "sag_2L",
+   "metric": "peak_current",
+   "op": "<=",
+   "limit": 23.4045,
+   "value": 22.66172,
+   "met": true
+  },
+  {
+   "run": "sag_2L_low_C",
+   "metric": "peak_current",
+   "op": "<=",
+   "limit": 23.4045,
+   "value": 22.65777,
+   "met": true
+  },
+  {
+   "run": "generated_c",
+   "metric": "peak_current",
+   "op": "<=",
+   "limit": 23.4045,
+   "value": 22.66127,
+   "met": true
+  },
+  {
+   "run": "damped",
+   "metric": "arrival_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 3.139262,
+   "met": true
+  },
+  {
+   "run": "sag",
+   "metric": "arrival_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.718196,
+   "met": true
+  },
+  {
+   "run": "generated_c",
+   "metric": "arrival_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 4.951156,
    "met": true
   },
   {
@@ -112,1586 +344,4989 @@
    "metric": "largest_difference_from_blocks",
    "op": "<=",
    "limit": 0.01,
-   "value": 3.484451e-08,
+   "value": 0.0008363003,
    "met": true
   },
   {
-   "run": "margins",
-   "metric": "position_phase_margin_250V",
-   "op": ">=",
-   "limit": 45.0,
-   "value": 88.3469,
-   "met": true
-  },
-  {
-   "run": "margins",
-   "metric": "position_phase_margin_270V",
-   "op": ">=",
-   "limit": 45.0,
-   "value": 88.3469,
-   "met": true
-  },
-  {
-   "run": "margins",
-   "metric": "position_phase_margin_280V",
-   "op": ">=",
-   "limit": 45.0,
-   "value": 88.3469,
-   "met": true
-  },
-  {
-   "run": "margins",
-   "metric": "position_gain_margin_250V",
-   "op": ">=",
+   "run": "sag",
+   "metric": "entry_deviation",
+   "op": ">",
    "limit": 6.0,
-   "value": 27.65629,
+   "value": 10.24861,
    "met": true
   },
   {
-   "run": "margins",
-   "metric": "position_gain_margin_270V",
-   "op": ">=",
+   "run": "sag_2L",
+   "metric": "entry_deviation",
+   "op": ">",
    "limit": 6.0,
-   "value": 27.65629,
+   "value": 17.55191,
    "met": true
   },
   {
-   "run": "margins",
-   "metric": "position_gain_margin_280V",
-   "op": ">=",
+   "run": "sag_2L_low_C",
+   "metric": "entry_deviation",
+   "op": ">",
    "limit": 6.0,
-   "value": 27.65629,
+   "value": 16.51593,
    "met": true
   },
   {
-   "run": "rated",
-   "metric": "energy_error",
-   "op": "<=",
-   "limit": 0.0001,
-   "value": 3.689556e-08,
+   "run": "damped_2L",
+   "metric": "arrival_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 6.63702,
    "met": true
   },
   {
-   "run": "low_supply",
+   "run": "sag_2L",
+   "metric": "arrival_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 9.797035,
+   "met": true
+  },
+  {
+   "run": "sag_2L_low_C",
+   "metric": "arrival_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 10.03744,
+   "met": true
+  },
+  {
+   "run": "published",
+   "metric": "largest_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 105.0448,
+   "met": true
+  },
+  {
+   "run": "published_2L",
+   "metric": "largest_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 173.4671,
+   "met": true
+  },
+  {
+   "run": "slow_loop",
+   "metric": "largest_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 11.81472,
+   "met": true
+  },
+  {
+   "run": "slow_loop_2L",
+   "metric": "largest_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 108.1983,
+   "met": true
+  },
+  {
+   "run": "series_resistor",
+   "metric": "largest_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 17.58098,
+   "met": true
+  },
+  {
+   "run": "series_resistor_2L",
+   "metric": "largest_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 29.84018,
+   "met": true
+  },
+  {
+   "run": "voltage_filter",
+   "metric": "largest_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 10.83349,
+   "met": true
+  },
+  {
+   "run": "voltage_filter_2L",
+   "metric": "largest_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 13.11754,
+   "met": true
+  },
+  {
+   "run": "sag_no_weakening",
+   "metric": "late_lowest_rate",
+   "op": "<",
+   "limit": 55.0,
+   "value": 45.13557,
+   "met": true
+  },
+  {
+   "run": "sag_no_weakening",
+   "metric": "peak_current",
+   "op": ">",
+   "limit": 23.4045,
+   "value": 34.52385,
+   "met": true
+  },
+  {
+   "run": "sag_2L_small_branch",
+   "metric": "late_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 18.48279,
+   "met": true
+  },
+  {
+   "run": "sag_2L_small_no_weakening",
+   "metric": "late_deviation",
+   "op": "<=",
+   "limit": 6.0,
+   "value": 1.940466,
+   "met": true
+  },
+  {
+   "run": "voltage_filter_sag",
+   "metric": "entry_deviation",
+   "op": ">",
+   "limit": 6.0,
+   "value": 215.1193,
+   "met": true
+  },
+  {
+   "run": "sag_4_pole_pairs",
+   "metric": "late_lowest_rate",
+   "op": "<",
+   "limit": 55.0,
+   "value": 52.83583,
+   "met": true
+  },
+  {
+   "run": "simulation",
+   "metric": "lowest_link",
+   "op": ">=",
+   "limit": 130,
+   "value": 138.1915,
+   "met": true
+  },
+  {
+   "run": "simulation",
+   "metric": "lowest_link",
+   "op": "<=",
+   "limit": 160,
+   "value": 138.1915,
+   "met": true
+  },
+  {
+   "run": "simulation",
+   "metric": "highest_link",
+   "op": ">=",
+   "limit": 370,
+   "value": 385.5432,
+   "met": true
+  },
+  {
+   "run": "simulation",
+   "metric": "highest_link",
+   "op": "<=",
+   "limit": 400,
+   "value": 385.5432,
+   "met": true
+  },
+  {
+   "run": "rig",
+   "metric": "frequency_error",
+   "op": "<=",
+   "limit": 12,
+   "value": 8.950644,
+   "met": true
+  },
+  {
+   "run": "rig",
+   "metric": "growth",
+   "op": ">",
+   "limit": 0,
+   "value": 1.261245,
+   "met": true
+  },
+  {
+   "run": "rig_1000uF",
+   "metric": "growth",
+   "op": "<",
+   "limit": 0,
+   "value": -6.566774,
+   "met": true
+  },
+  {
+   "run": "published",
    "metric": "energy_error",
    "op": "<=",
-   "limit": 0.0001,
-   "value": 3.908258e-08,
+   "limit": 0.01,
+   "value": 2.7879e-05,
+   "met": true
+  },
+  {
+   "run": "damped",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 3.679008e-07,
+   "met": true
+  },
+  {
+   "run": "damped_2L",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 2.460496e-08,
+   "met": true
+  },
+  {
+   "run": "sag_no_weakening",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 2.570648e-06,
    "met": true
   },
   {
    "run": "sag",
    "metric": "energy_error",
    "op": "<=",
-   "limit": 0.0001,
-   "value": 1.860696e-07,
+   "limit": 0.01,
+   "value": 2.766991e-07,
    "met": true
   },
   {
-   "run": "recovered",
+   "run": "sag_flux_high",
    "metric": "energy_error",
    "op": "<=",
-   "limit": 0.0001,
-   "value": 1.224256e-07,
+   "limit": 0.01,
+   "value": 1.368021e-07,
+   "met": true
+  },
+  {
+   "run": "sag_flux_low",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 1.108488e-06,
+   "met": true
+  },
+  {
+   "run": "sag_2L",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 3.041572e-07,
+   "met": true
+  },
+  {
+   "run": "sag_2L_low_C",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 2.873859e-07,
+   "met": true
+  },
+  {
+   "run": "sag_2L_small_branch",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 4.824356e-05,
+   "met": true
+  },
+  {
+   "run": "sag_2L_100uF",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 6.768069e-07,
+   "met": true
+  },
+  {
+   "run": "sag_2L_small_no_weakening",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 4.699065e-07,
+   "met": true
+  },
+  {
+   "run": "sag_published",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 8.780817e-05,
+   "met": true
+  },
+  {
+   "run": "sag_3_pole_pairs",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 6.945476e-05,
+   "met": true
+  },
+  {
+   "run": "sag_4_pole_pairs",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 2.625047e-06,
+   "met": true
+  },
+  {
+   "run": "sag_6_pole_pairs",
+   "metric": "energy_error",
+   "op": "<=",
+   "limit": 0.01,
+   "value": 5.300795e-07,
    "met": true
   },
   {
    "run": "generated_c",
    "metric": "energy_error",
    "op": "<=",
-   "limit": 0.0001,
-   "value": 1.181988e-07,
-   "met": true
-  },
-  {
-   "run": "supply_returns",
-   "metric": "energy_error",
-   "op": "<=",
-   "limit": 0.0001,
-   "value": 1.69144e-07,
-   "met": true
-  },
-  {
-   "run": "flux_error",
-   "metric": "energy_error",
-   "op": "<=",
-   "limit": 0.0001,
-   "value": 1.605442e-07,
-   "met": true
-  },
-  {
-   "run": "rated",
-   "metric": "peak_current",
-   "op": "<=",
-   "limit": 40.0,
-   "value": 21.73431,
-   "met": true
-  },
-  {
-   "run": "low_supply",
-   "metric": "peak_current",
-   "op": "<=",
-   "limit": 40.0,
-   "value": 21.73431,
-   "met": true
-  },
-  {
-   "run": "sag",
-   "metric": "peak_current",
-   "op": "<=",
-   "limit": 40.0,
-   "value": 30.14604,
-   "met": true
-  },
-  {
-   "run": "recovered",
-   "metric": "peak_current",
-   "op": "<=",
-   "limit": 40.0,
-   "value": 25.8082,
-   "met": true
-  },
-  {
-   "run": "generated_c",
-   "metric": "peak_current",
-   "op": "<=",
-   "limit": 40.0,
-   "value": 25.80821,
-   "met": true
-  },
-  {
-   "run": "supply_returns",
-   "metric": "peak_current",
-   "op": "<=",
-   "limit": 40.0,
-   "value": 25.8082,
-   "met": true
-  },
-  {
-   "run": "flux_error",
-   "metric": "peak_current",
-   "op": "<=",
-   "limit": 40.0,
-   "value": 28.744,
-   "met": true
-  },
-  {
-   "run": "step",
-   "metric": "peak_current",
-   "op": "<=",
-   "limit": 40.0,
-   "value": 36.61091,
-   "met": true
-  },
-  {
-   "run": "step_twin",
-   "metric": "peak_current",
-   "op": "<=",
-   "limit": 40.0,
-   "value": 35.00171,
-   "met": true
-  },
-  {
-   "run": "rated",
-   "metric": "max_voltage_command",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 0.9658351,
-   "met": true
-  },
-  {
-   "run": "low_supply",
-   "metric": "max_voltage_command",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.0,
-   "met": true
-  },
-  {
-   "run": "sag",
-   "metric": "max_voltage_command",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.03484,
-   "met": false
-  },
-  {
-   "run": "recovered",
-   "metric": "max_voltage_command",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.034823,
-   "met": false
-  },
-  {
-   "run": "generated_c",
-   "metric": "max_voltage_command",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.034754,
-   "met": false
-  },
-  {
-   "run": "supply_returns",
-   "metric": "max_voltage_command",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.034823,
-   "met": false
-  },
-  {
-   "run": "flux_error",
-   "metric": "max_voltage_command",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.034816,
-   "met": false
-  },
-  {
-   "run": "step",
-   "metric": "max_voltage_command",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.0,
-   "met": true
-  },
-  {
-   "run": "step_twin",
-   "metric": "max_voltage_command",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 0.976523,
-   "met": true
-  },
-  {
-   "run": "rated",
-   "metric": "max_motor_voltage",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 0.9658351,
-   "met": true
-  },
-  {
-   "run": "low_supply",
-   "metric": "max_motor_voltage",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.0,
-   "met": true
-  },
-  {
-   "run": "sag",
-   "metric": "max_motor_voltage",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.0,
-   "met": true
-  },
-  {
-   "run": "recovered",
-   "metric": "max_motor_voltage",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.0,
-   "met": true
-  },
-  {
-   "run": "generated_c",
-   "metric": "max_motor_voltage",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.0,
-   "met": true
-  },
-  {
-   "run": "supply_returns",
-   "metric": "max_motor_voltage",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.0,
-   "met": true
-  },
-  {
-   "run": "flux_error",
-   "metric": "max_motor_voltage",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.0,
-   "met": true
-  },
-  {
-   "run": "step",
-   "metric": "max_motor_voltage",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 1.0,
-   "met": true
-  },
-  {
-   "run": "step_twin",
-   "metric": "max_motor_voltage",
-   "op": "<=",
-   "limit": 1.000001,
-   "value": 0.976523,
+   "limit": 0.01,
+   "value": 1.608245e-07,
    "met": true
   }
  ],
  "runs": [
   {
-   "id": "rated",
+   "id": "published",
    "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 0.902997
+    "ripple": {
+     "unit": "V",
+     "value": 113.7022
     },
-    "supply_current": {
-     "unit": "A",
-     "value": 8.388299
-    },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 99.98886
-    },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 0.07730763
+    "largest_deviation": {
+     "unit": "V",
+     "value": 105.0448
     },
     "energy_error": {
      "unit": "%",
-     "value": 3.689556e-08
+     "value": 2.7879e-05
     },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 0.9658351
-    },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 11.35587
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": -1.320501e-06
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 29.50783
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 17.33095
     },
     "steady_copper_loss": {
      "unit": "W",
-     "value": 38.68672
+     "value": 7.863872
     },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2405.468
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 267.9038
     },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 0.9658351
+    "steady_current": {
+     "unit": "A",
+     "value": 4.57036
     },
-    "largest_rate": {
+    "steady_power": {
+     "unit": "W",
+     "value": 916.5598
+    },
+    "late_rate": {
      "unit": "mm/s",
-     "value": 106.8216
+     "value": 57.19451
     },
-    "peak_current": {
+    "late_current": {
      "unit": "A",
-     "value": 21.73431
+     "value": 10.95357
     },
-    "lowest_supply_current": {
-     "unit": "A",
-     "value": -0.2593183
+    "late_highest_link": {
+     "unit": "V",
+     "value": 268.4371
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.559641
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3479197
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3444
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.19273
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 15.20008
     },
     "steady_rate": {
      "unit": "mm/s",
-     "value": 100.0001
+     "value": 57.42787
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8436837
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 287.3309
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 253.9512
+    },
+    "drop": {
+     "unit": "V",
+     "value": 12.50061
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2222.6
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 369.1637
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6603562
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.096173
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.35931
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 45.23917
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1563
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.02915564
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4122.863
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 164.9552
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 26.33288
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 1.32
     }
    },
-   "inputs": {
-    "V_nominal": 270.0
-   },
-   "model": "ElectromechanicalActuator",
-   "csv": "rated.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "inputs": {},
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "published.csv"
   },
   {
-   "id": "low_supply",
+   "id": "damped",
    "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 0.9752331
+    "ripple": {
+     "unit": "V",
+     "value": 3.83093
     },
-    "supply_current": {
-     "unit": "A",
-     "value": 9.059621
-    },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 99.97752
-    },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 0.07730763
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.459457
     },
     "energy_error": {
      "unit": "%",
-     "value": 3.908258e-08
+     "value": 3.679008e-07
     },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 11.35624
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": -5.016579e-06
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 29.50783
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 3.139262
     },
     "steady_copper_loss": {
      "unit": "W",
-     "value": 38.68925
+     "value": 7.883644
     },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2405.435
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 267.9267
     },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 1.0
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576163
     },
-    "largest_rate": {
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7335
+    },
+    "late_rate": {
      "unit": "mm/s",
-     "value": 103.4254
+     "value": 57.19452
     },
-    "peak_current": {
+    "late_current": {
      "unit": "A",
-     "value": 21.73431
+     "value": 10.96453
     },
-    "lowest_supply_current": {
-     "unit": "A",
-     "value": -0.2800642
+    "late_highest_link": {
+     "unit": "V",
+     "value": 268.4144
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.56577
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3474495
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3339
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.19284
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 15.22925
     },
     "steady_rate": {
      "unit": "mm/s",
-     "value": 99.99962
+     "value": 57.42926
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8357149
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 273.1393
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 98.92695
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 267.8853
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.934619
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2224.871
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 272.0058
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6598
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.073264
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32272
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 45.32919
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1643
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.02840948
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4592.261
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.5405
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.29233
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.0
+    }
+   },
+   "inputs": {},
+   "model": "SpoilerActuatorDampedFilter",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "damped.csv"
+  },
+  {
+   "id": "damped_2L",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 3.603865
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 5.533285
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 2.460496e-08
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 6.63702
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.883644
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 267.9224
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576163
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7333
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 57.19452
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 10.96476
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 268.4097
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.565815
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3474495
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3306
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.19284
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 15.23048
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42926
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8377872
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 276.637
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 99.01119
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 267.881
+    },
+    "drop": {
+     "unit": "V",
+     "value": 4.161427
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2224.92
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 275.5333
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6598
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.077566
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32272
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 45.33119
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1622
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.02840948
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4592.261
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.3891
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.29237
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.17
     }
    },
    "inputs": {
-    "V_nominal": 250.0
+    "L_filter": 0.0006
    },
-   "model": "ElectromechanicalActuator",
-   "csv": "low_supply.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "model": "SpoilerActuatorDampedFilter",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "damped_2L.csv"
+  },
+  {
+   "id": "sag_no_weakening",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0854
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 3.83093
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.459457
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 1.95
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 2.570648e-06
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 13.94068
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 2.759128
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.883644
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 198.0632
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576163
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7335
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 45.40795
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 9.706131
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 198.4533
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.56577
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3345684
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3339
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 45.13557
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 13.79926
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42926
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8357149
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 195.763
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 98.92695
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 202.0552
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 197.2409
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.934619
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 1566.918
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 272.0058
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.7500943
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 1.936752
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32272
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 35.48276
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1643
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.0003789668
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4592.261
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.5405
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 34.52385
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.0
+    }
+   },
+   "inputs": {
+    "field_weakening": false,
+    "flux_assumed": 1.0
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_no_weakening.csv"
   },
   {
    "id": "sag",
    "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 1.0
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0854
     },
-    "supply_current": {
-     "unit": "A",
-     "value": 9.241056
+    "ripple": {
+     "unit": "V",
+     "value": 3.465797
     },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 73.84079
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.297872
     },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 13.76959
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 1.17
     },
     "energy_error": {
      "unit": "%",
-     "value": 1.860696e-07
+     "value": 2.766991e-07
     },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 1.03484
+    "entry_deviation": {
+     "unit": "V",
+     "value": 10.24861
     },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 11.29563
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": 8.092583e-05
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 29.51055
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 4.718196
     },
     "steady_copper_loss": {
      "unit": "W",
-     "value": 38.27736
+     "value": 7.884322
     },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2408.36
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 197.1573
     },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 1.0
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576359
     },
-    "largest_rate": {
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7627
+    },
+    "late_rate": {
      "unit": "mm/s",
-     "value": 106.8216
+     "value": 56.8012
     },
-    "peak_current": {
+    "late_current": {
      "unit": "A",
-     "value": 30.14604
+     "value": 22.06385
     },
-    "lowest_supply_current": {
-     "unit": "A",
-     "value": -24.36385
+    "late_highest_link": {
+     "unit": "V",
+     "value": 197.6976
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.565935
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3487123
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.334
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 55.68079
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 30.69252
     },
     "steady_rate": {
      "unit": "mm/s",
-     "value": 81.73367
+     "value": 57.42859
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8357351
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 189.7514
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 97.41585
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 204.7182
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 197.1102
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.918344
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2327.779
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 271.9754
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6609919
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.84273
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32291
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 182.5952
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1643
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.03011122
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4622.895
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.7021
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.66414
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.0
     }
    },
-   "inputs": {
-    "V_drop": 70.0,
-    "field_weakening": false
-   },
-   "model": "ElectromechanicalActuator",
-   "csv": "sag.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "inputs": {},
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag.csv"
   },
   {
-   "id": "recovered",
+   "id": "sag_flux_high",
    "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 0.9799927
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0854
     },
-    "supply_current": {
-     "unit": "A",
-     "value": 12.02022
+    "ripple": {
+     "unit": "V",
+     "value": 3.453442
     },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 95.93228
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.272752
     },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 0.07730763
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 1.62
     },
     "energy_error": {
      "unit": "%",
-     "value": 1.224256e-07
+     "value": 1.368021e-07
     },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 1.034823
+    "entry_deviation": {
+     "unit": "V",
+     "value": 11.59861
     },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 11.35585
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": -21.54541
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 29.50783
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 5.586765
     },
     "steady_copper_loss": {
      "unit": "W",
-     "value": 177.948
+     "value": 7.168273
     },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2510.688
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 197.1217
     },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 1.0
+    "steady_current": {
+     "unit": "A",
+     "value": 4.363629
     },
-    "largest_rate": {
+    "steady_power": {
+     "unit": "W",
+     "value": 918.1394
+    },
+    "late_rate": {
      "unit": "mm/s",
-     "value": 106.8216
+     "value": 57.02751
     },
-    "peak_current": {
+    "late_current": {
      "unit": "A",
-     "value": 25.8082
+     "value": 21.86663
     },
-    "lowest_supply_current": {
-     "unit": "A",
-     "value": -2.555308
+    "late_highest_link": {
+     "unit": "V",
+     "value": 197.701
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.568002
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3478261
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3329
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 56.24005
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 31.12623
     },
     "steady_rate": {
      "unit": "mm/s",
-     "value": 99.99772
+     "value": 57.4299
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8358597
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 188.8459
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 205.5868
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 197.0774
+    },
+    "drop": {
+     "unit": "V",
+     "value": 4.049997
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2343.09
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 272.4837
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6597058
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.878272
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.33006
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 179.3863
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1641
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.02844067
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4701.91
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.7272
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.47346
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.0
+    }
+   },
+   "inputs": {
+    "flux_error": 0.05
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_flux_high.csv"
+  },
+  {
+   "id": "sag_flux_low",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0854
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 3.4937
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.082404
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 0.99
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 1.108488e-06
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 9.574212
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 5.298591
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 8.712663
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 197.1977
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.810719
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.3535
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 56.4577
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 22.20576
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 197.6936
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.563698
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.349331
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3349
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 55.05725
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 30.07918
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42717
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8355841
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 190.4521
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 93.11138
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 205.2986
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 197.1471
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.701327
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2305.379
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 271.4643
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6627
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.802298
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32596
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 184.9221
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1644
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.03205711
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4370.638
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.9176
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.69152
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.0
+    }
+   },
+   "inputs": {
+    "flux_error": -0.05
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_flux_low.csv"
+  },
+  {
+   "id": "sag_2L",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.083
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 3.257249
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 5.394503
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 2.05
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 3.041572e-07
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 17.55191
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 9.797035
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.884322
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 197.1536
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576359
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7627
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 56.80049
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 22.06463
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 197.6911
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.56598
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3487134
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3307
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 55.67934
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 30.69311
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42859
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8378083
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 182.4481
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 97.38504
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 209.797
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 197.1074
+    },
+    "drop": {
+     "unit": "V",
+     "value": 4.148561
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2327.743
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 275.3945
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6609917
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.846444
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32291
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 182.6078
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1622
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.03011376
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4622.588
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.5096
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.66172
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.5
+    }
+   },
+   "inputs": {
+    "L_filter": 0.0006
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L.csv"
+  },
+  {
+   "id": "sag_2L_low_C",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0831
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 3.629159
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 5.538078
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 2.0
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 2.873859e-07
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 16.51593
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 10.03744
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.884322
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 197.1533
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576359
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7625
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 56.80052
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 22.06458
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 197.6917
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.566067
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3487134
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3309
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 55.67938
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 30.69383
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42859
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8378987
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 183.4841
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 97.37768
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 210.0374
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 197.1071
+    },
+    "drop": {
+     "unit": "V",
+     "value": 4.149483
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2327.744
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 275.5381
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6609917
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.846672
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32291
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 182.6071
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1621
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.03011366
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4613.31
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.3076
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.65777
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.53
+    }
+   },
+   "inputs": {
+    "L_filter": 0.0006,
+    "C_filter": 2e-05,
+    "C_branch": 0.00012
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L_low_C.csv"
+  },
+  {
+   "id": "sag_2L_small_branch",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0829
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 5.199131
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 7.605236
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 1.47
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 4.824356e-05
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 16.68022
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 16.15875
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.884322
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 181.5172
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576359
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7627
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 54.53104
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 20.07916
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 214.0801
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.566228
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3510757
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3312
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 51.7109
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 27.3599
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42859
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8382388
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 183.3198
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 97.38378
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 216.1588
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 184.6525
+    },
+    "drop": {
+     "unit": "V",
+     "value": 4.145543
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2153.921
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 277.6052
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6684452
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 18.48279
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32291
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 152.202
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1618
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.03860803
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4612.756
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 264.8539
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.73933
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 18.31
+    }
+   },
+   "inputs": {
+    "L_filter": 0.0006,
+    "C_branch": 5e-05
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L_small_branch.csv"
+  },
+  {
+   "id": "sag_2L_100uF",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0829
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 3.315633
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 5.625955
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 1.84
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 6.768069e-07
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 16.59296
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 10.34831
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.884322
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 195.8912
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576359
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7623
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 56.80116
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 22.0645
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 198.548
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.566104
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3487129
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3308
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 55.67559
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 30.69813
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42859
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8378473
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 183.407
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 97.37118
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 210.3483
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 196.3972
+    },
+    "drop": {
+     "unit": "V",
+     "value": 4.149529
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2327.811
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 275.626
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6609917
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 4.10875
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32291
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 182.6063
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1622
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.03011208
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4619.946
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.5234
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.66027
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.6
+    }
+   },
+   "inputs": {
+    "L_filter": 0.0006,
+    "C_branch": 0.0001
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L_100uF.csv"
+  },
+  {
+   "id": "sag_2L_small_no_weakening",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0829
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 5.270278
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 7.790406
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 3.18
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 4.699065e-07
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 19.40051
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 3.930259
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.883643
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 198.0595
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576163
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7333
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 45.40718
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 9.705584
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 198.4493
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.566063
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3345679
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3311
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 45.13481
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 13.79871
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42926
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8382182
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 192.299
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 99.0125
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 203.9303
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 196.4363
+    },
+    "drop": {
+     "unit": "V",
+     "value": 4.165024
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 1566.802
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 277.7904
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.750133
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 1.940466
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32272
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 35.47877
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1618
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.0003791113
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4592.261
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 264.6315
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 31.37097
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.0
+    }
+   },
+   "inputs": {
+    "L_filter": 0.0006,
+    "C_branch": 5e-05,
+    "field_weakening": false,
+    "flux_assumed": 1.0
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L_small_no_weakening.csv"
+  },
+  {
+   "id": "sag_published",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0918
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 113.456
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 104.8885
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 2.85
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 8.780817e-05
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 14.79403
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 36.25272
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.862373
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 164.9409
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.569916
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 916.4601
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 54.39101
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 19.97632
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 234.9498
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.559092
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3518865
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3433
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 52.41409
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 31.31172
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42751
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8434824
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 185.206
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 233.3845
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 163.7473
+    },
+    "drop": {
+     "unit": "V",
+     "value": 12.51881
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2149.465
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 369.2788
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6692202
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 35.05913
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.37386
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 150.9051
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1565
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.03996377
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4132.018
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 165.1115
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 26.33111
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 17.94
     }
    },
    "inputs": {
     "V_drop": 70.0,
-    "field_weakening": true
+    "field_weakening": true,
+    "flux_assumed": 1.05
    },
-   "model": "ElectromechanicalActuator",
-   "csv": "recovered.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_published.csv"
+  },
+  {
+   "id": "sag_3_pole_pairs",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0854
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 3.465804
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.058393
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 36.49
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 6.945476e-05
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 9.771693
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 4.338855
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.884322
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 197.5482
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576359
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.763
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 50.80895
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 22.28994
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 198.0426
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.565935
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3344176
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3339
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 50.16917
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 22.63567
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42859
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8357102
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 190.2283
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 95.79118
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 204.3389
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 197.3828
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.945942
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2002.82
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 271.9618
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.7004334
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.45183
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32286
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 186.3155
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1643
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 6.130036e-05
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4604.943
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.9416
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 23.29051
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.0
+    }
+   },
+   "inputs": {
+    "p": 3.0
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_3_pole_pairs.csv"
+  },
+  {
+   "id": "sag_4_pole_pairs",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0854
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 3.465798
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.223477
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 1.46
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 2.625047e-06
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 9.598427
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 4.795985
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.884322
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 197.3395
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576359
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.763
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 53.81791
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 22.28989
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 197.816
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.565935
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3343956
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3339
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 52.83583
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 26.78791
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42859
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8357132
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 190.8159
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 96.31705
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 204.796
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 197.25
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.928507
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2176.778
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 271.9972
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6745
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.660523
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32288
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 186.3148
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1643
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 2.509329e-05
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4598.432
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.7765
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.96795
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.0
+    }
+   },
+   "inputs": {
+    "p": 4.0
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_4_pole_pairs.csv"
+  },
+  {
+   "id": "sag_6_pole_pairs",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0854
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 3.465799
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.270428
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 1.17
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 5.300795e-07
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 9.934016
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 4.495532
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.884321
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 197.0513
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576359
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7626
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 57.19321
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 20.04259
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 197.74
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.565935
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3475076
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.334
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.19198
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 30.83689
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42859
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8357634
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 190.066
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 97.82293
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 204.4955
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 196.9926
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.868895
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2330.474
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 271.9008
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6597717
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.948707
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32296
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 150.8594
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1642
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.02848838
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4595.436
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.7296
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.68647
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.0
+    }
+   },
+   "inputs": {
+    "p": 6.0
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_6_pole_pairs.csv"
   },
   {
    "id": "generated_c",
    "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 0.9799927
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 269.0856
     },
-    "supply_current": {
-     "unit": "A",
-     "value": 12.02022
+    "ripple": {
+     "unit": "V",
+     "value": 3.562972
     },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 95.93228
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.2889
     },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 0.07730763
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 1.13
     },
     "energy_error": {
      "unit": "%",
-     "value": 1.181988e-07
+     "value": 1.608245e-07
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 9.994955
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 4.951156
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.88545
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 197.1572
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576685
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.8287
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 56.80122
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 22.06398
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 197.6976
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.566307
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3486917
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.3339
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 55.68099
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 30.69535
+    },
+    "steady_rate": {
+     "unit": "mm/s",
+     "value": 57.42862
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8357159
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 190.005
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 97.28374
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 204.9512
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 197.1103
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.915435
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2327.885
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 272.2781
     },
     "largest_difference_from_blocks": {
      "unit": "deg",
-     "value": 3.484451e-08
+     "value": 0.0008363003
     },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 1.034754
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.6609667
     },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 11.35585
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": -21.54541
-    },
-    "final_surface": {
+    "start_angle": {
      "unit": "deg",
-     "value": 29.50783
+     "value": 17.82571
     },
-    "steady_copper_loss": {
-     "unit": "W",
-     "value": 177.948
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.842774
     },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2510.688
-    },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "largest_rate": {
+    "steady_lowest_rate": {
      "unit": "mm/s",
-     "value": 106.8216
+     "value": 57.32295
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 182.5973
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1643
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.03007543
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4614.407
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.7111
     },
     "peak_current": {
      "unit": "A",
-     "value": 25.80821
+     "value": 22.66127
     },
-    "lowest_supply_current": {
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.0
+    }
+   },
+   "inputs": {},
+   "model": "SpoilerActuatorGeneratedC",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "generated_c.csv"
+  },
+  {
+   "id": "published_250",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 123.1828
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 113.7894
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "drop": {
+     "unit": "V",
+     "value": 12.90884
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 3614.494
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 358.5002
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 136.2106
+    },
+    "peak_current": {
      "unit": "A",
-     "value": -2.555313
-    },
-    "steady_rate": {
-     "unit": "mm/s",
-     "value": 99.99772
+     "value": 26.4402
     }
    },
    "inputs": {
-    "V_drop": 70.0,
-    "field_weakening": true
+    "V_bus": 250.0
    },
-   "model": "ElectromechanicalActuatorGeneratedC",
-   "csv": "generated_c.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "published_250.csv"
   },
   {
-   "id": "supply_returns",
+   "id": "published_2L",
    "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 0.9029756
+    "ripple": {
+     "unit": "V",
+     "value": 207.3115
     },
-    "supply_current": {
-     "unit": "A",
-     "value": 8.387777
+    "largest_deviation": {
+     "unit": "V",
+     "value": 173.4671
     },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 95.93228
-    },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 0.07730763
-    },
-    "energy_error": {
+    "peak_voltage_use": {
      "unit": "%",
-     "value": 1.69144e-07
+     "value": 100.0
     },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 1.034823
+    "drop": {
+     "unit": "V",
+     "value": 33.90911
     },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 11.35542
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": -4.974778e-05
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 29.50783
-    },
-    "steady_copper_loss": {
+    "peak_power": {
      "unit": "W",
-     "value": 38.68367
+     "value": 3448.507
     },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2447.348
+    "highest_link": {
+     "unit": "V",
+     "value": 432.2516
     },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "largest_rate": {
-     "unit": "mm/s",
-     "value": 106.8216
+    "lowest_link": {
+     "unit": "V",
+     "value": 96.5329
     },
     "peak_current": {
      "unit": "A",
-     "value": 25.8082
-    },
-    "lowest_supply_current": {
-     "unit": "A",
-     "value": -2.555308
-    },
-    "steady_rate": {
-     "unit": "mm/s",
-     "value": 99.99793
+     "value": 25.29537
     }
    },
    "inputs": {
-    "V_drop": 70.0,
-    "t_recover": 0.8,
-    "field_weakening": true
+    "L_filter": 0.0006
    },
-   "model": "ElectromechanicalActuator",
-   "csv": "supply_returns.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "published_2L.csv"
   },
   {
-   "id": "flux_error",
+   "id": "slow_loop",
    "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 1.0
+    "ripple": {
+     "unit": "V",
+     "value": 12.47386
     },
-    "supply_current": {
-     "unit": "A",
-     "value": 12.22165
+    "largest_deviation": {
+     "unit": "V",
+     "value": 11.81472
     },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 88.86661
-    },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 0.08269498
-    },
-    "energy_error": {
+    "peak_voltage_use": {
      "unit": "%",
-     "value": 1.605442e-07
+     "value": 100.0
     },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 1.034816
+    "drop": {
+     "unit": "V",
+     "value": 4.219848
     },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 10.80166
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": -24.88778
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 29.50848
-    },
-    "steady_copper_loss": {
+    "peak_power": {
      "unit": "W",
-     "value": 220.8232
+     "value": 4611.857
     },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2540.032
+    "highest_link": {
+     "unit": "V",
+     "value": 280.6919
     },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "largest_rate": {
-     "unit": "mm/s",
-     "value": 106.1413
+    "lowest_link": {
+     "unit": "V",
+     "value": 258.1853
     },
     "peak_current": {
      "unit": "A",
-     "value": 28.744
+     "value": 22.482
+    }
+   },
+   "inputs": {
+    "w_current": 6283.185
+   },
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "slow_loop.csv"
+  },
+  {
+   "id": "slow_loop_2L",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 127.1953
     },
-    "lowest_supply_current": {
+    "largest_deviation": {
+     "unit": "V",
+     "value": 108.1983
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "drop": {
+     "unit": "V",
+     "value": 20.37375
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4063.098
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 374.8226
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 161.8017
+    },
+    "peak_current": {
      "unit": "A",
-     "value": -11.11369
+     "value": 27.09491
+    }
+   },
+   "inputs": {
+    "w_current": 6283.185,
+    "L_filter": 0.0006
+   },
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "slow_loop_2L.csv"
+  },
+  {
+   "id": "series_resistor",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 13.33837
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 17.58098
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "drop": {
+     "unit": "V",
+     "value": 13.07659
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4480.121
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 276.9352
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 252.419
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.30227
+    }
+   },
+   "inputs": {
+    "R_damping": 0.65
+   },
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "series_resistor.csv"
+  },
+  {
+   "id": "series_resistor_2L",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 21.63593
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 29.84018
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "drop": {
+     "unit": "V",
+     "value": 14.57003
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4330.492
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 278.5492
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 240.1598
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.84351
+    }
+   },
+   "inputs": {
+    "R_damping": 0.65,
+    "L_filter": 0.0006
+   },
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "series_resistor_2L.csv"
+  },
+  {
+   "id": "voltage_filter",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 10.98732
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 10.83349
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 98.92473
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.939736
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4591.915
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 280.4874
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 259.1665
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.43916
+    }
+   },
+   "inputs": {
+    "w_voltage": 600.0
+   },
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "voltage_filter.csv"
+  },
+  {
+   "id": "voltage_filter_2L",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 12.26538
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 13.11754
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 99.00857
+    },
+    "drop": {
+     "unit": "V",
+     "value": 4.166342
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4591.937
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 283.1175
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 259.2271
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.59115
+    }
+   },
+   "inputs": {
+    "w_voltage": 600.0,
+    "L_filter": 0.0006
+   },
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "voltage_filter_2L.csv"
+  },
+  {
+   "id": "voltage_filter_sag",
+   "metrics": {
+    "entry_highest_link": {
+     "unit": "V",
+     "value": 415.1193
+    },
+    "ripple": {
+     "unit": "V",
+     "value": 10.86201
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 10.84938
+    },
+    "entry_time_outside": {
+     "unit": "ms",
+     "value": 4.79
+    },
+    "energy_error": {
+     "unit": "%",
+     "value": 5.964031e-06
+    },
+    "entry_deviation": {
+     "unit": "V",
+     "value": 215.1193
+    },
+    "arrival_deviation": {
+     "unit": "V",
+     "value": 14.29277
+    },
+    "steady_copper_loss": {
+     "unit": "W",
+     "value": 7.88431
+    },
+    "late_lowest_link": {
+     "unit": "V",
+     "value": 197.1466
+    },
+    "steady_current": {
+     "unit": "A",
+     "value": 4.576356
+    },
+    "steady_power": {
+     "unit": "W",
+     "value": 917.7615
+    },
+    "late_rate": {
+     "unit": "mm/s",
+     "value": 56.82464
+    },
+    "late_current": {
+     "unit": "A",
+     "value": 22.04728
+    },
+    "late_highest_link": {
+     "unit": "V",
+     "value": 197.7188
+    },
+    "steady_filter_loss": {
+     "unit": "W",
+     "value": 2.566306
+    },
+    "final_angle": {
+     "unit": "deg",
+     "value": 0.3495193
+    },
+    "steady_highest_link": {
+     "unit": "V",
+     "value": 269.342
+    },
+    "late_lowest_rate": {
+     "unit": "mm/s",
+     "value": 55.72699
+    },
+    "late_filter_loss": {
+     "unit": "W",
+     "value": 30.51994
     },
     "steady_rate": {
      "unit": "mm/s",
-     "value": 100.0045
+     "value": 57.42859
+    },
+    "steady_deviation": {
+     "unit": "V",
+     "value": 0.8441292
+    },
+    "entry_lowest_link": {
+     "unit": "V",
+     "value": 28.64586
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 97.72229
+    },
+    "arrival_highest_link": {
+     "unit": "V",
+     "value": 214.2928
+    },
+    "arrival_lowest_link": {
+     "unit": "V",
+     "value": 191.5126
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.970514
+    },
+    "late_power": {
+     "unit": "W",
+     "value": 2321.105
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 279.669
+    },
+    "time_to_close": {
+     "unit": "s",
+     "value": 0.662998
+    },
+    "start_angle": {
+     "unit": "deg",
+     "value": 17.82571
+    },
+    "late_deviation": {
+     "unit": "V",
+     "value": 2.853383
+    },
+    "steady_lowest_rate": {
+     "unit": "mm/s",
+     "value": 57.32279
+    },
+    "late_copper_loss": {
+     "unit": "W",
+     "value": 182.3247
+    },
+    "steady_lowest_link": {
+     "unit": "V",
+     "value": 269.1559
+    },
+    "final_ram": {
+     "unit": "mm",
+     "value": 0.0323876
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4608.728
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 259.1506
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 67.06556
+    },
+    "arrival_time_outside": {
+     "unit": "ms",
+     "value": 0.91
     }
    },
+   "inputs": {
+    "w_voltage": 600.0,
+    "V_drop": 70.0,
+    "field_weakening": true,
+    "flux_assumed": 1.05
+   },
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "voltage_filter_sag.csv"
+  },
+  {
+   "id": "damped_250",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 4.137549
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.802354
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.999934
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4292.8
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 250.0651
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 245.1976
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.29232
+    }
+   },
+   "inputs": {
+    "V_bus": 250.0
+   },
+   "model": "SpoilerActuatorDampedFilter",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "damped_250.csv"
+  },
+  {
+   "id": "damped_280",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 3.693993
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.288932
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 95.29144
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.789896
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4592.262
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 281.911
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 275.7111
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.29233
+    }
+   },
+   "inputs": {
+    "V_bus": 280.0
+   },
+   "model": "SpoilerActuatorDampedFilter",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "damped_280.csv"
+  },
+  {
+   "id": "damped_low_C",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 4.235625
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.924444
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 98.92742
+    },
+    "drop": {
+     "unit": "V",
+     "value": 3.935876
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4592.257
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 272.4215
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.0756
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.29233
+    }
+   },
+   "inputs": {
+    "C_filter": 2e-05,
+    "C_branch": 0.00012
+   },
+   "model": "SpoilerActuatorDampedFilter",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "damped_low_C.csv"
+  },
+  {
+   "id": "published_bus",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 138.7927
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 118.8089
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "drop": {
+     "unit": "V",
+     "value": 22.66068
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 3846.051
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 382.6313
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 151.1911
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 25.26068
+    }
+   },
+   "inputs": {
+    "L_filter": 0.0004,
+    "R_damping": 0.17
+   },
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "published_bus.csv"
+  },
+  {
+   "id": "series_resistor_bus",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 13.47787
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 18.75826
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "drop": {
+     "unit": "V",
+     "value": 14.0153
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4462.62
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 276.3635
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 251.2417
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.30476
+    }
+   },
+   "inputs": {
+    "L_filter": 0.0004,
+    "R_damping": 0.7
+   },
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "series_resistor_bus.csv"
+  },
+  {
+   "id": "damped_bus",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 3.752455
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 4.96919
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 99.28269
+    },
+    "drop": {
+     "unit": "V",
+     "value": 4.868853
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4592.262
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 272.1208
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 265.0308
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.29232
+    }
+   },
+   "inputs": {
+    "L_filter": 0.0004,
+    "R_damping": 0.17
+   },
+   "model": "SpoilerActuatorDampedFilter",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "damped_bus.csv"
+  },
+  {
+   "id": "published_resistive_bus",
+   "metrics": {
+    "ripple": {
+     "unit": "V",
+     "value": 19.95741
+    },
+    "largest_deviation": {
+     "unit": "V",
+     "value": 20.51373
+    },
+    "peak_voltage_use": {
+     "unit": "%",
+     "value": 100.0
+    },
+    "drop": {
+     "unit": "V",
+     "value": 7.862222
+    },
+    "peak_power": {
+     "unit": "W",
+     "value": 4541.143
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 286.0086
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 249.4863
+    },
+    "peak_current": {
+     "unit": "A",
+     "value": 22.59931
+    }
+   },
+   "inputs": {
+    "R_damping": 0.32
+   },
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "published_resistive_bus.csv"
+  },
+  {
+   "id": "simulation",
+   "metrics": {
+    "largest_speed": {
+     "unit": "rad/s",
+     "value": 1779.761
+    },
+    "frequency": {
+     "unit": "Hz",
+     "value": 1865.488
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 385.5432
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 138.1915
+    },
+    "time_to_1700": {
+     "unit": "ms",
+     "value": 19.96
+    }
+   },
+   "inputs": {
+    "R_damping": 0.12
+   },
+   "model": "PublishedActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "simulation.csv"
+  },
+  {
+   "id": "simulation_fix",
+   "metrics": {
+    "largest_speed": {
+     "unit": "rad/s",
+     "value": 1779.769
+    },
+    "highest_link": {
+     "unit": "V",
+     "value": 301.9759
+    },
+    "lowest_link": {
+     "unit": "V",
+     "value": 248.3204
+    },
+    "time_to_1700": {
+     "unit": "ms",
+     "value": 19.335
+    }
+   },
+   "inputs": {
+    "R_damping": 0.65
+   },
+   "model": "PublishedActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "simulation_fix.csv"
+  },
+  {
+   "id": "rig",
+   "metrics": {
+    "first_swing": {
+     "unit": "V",
+     "value": 3.500999
+    },
+    "supply_current_before": {
+     "unit": "A",
+     "value": 2.312275
+    },
+    "supply_current_after": {
+     "unit": "A",
+     "value": 2.712518
+    },
+    "frequency": {
+     "unit": "Hz",
+     "value": 35.30167
+    },
+    "last_swing": {
+     "unit": "V",
+     "value": 9.179965
+    },
+    "growth": {
+     "unit": "1/s",
+     "value": 1.261245
+    },
+    "frequency_error": {
+     "value": 8.950644,
+     "unit": "%"
+    }
+   },
+   "inputs": {
+    "C_filter": 0.0005
+   },
+   "model": "DriveTestRig",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "rig.csv"
+  },
+  {
+   "id": "rig_1000uF",
+   "metrics": {
+    "first_swing": {
+     "unit": "V",
+     "value": 2.14203
+    },
+    "supply_current_before": {
+     "unit": "A",
+     "value": 2.313192
+    },
+    "supply_current_after": {
+     "unit": "A",
+     "value": 2.704567
+    },
+    "frequency": {
+     "unit": "Hz",
+     "value": 25.06427
+    },
+    "last_swing": {
+     "unit": "V",
+     "value": 0.01475152
+    },
+    "growth": {
+     "unit": "1/s",
+     "value": -6.566774
+    }
+   },
+   "inputs": {
+    "C_filter": 0.001
+   },
+   "model": "DriveTestRig",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "rig_1000uF.csv"
+  },
+  {
+   "id": "branch_size",
+   "inputs": {
+    "C_branch_uF": "25, 40, 50, 75, 100, 125, 150, 200",
+    "R_branch": "1.0, 1.5, 2.0, 3.0"
+   },
+   "metrics": {
+    "accel_25uF_1.0ohm": {
+     "value": 8.983166,
+     "unit": "V"
+    },
+    "accel_25uF_1.5ohm": {
+     "value": 9.059808,
+     "unit": "V"
+    },
+    "accel_25uF_2.0ohm": {
+     "value": 9.167086,
+     "unit": "V"
+    },
+    "accel_25uF_3.0ohm": {
+     "value": 9.355794,
+     "unit": "V"
+    },
+    "accel2L_25uF_1.0ohm": {
+     "value": 9.029077,
+     "unit": "V"
+    },
+    "accel2L_25uF_1.5ohm": {
+     "value": 11.10828,
+     "unit": "V"
+    },
+    "accel2L_25uF_2.0ohm": {
+     "value": 11.20869,
+     "unit": "V"
+    },
+    "accel2L_25uF_3.0ohm": {
+     "value": 11.25385,
+     "unit": "V"
+    },
+    "sag_25uF_1.0ohm": {
+     "value": 23.17271,
+     "unit": "V"
+    },
+    "sag_25uF_1.5ohm": {
+     "value": 20.683,
+     "unit": "V"
+    },
+    "sag_25uF_2.0ohm": {
+     "value": 18.79657,
+     "unit": "V"
+    },
+    "sag_25uF_3.0ohm": {
+     "value": 16.48302,
+     "unit": "V"
+    },
+    "sag2L_25uF_1.0ohm": {
+     "value": 24.67231,
+     "unit": "V"
+    },
+    "sag2L_25uF_1.5ohm": {
+     "value": 23.11228,
+     "unit": "V"
+    },
+    "sag2L_25uF_2.0ohm": {
+     "value": 22.03185,
+     "unit": "V"
+    },
+    "sag2L_25uF_3.0ohm": {
+     "value": 20.03969,
+     "unit": "V"
+    },
+    "worst_25uF": {
+     "value": 23.11228,
+     "unit": "V"
+    },
+    "accel_40uF_1.0ohm": {
+     "value": 5.494112,
+     "unit": "V"
+    },
+    "accel_40uF_1.5ohm": {
+     "value": 5.968333,
+     "unit": "V"
+    },
+    "accel_40uF_2.0ohm": {
+     "value": 6.395704,
+     "unit": "V"
+    },
+    "accel_40uF_3.0ohm": {
+     "value": 7.154076,
+     "unit": "V"
+    },
+    "accel2L_40uF_1.0ohm": {
+     "value": 9.077549,
+     "unit": "V"
+    },
+    "accel2L_40uF_1.5ohm": {
+     "value": 8.912482,
+     "unit": "V"
+    },
+    "accel2L_40uF_2.0ohm": {
+     "value": 8.922844,
+     "unit": "V"
+    },
+    "accel2L_40uF_3.0ohm": {
+     "value": 9.313506,
+     "unit": "V"
+    },
+    "sag_40uF_1.0ohm": {
+     "value": 17.18885,
+     "unit": "V"
+    },
+    "sag_40uF_1.5ohm": {
+     "value": 2.8728,
+     "unit": "V"
+    },
+    "sag_40uF_2.0ohm": {
+     "value": 2.844591,
+     "unit": "V"
+    },
+    "sag_40uF_3.0ohm": {
+     "value": 2.846602,
+     "unit": "V"
+    },
+    "sag2L_40uF_1.0ohm": {
+     "value": 21.01148,
+     "unit": "V"
+    },
+    "sag2L_40uF_1.5ohm": {
+     "value": 19.47948,
+     "unit": "V"
+    },
+    "sag2L_40uF_2.0ohm": {
+     "value": 19.50733,
+     "unit": "V"
+    },
+    "sag2L_40uF_3.0ohm": {
+     "value": 17.39504,
+     "unit": "V"
+    },
+    "worst_40uF": {
+     "value": 19.47948,
+     "unit": "V"
+    },
+    "accel_50uF_1.0ohm": {
+     "value": 4.461968,
+     "unit": "V"
+    },
+    "accel_50uF_1.5ohm": {
+     "value": 4.973881,
+     "unit": "V"
+    },
+    "accel_50uF_2.0ohm": {
+     "value": 5.435568,
+     "unit": "V"
+    },
+    "accel_50uF_3.0ohm": {
+     "value": 6.366472,
+     "unit": "V"
+    },
+    "accel2L_50uF_1.0ohm": {
+     "value": 7.919125,
+     "unit": "V"
+    },
+    "accel2L_50uF_1.5ohm": {
+     "value": 7.790406,
+     "unit": "V"
+    },
+    "accel2L_50uF_2.0ohm": {
+     "value": 7.88613,
+     "unit": "V"
+    },
+    "accel2L_50uF_3.0ohm": {
+     "value": 8.510107,
+     "unit": "V"
+    },
+    "sag_50uF_1.0ohm": {
+     "value": 13.65088,
+     "unit": "V"
+    },
+    "sag_50uF_1.5ohm": {
+     "value": 2.843336,
+     "unit": "V"
+    },
+    "sag_50uF_2.0ohm": {
+     "value": 2.844384,
+     "unit": "V"
+    },
+    "sag_50uF_3.0ohm": {
+     "value": 2.846586,
+     "unit": "V"
+    },
+    "sag2L_50uF_1.0ohm": {
+     "value": 21.53281,
+     "unit": "V"
+    },
+    "sag2L_50uF_1.5ohm": {
+     "value": 18.53162,
+     "unit": "V"
+    },
+    "sag2L_50uF_2.0ohm": {
+     "value": 16.76252,
+     "unit": "V"
+    },
+    "sag2L_50uF_3.0ohm": {
+     "value": 15.43705,
+     "unit": "V"
+    },
+    "worst_50uF": {
+     "value": 18.53162,
+     "unit": "V"
+    },
+    "accel_75uF_1.0ohm": {
+     "value": 4.019335,
+     "unit": "V"
+    },
+    "accel_75uF_1.5ohm": {
+     "value": 4.682927,
+     "unit": "V"
+    },
+    "accel_75uF_2.0ohm": {
+     "value": 5.18142,
+     "unit": "V"
+    },
+    "accel_75uF_3.0ohm": {
+     "value": 5.997556,
+     "unit": "V"
+    },
+    "accel2L_75uF_1.0ohm": {
+     "value": 6.137911,
+     "unit": "V"
+    },
+    "accel2L_75uF_1.5ohm": {
+     "value": 5.88633,
+     "unit": "V"
+    },
+    "accel2L_75uF_2.0ohm": {
+     "value": 6.228779,
+     "unit": "V"
+    },
+    "accel2L_75uF_3.0ohm": {
+     "value": 7.340797,
+     "unit": "V"
+    },
+    "sag_75uF_1.0ohm": {
+     "value": 12.75151,
+     "unit": "V"
+    },
+    "sag_75uF_1.5ohm": {
+     "value": 2.852327,
+     "unit": "V"
+    },
+    "sag_75uF_2.0ohm": {
+     "value": 2.844189,
+     "unit": "V"
+    },
+    "sag_75uF_3.0ohm": {
+     "value": 2.846784,
+     "unit": "V"
+    },
+    "sag2L_75uF_1.0ohm": {
+     "value": 14.2567,
+     "unit": "V"
+    },
+    "sag2L_75uF_1.5ohm": {
+     "value": 13.01927,
+     "unit": "V"
+    },
+    "sag2L_75uF_2.0ohm": {
+     "value": 12.52735,
+     "unit": "V"
+    },
+    "sag2L_75uF_3.0ohm": {
+     "value": 12.73188,
+     "unit": "V"
+    },
+    "worst_75uF": {
+     "value": 13.01927,
+     "unit": "V"
+    },
+    "accel_100uF_1.0ohm": {
+     "value": 4.017643,
+     "unit": "V"
+    },
+    "accel_100uF_1.5ohm": {
+     "value": 4.568491,
+     "unit": "V"
+    },
+    "accel_100uF_2.0ohm": {
+     "value": 5.119138,
+     "unit": "V"
+    },
+    "accel_100uF_3.0ohm": {
+     "value": 5.90063,
+     "unit": "V"
+    },
+    "accel2L_100uF_1.0ohm": {
+     "value": 6.267861,
+     "unit": "V"
+    },
+    "accel2L_100uF_1.5ohm": {
+     "value": 5.793911,
+     "unit": "V"
+    },
+    "accel2L_100uF_2.0ohm": {
+     "value": 5.414026,
+     "unit": "V"
+    },
+    "accel2L_100uF_3.0ohm": {
+     "value": 6.72305,
+     "unit": "V"
+    },
+    "sag_100uF_1.0ohm": {
+     "value": 3.42486,
+     "unit": "V"
+    },
+    "sag_100uF_1.5ohm": {
+     "value": 2.842766,
+     "unit": "V"
+    },
+    "sag_100uF_2.0ohm": {
+     "value": 2.844224,
+     "unit": "V"
+    },
+    "sag_100uF_3.0ohm": {
+     "value": 2.847006,
+     "unit": "V"
+    },
+    "sag2L_100uF_1.0ohm": {
+     "value": 2.8453,
+     "unit": "V"
+    },
+    "sag2L_100uF_1.5ohm": {
+     "value": 4.108235,
+     "unit": "V"
+    },
+    "sag2L_100uF_2.0ohm": {
+     "value": 10.77345,
+     "unit": "V"
+    },
+    "sag2L_100uF_3.0ohm": {
+     "value": 11.70159,
+     "unit": "V"
+    },
+    "worst_100uF": {
+     "value": 5.793911,
+     "unit": "V"
+    },
+    "accel_125uF_1.0ohm": {
+     "value": 4.01674,
+     "unit": "V"
+    },
+    "accel_125uF_1.5ohm": {
+     "value": 4.496691,
+     "unit": "V"
+    },
+    "accel_125uF_2.0ohm": {
+     "value": 5.051315,
+     "unit": "V"
+    },
+    "accel_125uF_3.0ohm": {
+     "value": 5.84106,
+     "unit": "V"
+    },
+    "accel2L_125uF_1.0ohm": {
+     "value": 6.102902,
+     "unit": "V"
+    },
+    "accel2L_125uF_1.5ohm": {
+     "value": 5.705594,
+     "unit": "V"
+    },
+    "accel2L_125uF_2.0ohm": {
+     "value": 5.400305,
+     "unit": "V"
+    },
+    "accel2L_125uF_3.0ohm": {
+     "value": 6.366135,
+     "unit": "V"
+    },
+    "sag_125uF_1.0ohm": {
+     "value": 2.841236,
+     "unit": "V"
+    },
+    "sag_125uF_1.5ohm": {
+     "value": 2.842721,
+     "unit": "V"
+    },
+    "sag_125uF_2.0ohm": {
+     "value": 2.844246,
+     "unit": "V"
+    },
+    "sag_125uF_3.0ohm": {
+     "value": 2.847146,
+     "unit": "V"
+    },
+    "sag2L_125uF_1.0ohm": {
+     "value": 2.845175,
+     "unit": "V"
+    },
+    "sag2L_125uF_1.5ohm": {
+     "value": 2.846399,
+     "unit": "V"
+    },
+    "sag2L_125uF_2.0ohm": {
+     "value": 2.852082,
+     "unit": "V"
+    },
+    "sag2L_125uF_3.0ohm": {
+     "value": 10.95682,
+     "unit": "V"
+    },
+    "worst_125uF": {
+     "value": 5.705594,
+     "unit": "V"
+    },
+    "accel_150uF_1.0ohm": {
+     "value": 4.015838,
+     "unit": "V"
+    },
+    "accel_150uF_1.5ohm": {
+     "value": 4.459457,
+     "unit": "V"
+    },
+    "accel_150uF_2.0ohm": {
+     "value": 5.017278,
+     "unit": "V"
+    },
+    "accel_150uF_3.0ohm": {
+     "value": 5.803431,
+     "unit": "V"
+    },
+    "accel2L_150uF_1.0ohm": {
+     "value": 5.823953,
+     "unit": "V"
+    },
+    "accel2L_150uF_1.5ohm": {
+     "value": 5.533285,
+     "unit": "V"
+    },
+    "accel2L_150uF_2.0ohm": {
+     "value": 5.311559,
+     "unit": "V"
+    },
+    "accel2L_150uF_3.0ohm": {
+     "value": 6.321773,
+     "unit": "V"
+    },
+    "sag_150uF_1.0ohm": {
+     "value": 2.841149,
+     "unit": "V"
+    },
+    "sag_150uF_1.5ohm": {
+     "value": 2.84273,
+     "unit": "V"
+    },
+    "sag_150uF_2.0ohm": {
+     "value": 2.844292,
+     "unit": "V"
+    },
+    "sag_150uF_3.0ohm": {
+     "value": 2.847239,
+     "unit": "V"
+    },
+    "sag2L_150uF_1.0ohm": {
+     "value": 2.845155,
+     "unit": "V"
+    },
+    "sag2L_150uF_1.5ohm": {
+     "value": 2.846444,
+     "unit": "V"
+    },
+    "sag2L_150uF_2.0ohm": {
+     "value": 2.847613,
+     "unit": "V"
+    },
+    "sag2L_150uF_3.0ohm": {
+     "value": 4.241595,
+     "unit": "V"
+    },
+    "worst_150uF": {
+     "value": 5.533285,
+     "unit": "V"
+    },
+    "accel_200uF_1.0ohm": {
+     "value": 4.014033,
+     "unit": "V"
+    },
+    "accel_200uF_1.5ohm": {
+     "value": 4.384284,
+     "unit": "V"
+    },
+    "accel_200uF_2.0ohm": {
+     "value": 4.97386,
+     "unit": "V"
+    },
+    "accel_200uF_3.0ohm": {
+     "value": 5.75883,
+     "unit": "V"
+    },
+    "accel2L_200uF_1.0ohm": {
+     "value": 5.221124,
+     "unit": "V"
+    },
+    "accel2L_200uF_1.5ohm": {
+     "value": 5.136202,
+     "unit": "V"
+    },
+    "accel2L_200uF_2.0ohm": {
+     "value": 5.164667,
+     "unit": "V"
+    },
+    "accel2L_200uF_3.0ohm": {
+     "value": 6.265274,
+     "unit": "V"
+    },
+    "sag_200uF_1.0ohm": {
+     "value": 2.841105,
+     "unit": "V"
+    },
+    "sag_200uF_1.5ohm": {
+     "value": 2.842806,
+     "unit": "V"
+    },
+    "sag_200uF_2.0ohm": {
+     "value": 2.844426,
+     "unit": "V"
+    },
+    "sag_200uF_3.0ohm": {
+     "value": 2.847351,
+     "unit": "V"
+    },
+    "sag2L_200uF_1.0ohm": {
+     "value": 2.84512,
+     "unit": "V"
+    },
+    "sag2L_200uF_1.5ohm": {
+     "value": 2.846496,
+     "unit": "V"
+    },
+    "sag2L_200uF_2.0ohm": {
+     "value": 2.847733,
+     "unit": "V"
+    },
+    "sag2L_200uF_3.0ohm": {
+     "value": 2.8492,
+     "unit": "V"
+    },
+    "worst_200uF": {
+     "value": 5.136202,
+     "unit": "V"
+    },
+    "smallest_branch": {
+     "value": 100,
+     "unit": "µF"
+    },
+    "smallest_branch_nominal": {
+     "value": 40,
+     "unit": "µF"
+    }
+   },
+   "model": "SpoilerActuatorDampedFilter",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "branch_size.csv"
+  },
+  {
+   "id": "rig_swings",
+   "metrics": {},
+   "inputs": {
+    "C_filter": 0.0005
+   },
+   "model": "DriveTestRig",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "rig_swings.csv"
+  },
+  {
+   "id": "published_stroke",
+   "metrics": {},
+   "inputs": {},
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "published_stroke.csv"
+  },
+  {
+   "id": "damped_stroke",
+   "metrics": {},
+   "inputs": {},
+   "model": "SpoilerActuatorDampedFilter",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "damped_stroke.csv"
+  },
+  {
+   "id": "damped_2L_stroke",
+   "metrics": {},
+   "inputs": {
+    "L_filter": 0.0006
+   },
+   "model": "SpoilerActuatorDampedFilter",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "damped_2L_stroke.csv"
+  },
+  {
+   "id": "sag_no_weakening_stroke",
+   "metrics": {},
+   "inputs": {
+    "field_weakening": false,
+    "flux_assumed": 1.0
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_no_weakening_stroke.csv"
+  },
+  {
+   "id": "sag_stroke",
+   "metrics": {},
+   "inputs": {},
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_stroke.csv"
+  },
+  {
+   "id": "sag_entry",
+   "metrics": {},
+   "inputs": {},
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_entry.csv"
+  },
+  {
+   "id": "sag_flux_high_stroke",
+   "metrics": {},
+   "inputs": {
+    "flux_error": 0.05
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_flux_high_stroke.csv"
+  },
+  {
+   "id": "sag_flux_low_stroke",
+   "metrics": {},
+   "inputs": {
+    "flux_error": -0.05
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_flux_low_stroke.csv"
+  },
+  {
+   "id": "sag_2L_stroke",
+   "metrics": {},
+   "inputs": {
+    "L_filter": 0.0006
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L_stroke.csv"
+  },
+  {
+   "id": "sag_2L_entry",
+   "metrics": {},
+   "inputs": {
+    "L_filter": 0.0006
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L_entry.csv"
+  },
+  {
+   "id": "sag_2L_low_C_stroke",
+   "metrics": {},
+   "inputs": {
+    "L_filter": 0.0006,
+    "C_filter": 2e-05,
+    "C_branch": 0.00012
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L_low_C_stroke.csv"
+  },
+  {
+   "id": "sag_2L_small_branch_stroke",
+   "metrics": {},
+   "inputs": {
+    "L_filter": 0.0006,
+    "C_branch": 5e-05
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L_small_branch_stroke.csv"
+  },
+  {
+   "id": "sag_2L_100uF_stroke",
+   "metrics": {},
+   "inputs": {
+    "L_filter": 0.0006,
+    "C_branch": 0.0001
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L_100uF_stroke.csv"
+  },
+  {
+   "id": "sag_2L_small_no_weakening_stroke",
+   "metrics": {},
+   "inputs": {
+    "L_filter": 0.0006,
+    "C_branch": 5e-05,
+    "field_weakening": false,
+    "flux_assumed": 1.0
+   },
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_2L_small_no_weakening_stroke.csv"
+  },
+  {
+   "id": "sag_published_stroke",
+   "metrics": {},
    "inputs": {
     "V_drop": 70.0,
     "field_weakening": true,
-    "flux_error": 0.05
+    "flux_assumed": 1.05
    },
-   "model": "ElectromechanicalActuator",
-   "csv": "flux_error.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_published_stroke.csv"
   },
   {
-   "id": "step",
-   "metrics": {
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "peak_current": {
-     "unit": "A",
-     "value": 36.61091
-    },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 4.865934
-    }
-   },
+   "id": "sag_3_pole_pairs_stroke",
+   "metrics": {},
    "inputs": {
-    "step_deg": 5.0
+    "p": 3.0
    },
-   "model": "ElectromechanicalActuator",
-   "csv": "step.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_3_pole_pairs_stroke.csv"
   },
   {
-   "id": "step_twin",
-   "metrics": {
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 0.976523
-    },
-    "peak_current": {
-     "unit": "A",
-     "value": 35.00171
-    },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 0.976523
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 4.86554
-    }
-   },
+   "id": "sag_4_pole_pairs_stroke",
+   "metrics": {},
    "inputs": {
-    "step_deg": 5.0
+    "p": 4.0
    },
-   "model": "ElectromechanicalActuatorTwin",
-   "csv": "step_twin.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_4_pole_pairs_stroke.csv"
   },
   {
-   "id": "sweep",
-   "metrics": {
-    "peak_current_170V": {
-     "unit": "A",
-     "value": 59.28713
-    },
-    "i_d_160V": {
-     "unit": "A",
-     "value": 0.0001367554
-    },
-    "i_d_200V_weakened": {
-     "unit": "A",
-     "value": -21.54541
-    },
-    "peak_current_160V_weakened": {
-     "unit": "A",
-     "value": 37.03378
-    },
-    "i_d_190V": {
-     "unit": "A",
-     "value": 9.581037e-05
-    },
-    "rate_180V": {
-     "unit": "mm/s",
-     "value": 73.39422
-    },
-    "rate_150V_weakened": {
-     "unit": "mm/s",
-     "value": 85.46642
-    },
-    "peak_current_190V": {
-     "unit": "A",
-     "value": 39.97436
-    },
-    "i_d_180V_weakened": {
-     "unit": "A",
-     "value": -30.53923
-    },
-    "rate_170V_weakened": {
-     "unit": "mm/s",
-     "value": 97.40223
-    },
-    "i_d_160V_weakened": {
-     "unit": "A",
-     "value": -33.10961
-    },
-    "copper_loss_160V": {
-     "unit": "W",
-     "value": 37.82239
-    },
-    "rate_230V_weakened": {
-     "unit": "mm/s",
-     "value": 99.99952
-    },
-    "peak_current_200V_weakened": {
-     "unit": "A",
-     "value": 25.8082
-    },
-    "peak_current_180V_weakened": {
-     "unit": "A",
-     "value": 35.02974
-    },
-    "copper_loss_200V": {
-     "unit": "W",
-     "value": 38.27736
-    },
-    "rate_200V": {
-     "unit": "mm/s",
-     "value": 81.73367
-    },
-    "i_d_170V_weakened": {
-     "unit": "A",
-     "value": -33.10759
-    },
-    "i_d_150V_weakened": {
-     "unit": "A",
-     "value": -33.11205
-    },
-    "copper_loss_230V_weakened": {
-     "unit": "W",
-     "value": 59.08611
-    },
-    "peak_current_230V_weakened": {
-     "unit": "A",
-     "value": 21.73431
-    },
-    "i_d_190V_weakened": {
-     "unit": "A",
-     "value": -26.02652
-    },
-    "rate_170V": {
-     "unit": "mm/s",
-     "value": 69.22459
-    },
-    "peak_current_150V_weakened": {
-     "unit": "A",
-     "value": 40.26221
-    },
-    "peak_current_150V": {
-     "unit": "A",
-     "value": 77.29555
-    },
-    "copper_loss_230V": {
-     "unit": "W",
-     "value": 38.55835
-    },
-    "i_d_200V": {
-     "unit": "A",
-     "value": 8.092583e-05
-    },
-    "rate_190V_weakened": {
-     "unit": "mm/s",
-     "value": 99.99693
-    },
-    "copper_loss_150V_weakened": {
-     "unit": "W",
-     "value": 367.5028
-    },
-    "i_d_230V_weakened": {
-     "unit": "A",
-     "value": -8.246058
-    },
-    "copper_loss_170V": {
-     "unit": "W",
-     "value": 37.94621
-    },
-    "rate_230V": {
-     "unit": "mm/s",
-     "value": 94.24267
-    },
-    "peak_current_190V_weakened": {
-     "unit": "A",
-     "value": 30.30345
-    },
-    "copper_loss_180V_weakened": {
-     "unit": "W",
-     "value": 318.4787
-    },
-    "peak_current_170V_weakened": {
-     "unit": "A",
-     "value": 35.02694
-    },
-    "peak_current_180V": {
-     "unit": "A",
-     "value": 49.72852
-    },
-    "rate_150V": {
-     "unit": "mm/s",
-     "value": 60.88537
-    },
-    "peak_current_160V": {
-     "unit": "A",
-     "value": 68.52051
-    },
-    "rate_200V_weakened": {
-     "unit": "mm/s",
-     "value": 99.99772
-    },
-    "copper_loss_150V": {
-     "unit": "W",
-     "value": 37.69717
-    },
-    "i_d_180V": {
-     "unit": "A",
-     "value": 0.0001107863
-    },
-    "i_d_230V": {
-     "unit": "A",
-     "value": 2.901005e-05
-    },
-    "rate_160V": {
-     "unit": "mm/s",
-     "value": 65.05498
-    },
-    "copper_loss_180V": {
-     "unit": "W",
-     "value": 38.0653
-    },
-    "copper_loss_190V": {
-     "unit": "W",
-     "value": 38.17696
-    },
-    "peak_current_200V": {
-     "unit": "A",
-     "value": 30.14604
-    },
-    "copper_loss_200V_weakened": {
-     "unit": "W",
-     "value": 177.948
-    },
-    "i_d_150V": {
-     "unit": "A",
-     "value": 0.0001462794
-    },
-    "copper_loss_170V_weakened": {
-     "unit": "W",
-     "value": 367.5022
-    },
-    "rate_190V": {
-     "unit": "mm/s",
-     "value": 77.5639
-    },
-    "rate_160V_weakened": {
-     "unit": "mm/s",
-     "value": 91.4351
-    },
-    "copper_loss_160V_weakened": {
-     "unit": "W",
-     "value": 367.5024
-    },
-    "peak_current_230V": {
-     "unit": "A",
-     "value": 21.73431
-    },
-    "copper_loss_190V_weakened": {
-     "unit": "W",
-     "value": 241.9
-    },
-    "rate_180V_weakened": {
-     "unit": "mm/s",
-     "value": 99.99609
-    },
-    "i_d_170V": {
-     "unit": "A",
-     "value": 0.0001246876
-    }
-   },
+   "id": "sag_6_pole_pairs_stroke",
+   "metrics": {},
    "inputs": {
-    "V_drop": "40 to 120",
-    "field_weakening": "false and true"
+    "p": 6.0
    },
-   "model": "ElectromechanicalActuator",
-   "csv": "sweep.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "model": "SpoilerActuatorSag",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "sag_6_pole_pairs_stroke.csv"
   },
   {
-   "id": "margins",
-   "metrics": {
-    "speed_gain_margin_280V": {
-     "unit": "dB",
-     "value": 16.39853
-    },
-    "position_gain_margin_250V": {
-     "unit": "dB",
-     "value": 27.65629
-    },
-    "speed_phase_margin_250V": {
-     "unit": "deg",
-     "value": 63.76506
-    },
-    "speed_phase_margin_280V": {
-     "unit": "deg",
-     "value": 63.76506
-    },
-    "position_gain_margin_270V": {
-     "unit": "dB",
-     "value": 27.65629
-    },
-    "position_phase_margin_280V": {
-     "unit": "deg",
-     "value": 88.3469
-    },
-    "speed_phase_margin_270V": {
-     "unit": "deg",
-     "value": 63.76506
-    },
-    "speed_gain_margin_270V": {
-     "unit": "dB",
-     "value": 16.39853
-    },
-    "speed_gain_margin_250V": {
-     "unit": "dB",
-     "value": 16.39853
-    },
-    "position_gain_margin_280V": {
-     "unit": "dB",
-     "value": 27.65629
-    },
-    "position_phase_margin_250V": {
-     "unit": "deg",
-     "value": 88.3469
-    },
-    "position_phase_margin_270V": {
-     "unit": "deg",
-     "value": 88.3469
-    }
-   },
-   "inputs": {
-    "V_nominal": "250, 270 and 280"
-   },
-   "model": "ElectromechanicalActuatorCruise",
-   "csv": "margins.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "id": "generated_c_stroke",
+   "metrics": {},
+   "inputs": {},
+   "model": "SpoilerActuatorGeneratedC",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "generated_c_stroke.csv"
   },
   {
-   "id": "flux_error_180V",
-   "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "supply_current": {
-     "unit": "A",
-     "value": 13.29386
-    },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 85.98863
-    },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 4.256981
-    },
-    "energy_error": {
-     "unit": "%",
-     "value": 2.248144e-07
-    },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 1.049978
-    },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 10.80811
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": -29.30488
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 29.50893
-    },
-    "steady_copper_loss": {
-     "unit": "W",
-     "value": 292.6773
-    },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2605.473
-    },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "largest_rate": {
-     "unit": "mm/s",
-     "value": 106.1413
-    },
-    "peak_current": {
-     "unit": "A",
-     "value": 33.98855
-    },
-    "lowest_supply_current": {
-     "unit": "A",
-     "value": -19.55404
-    },
-    "steady_rate": {
-     "unit": "mm/s",
-     "value": 94.40224
-    }
-   },
+   "id": "voltage_filter_sag_stroke",
+   "metrics": {},
    "inputs": {
-    "V_drop": 90.0,
+    "w_voltage": 600.0,
+    "V_drop": 70.0,
     "field_weakening": true,
-    "flux_error": 0.05
+    "flux_assumed": 1.05
    },
-   "model": "ElectromechanicalActuator",
-   "csv": "flux_error_180V.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
+   "model": "SpoilerActuator",
+   "model_hash": "e6d6e2c06d612b4fc15731bc3338f7fc4aae87e1da9fb63cf6b8d0a0546ce1ba",
+   "csv": "voltage_filter_sag_stroke.csv"
   },
   {
-   "id": "winding_1_0",
+   "id": "rig_measured",
+   "kind": "reference",
+   "csv": "rig_measured.csv",
+   "inputs": {
+    "C_filter": 0.0005
+   },
+   "source": "Awan, 2011, figure 2.12, read from the published trace",
    "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 1.0
+    "frequency": {
+     "value": 32.401525,
+     "unit": "Hz"
     },
-    "supply_current": {
-     "unit": "A",
-     "value": 9.241056
+    "growth": {
+     "value": 1.062263,
+     "unit": "1/s"
     },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 73.84079
+    "first_swing": {
+     "value": 2.5,
+     "unit": "V"
     },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 13.76959
-    },
-    "energy_error": {
-     "unit": "%",
-     "value": 1.860696e-07
-    },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 1.03484
-    },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 11.29563
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": 8.092583e-05
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 29.51055
-    },
-    "steady_copper_loss": {
-     "unit": "W",
-     "value": 38.27736
-    },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2408.36
-    },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "largest_rate": {
-     "unit": "mm/s",
-     "value": 106.8216
-    },
-    "peak_current": {
-     "unit": "A",
-     "value": 30.14604
-    },
-    "lowest_supply_current": {
-     "unit": "A",
-     "value": -24.36385
-    },
-    "steady_rate": {
-     "unit": "mm/s",
-     "value": 81.73367
+    "last_swing": {
+     "value": 5.66,
+     "unit": "V"
     }
-   },
-   "inputs": {
-    "V_drop": 70.0,
-    "turns": 1.0
-   },
-   "model": "ElectromechanicalActuator",
-   "csv": "winding_1_0.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
-  },
-  {
-   "id": "winding_0_9",
-   "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "supply_current": {
-     "unit": "A",
-     "value": 10.29509
-    },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 87.59191
-    },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 6.76106
-    },
-    "energy_error": {
-     "unit": "%",
-     "value": 6.271387e-08
-    },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 1.034828
-    },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 12.58468
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": 4.881073e-05
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 29.50989
-    },
-    "steady_copper_loss": {
-     "unit": "W",
-     "value": 38.48494
-    },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2406.797
-    },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 1.0
-    },
-    "largest_rate": {
-     "unit": "mm/s",
-     "value": 106.8216
-    },
-    "peak_current": {
-     "unit": "A",
-     "value": 24.14926
-    },
-    "lowest_supply_current": {
-     "unit": "A",
-     "value": -7.813709
-    },
-    "steady_rate": {
-     "unit": "mm/s",
-     "value": 90.99982
-    }
-   },
-   "inputs": {
-    "V_drop": 70.0,
-    "turns": 0.9
-   },
-   "model": "ElectromechanicalActuator",
-   "csv": "winding_0_9.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
-  },
-  {
-   "id": "winding_0_8",
-   "metrics": {
-    "steady_voltage_use": {
-     "unit": "of the limit",
-     "value": 0.9752368
-    },
-    "supply_current": {
-     "unit": "A",
-     "value": 11.3242
-    },
-    "lowest_rate_after_sag": {
-     "unit": "mm/s",
-     "value": 99.98886
-    },
-    "largest_lag": {
-     "unit": "mm",
-     "value": 0.07730766
-    },
-    "energy_error": {
-     "unit": "%",
-     "value": 3.590234e-08
-    },
-    "max_voltage_command": {
-     "unit": "of the limit",
-     "value": 0.9752941
-    },
-    "steady_i_q": {
-     "unit": "A",
-     "value": 14.19484
-    },
-    "steady_i_d": {
-     "unit": "A",
-     "value": -1.650643e-06
-    },
-    "final_surface": {
-     "unit": "deg",
-     "value": 29.50783
-    },
-    "steady_copper_loss": {
-     "unit": "W",
-     "value": 38.68672
-    },
-    "energy_from_supply": {
-     "unit": "J",
-     "value": 2405.468
-    },
-    "max_motor_voltage": {
-     "unit": "of the limit",
-     "value": 0.9752941
-    },
-    "largest_rate": {
-     "unit": "mm/s",
-     "value": 106.8216
-    },
-    "peak_current": {
-     "unit": "A",
-     "value": 27.16791
-    },
-    "lowest_supply_current": {
-     "unit": "A",
-     "value": -0.3500797
-    },
-    "steady_rate": {
-     "unit": "mm/s",
-     "value": 100.0001
-    }
-   },
-   "inputs": {
-    "V_drop": 70.0,
-    "turns": 0.8
-   },
-   "model": "ElectromechanicalActuator",
-   "csv": "winding_0_8.csv",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab"
-  },
-  {
-   "id": "sweep_off",
-   "csv": "sweep_off.csv",
-   "model": "ElectromechanicalActuator",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab",
-   "inputs": {
-    "field_weakening": false
-   },
-   "metrics": {}
-  },
-  {
-   "id": "sweep_on",
-   "csv": "sweep_on.csv",
-   "model": "ElectromechanicalActuator",
-   "model_hash": "3d714cc14dd03009985ccf4bcc55e9d9a77cddd91f99c12c65b5bd3a56108dab",
-   "inputs": {
-    "field_weakening": true
-   },
-   "metrics": {}
+   }
   }
  ],
  "models": [
   {
-   "id": "ElectromechanicalActuator",
-   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuator",
+   "id": "SpoilerActuator",
+   "component": "FlightControlActuatorDemo.Examples.SpoilerActuator",
    "library": ".",
    "screenshots": [
-    "media/diagrams/ElectromechanicalActuator.png"
+    "media/diagrams/SpoilerActuator.png"
    ],
    "live": [
-    "media/diagrams/ElectromechanicalActuator.svg"
+    "media/diagrams/SpoilerActuator.svg"
    ]
   },
   {
-   "id": "ElectromechanicalActuatorGeneratedC",
-   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorGeneratedC",
+   "id": "SpoilerActuatorDampedFilter",
+   "component": "FlightControlActuatorDemo.Examples.SpoilerActuatorDampedFilter",
    "library": ".",
    "screenshots": [
-    "media/diagrams/ElectromechanicalActuatorGeneratedC.png"
+    "media/diagrams/SpoilerActuatorDampedFilter.png",
+    "media/diagrams/InputFilter.png",
+    "media/diagrams/DampedInputFilter.png",
+    "media/diagrams/MotorDrive.png",
+    "media/diagrams/SampledCurrentLoop.png",
+    "media/diagrams/SpoilerSurface.png",
+    "media/diagrams/ScrewActuator.png"
    ],
    "live": [
-    "media/diagrams/ElectromechanicalActuatorGeneratedC.svg"
+    "media/diagrams/SpoilerActuatorDampedFilter.svg"
    ]
   },
   {
-   "id": "ElectromechanicalActuatorTwin",
-   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorTwin",
+   "id": "SpoilerActuatorSag",
+   "component": "FlightControlActuatorDemo.Examples.SpoilerActuatorSag",
    "library": ".",
    "screenshots": [
-    "media/diagrams/ElectromechanicalActuatorTwin.png"
+    "media/diagrams/SpoilerActuatorSag.png"
    ],
    "live": [
-    "media/diagrams/ElectromechanicalActuatorTwin.svg"
+    "media/diagrams/SpoilerActuatorSag.svg"
    ]
   },
   {
-   "id": "ElectromechanicalActuatorCruise",
-   "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuatorCruise",
+   "id": "SpoilerActuatorGeneratedC",
+   "component": "FlightControlActuatorDemo.Examples.SpoilerActuatorGeneratedC",
    "library": ".",
    "screenshots": [
-    "media/diagrams/ElectromechanicalActuatorCruise.png"
+    "media/diagrams/SpoilerActuatorGeneratedC.png"
    ],
    "live": [
-    "media/diagrams/ElectromechanicalActuatorCruise.svg"
+    "media/diagrams/SpoilerActuatorGeneratedC.svg"
    ]
+  },
+  {
+   "id": "PublishedActuator",
+   "component": "FlightControlActuatorDemo.Examples.PublishedActuator",
+   "library": ".",
+   "screenshots": [
+    "media/diagrams/PublishedActuator.png"
+   ],
+   "live": [
+    "media/diagrams/PublishedActuator.svg"
+   ]
+  },
+  {
+   "id": "DriveTestRig",
+   "component": "FlightControlActuatorDemo.Examples.DriveTestRig",
+   "library": ".",
+   "screenshots": [
+    "media/diagrams/DriveTestRig.png"
+   ],
+   "live": []
   }
  ]
 }

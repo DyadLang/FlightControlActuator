@@ -1,0 +1,175 @@
+"""
+Reproduces a measured laboratory test of a motor drive behind an LC filter.
+
+The drive is the same part as in `SpoilerActuator`, with the parameters of the rig. The speed is held
+at 1500 rpm. The motor current is brought up slowly and then stepped at 1.5 s, which raises the power
+taken from the filter. The link voltage then starts to oscillate.
+"""
+example component DriveTestRig
+  source = FlightControlActuatorDemo.Components.AircraftSupply(V_nominal = 200) {^source}
+  ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
+  filter = FlightControlActuatorDemo.Components.InputFilter(L = L_filter, C = C_filter, R_damping = 0, R_winding = R_filter, R_capacitor = 0, V0 = 200) {^filter}
+  drive = FlightControlActuatorDemo.Components.MotorDrive(Ts = 1e-4, w_bw = 3226, w_filter = w_filter, V0 = 200, p = 4, Rs = 0.5, Ls = 3.1e-3, psi_m = 0.1012, J = 3.1e-3) {^drive}
+  housing = RotationalComponents.Components.Fixed() {^housing}
+  "Load machine, modeled as a large flywheel that holds the speed"
+  load_machine = RotationalComponents.Components.Inertia(J = 100, phi(initial = 0), w(initial = 157.08)) {^load_machine}
+  load_ramp = BlockComponents.Sources.Ramp(height = i_before, duration = 0.5, start_time = 0.01) {^load_ramp}
+  load_step = BlockComponents.Sources.Ramp(height = i_after - i_before, duration = 1e-4, start_time = 1.5) {^load_step}
+  request = BlockComponents.Math.Add() {^request}
+  no_d_current = BlockComponents.Sources.Constant(k = 0) {^no_d_current}
+  "Filter inductance"
+  parameter L_filter::Inductance = 39.5e-3
+  "Filter capacitance"
+  parameter C_filter::Capacitance = 500e-6
+  "Filter resistance"
+  parameter R_filter::Resistance = 1.1
+  "Bandwidth of the filter on the measured link voltage"
+  parameter w_filter::AngularVelocity = 600
+  "Current before the step, peak"
+  parameter i_before::Current = 4.62
+  "Current after the step, peak"
+  parameter i_after::Current = 5.36
+relations
+  connect(source.dc_p, filter.bus_p) {^id11}
+  connect(source.dc_n, filter.bus_n, ground.g) {^id12}
+  connect(filter.link_p, drive.dc_p) {^id13}
+  connect(filter.link_n, drive.dc_n) {^id14}
+  connect(drive.housing, housing.spline) {^id15}
+  connect(drive.shaft, load_machine.spline_a) {^id16}
+  connect(load_ramp.y, request.u1) {^id17}
+  connect(load_step.y, request.u2) {^id18}
+  connect(request.y, drive.i_q_ref) {^id19}
+  connect(no_d_current.y, drive.i_d_ref) {^id20}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuatorDemo/DriveTestRig.svg"},
+    "tests": {
+      "case1": {
+        "stop": 1.4,
+        "solver": "AutoImplicit",
+        "abstol": 1e-06,
+        "reltol": 1e-06,
+        "atol": {"drive.motor.i_q": 0.05},
+        "expect": {"final": {"drive.motor.i_q": 4.62}}
+      }
+    }
+  },
+  "_links": {
+    "source": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 10, "y1": 520, "x2": 170, "y2": 680, "rot": 0}
+        }
+      }
+    },
+    "ground": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 180, "y1": 730, "x2": 240, "y2": 790, "rot": 0}
+        }
+      }
+    },
+    "filter": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 290, "y1": 520, "x2": 450, "y2": 680, "rot": 0}
+        }
+      }
+    },
+    "drive": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 560, "y1": 500, "x2": 760, "y2": 700, "rot": 0}
+        }
+      }
+    },
+    "housing": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 770, "y1": 740, "x2": 830, "y2": 800, "rot": 0}
+        }
+      }
+    },
+    "load_machine": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 850, "y1": 540, "x2": 970, "y2": 660, "rot": 0}
+        }
+      }
+    },
+    "load_ramp": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 125, "y1": 125, "x2": 215, "y2": 215, "rot": 0}
+        }
+      }
+    },
+    "load_step": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 125, "y1": 275, "x2": 215, "y2": 365, "rot": 0}
+        }
+      }
+    },
+    "request": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 320, "y1": 195, "x2": 420, "y2": 295, "rot": 0}
+        }
+      }
+    },
+    "no_d_current": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 325, "y1": 55, "x2": 415, "y2": 145, "rot": 0}
+        }
+      }
+    },
+    "id11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id12": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 210, "y": 648}],
+        "renderStyle": "standard"
+      }
+    },
+    "id13": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id14": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id15": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 800, "y": 670}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id16": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id17": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 270, "y": 170}, {"x": 270, "y": 215}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id18": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 270, "y": 320}, {"x": 270, "y": 275}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id19": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 626.6, "y": 245}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id20": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 693.2, "y": 100}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

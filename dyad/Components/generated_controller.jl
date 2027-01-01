@@ -13,7 +13,7 @@ using SynchToolkit: SynchToolkit
 
 const CONTROLLER_CODE = normpath(@__DIR__, "..", "..", "c")
 const CONTROLLER_PERIOD = 5.0e-4
-const CONTROLLER_INPUTS = (:x_ref, :v_ref, :x, :w, :v_dc)
+const CONTROLLER_INPUTS = (:x_ref, :x, :w, :v_dc)
 const CONTROLLER_OUTPUTS = (:i_d_ref, :i_q_ref)
 const CONTROLLER_SETTINGS = (
     :field_weakening,
@@ -204,19 +204,19 @@ function begin_controller!(s::ControllerSession, settings::AbstractVector, libra
 end
 
 """
-    step_controller!(s, x_ref, v_ref, x, w, v_dc, ready)
+    step_controller!(s, x_ref, x, w, v_dc, ready)
 
 Run the C controller for one tick.
 """
-function step_controller!(s::ControllerSession, x_ref, v_ref, x, w, v_dc, ready)
+function step_controller!(s::ControllerSession, x_ref, x, w, v_dc, ready)
     has_d, has_q = Ref(false), Ref(false)
     ccall(
         s.step, Cvoid,
         (
-            Float64, Float64, Float64, Float64, Float64, Bool, Ptr{UInt64},
+            Float64, Float64, Float64, Float64, Bool, Ptr{UInt64},
             Ref{Float64}, Ref{Bool}, Ref{Float64}, Ref{Bool}, Ptr{UInt64},
         ),
-        x_ref, v_ref, x, w, v_dc, true, s.config, s.i_d_ref, has_d, s.i_q_ref, has_q,
+        x_ref, x, w, v_dc, true, s.config, s.i_d_ref, has_d, s.i_q_ref, has_q,
         s.memory
     )
     has_d[] && has_q[] || error("the generated controller produced no output")
@@ -231,7 +231,6 @@ controller_i_q(s::ControllerSession, done) = s.i_q_ref[]
 @register_symbolic step_controller!(
     s::ControllerSession,
     x_ref,
-    v_ref,
     x,
     w,
     v_dc,
@@ -263,7 +262,7 @@ function GeneratedOuterController(;
     k = ShiftIndex(Clock(CONTROLLER_PERIOD))
     start = ShiftIndex(SynchToolkit.InitClock())
     t = t_nounits
-    @variables x_ref(t) [input = true] v_ref(t) [input = true] x(t) [input = true]
+    @variables x_ref(t) [input = true] x(t) [input = true]
     @variables w(t) [input = true] v_dc(t) [input = true]
     @variables i_d_ref(t) [output = true] i_q_ref(t) [output = true] ready(t) done(t)
     values = [
@@ -285,14 +284,14 @@ function GeneratedOuterController(;
     eqs = Equation[
         ready(start) ~ begin_controller!(session, settings),
         done(k) ~ step_controller!(
-            session, x_ref(k), v_ref(k), x(k), w(k), v_dc(k),
+            session, x_ref(k), x(k), w(k), v_dc(k),
             SynchToolkit.Latest()(ready, 0.0)
         ),
         i_d_ref(k) ~ controller_i_d(session, done(k)),
         i_q_ref(k) ~ controller_i_q(session, done(k)),
     ]
     return System(
-        eqs, t, [x_ref, v_ref, x, w, v_dc, i_d_ref, i_q_ref, ready, done],
+        eqs, t, [x_ref, x, w, v_dc, i_d_ref, i_q_ref, ready, done],
         [settings, session]; name
     )
 end

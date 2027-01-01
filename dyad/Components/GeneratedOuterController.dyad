@@ -8,8 +8,6 @@ first time it is needed. Its parameters are passed to the C when a run starts. I
 external component GeneratedOuterController@[input clk extends Discrete]
   "Ram position command"
   x_ref = RealInput@[clk]() {^x_ref}
-  "Ram speed command"
-  v_ref = RealInput@[clk]() {^v_ref}
   "Measured ram position"
   x = RealInput@[clk]() {^x}
   "Measured motor speed"
@@ -25,25 +23,25 @@ external component GeneratedOuterController@[input clk extends Discrete]
   "Turns field weakening on"
   parameter field_weakening::Boolean = false
   "Position-loop bandwidth"
-  parameter w_pos::AngularVelocity = 2 * pi * 5
+  parameter w_pos::AngularVelocity = 40.6
   "Speed-loop bandwidth"
-  parameter w_speed::AngularVelocity = 2 * pi * 40
+  parameter w_speed::AngularVelocity = 2 * pi * 100
   "Ram speed limit"
-  parameter v_max::Velocity = 0.11
+  parameter v_max::Velocity = 0.05766
   "Largest peak phase current reference"
-  parameter i_max::Current = 35
+  parameter i_max::Current = 22.29
   "Motor turns in radians per meter of ram travel"
-  parameter k_screw::Real = 2 * pi * 5 / 0.005
-  "Inertia at the motor shaft, including everything it moves. The default is the actuator's value, rounded"
-  parameter J_total::MomentOfInertia = 2.1e-4
+  parameter k_screw::Real = 30872
+  "Inertia at the motor shaft, including everything it moves"
+  parameter J_total::MomentOfInertia = 2.774e-5
   "Number of pole pairs"
-  parameter p::Real = 4
+  parameter p::Real = 5
   "Phase resistance"
-  parameter Rs::Resistance = 0.2
+  parameter Rs::Resistance = 0.25
   "Phase inductance"
-  parameter Ls::Inductance = 0.5e-3
+  parameter Ls::Inductance = 0.225e-3
   "Magnet flux linkage, peak"
-  parameter psi_m::MagneticFlux = 0.052
+  parameter psi_m::MagneticFlux = 0.0149
   "Usable part of the linear modulation range, the same as in the current controller"
   parameter m_max::Real = 0.95
 relations
@@ -57,14 +55,6 @@ metadata {
         "placement": {
           "icon": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0},
           "diagram": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0}
-        }
-      }
-    },
-    "v_ref": {
-      "Dyad": {
-        "placement": {
-          "icon": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0},
-          "diagram": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0}
         }
       }
     },

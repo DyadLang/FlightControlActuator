@@ -1,7 +1,7 @@
 """
 Controls position and speed, and sets the current references, on one clock.
 
-- **Position:** proportional, with the commanded speed added, limited to `v_max`.
+- **Position:** proportional, limited to `v_max`.
 - **Speed:** PI on motor speed. Its output is the q-axis current, limited to `i_max`.
 - **Field weakening:** `FieldWeakeningReference` adds the negative d-axis current that keeps
   the motor inside the available voltage. `field_weakening` turns it on.
@@ -11,8 +11,6 @@ This component has no continuous-time parts, so it can be exported as C.
 component OuterController@[input clk extends Discrete]
   "Ram position command"
   x_ref = RealInput@[clk]() {^x_ref}
-  "Ram speed command"
-  v_ref = RealInput@[clk]() {^v_ref}
   "Measured ram position"
   x = RealInput@[clk]() {^x}
   "Measured motor speed"
@@ -29,25 +27,25 @@ component OuterController@[input clk extends Discrete]
   "Turns field weakening on"
   parameter field_weakening::Boolean = false
   "Position-loop bandwidth"
-  parameter w_pos::AngularVelocity = 2 * pi * 5
+  parameter w_pos::AngularVelocity = 40.6
   "Speed-loop bandwidth"
-  parameter w_speed::AngularVelocity = 2 * pi * 40
+  parameter w_speed::AngularVelocity = 2 * pi * 100
   "Ram speed limit"
-  parameter v_max::Velocity = 0.11
+  parameter v_max::Velocity = 0.05766
   "Largest peak phase current reference"
-  parameter i_max::Current = 35
+  parameter i_max::Current = 22.29
   "Motor turns in radians per meter of ram travel"
-  parameter k_screw::Real = 2 * pi * 5 / 0.005
-  "Inertia at the motor shaft, including everything it moves. The default is the actuator's value, rounded"
-  parameter J_total::MomentOfInertia = 2.1e-4
+  parameter k_screw::Real = 30872
+  "Inertia at the motor shaft, including everything it moves"
+  parameter J_total::MomentOfInertia = 2.774e-5
   "Number of pole pairs"
-  parameter p::Real = 4
+  parameter p::Real = 5
   "Phase resistance"
-  parameter Rs::Resistance = 0.2
+  parameter Rs::Resistance = 0.25
   "Phase inductance"
-  parameter Ls::Inductance = 0.5e-3
+  parameter Ls::Inductance = 0.225e-3
   "Magnet flux linkage, peak"
-  parameter psi_m::MagneticFlux = 0.052
+  parameter psi_m::MagneticFlux = 0.0149
   "Usable part of the linear modulation range, the same as in the current controller"
   parameter m_max::Real = 0.95
   "Speed-loop gain"
@@ -55,15 +53,14 @@ component OuterController@[input clk extends Discrete]
   "Speed-loop integral gain, for a zero at a quarter of the bandwidth"
   final parameter ki::Real = kp * w_speed / 4
 relations
-  connect(x_ref, position_loop.x_ref) {^id11}
-  connect(v_ref, position_loop.v_ref) {^id12}
-  connect(x, position_loop.x) {^id13}
-  connect(position_loop.w_ref, speed_pi.u_s) {^id14}
-  connect(w, speed_pi.u_m, weakening.w) {^id15}
-  connect(speed_pi.y, weakening.i_q_in) {^id16}
-  connect(v_dc, weakening.v_dc) {^id17}
-  connect(weakening.i_d_ref, i_d_ref) {^id18}
-  connect(weakening.i_q_ref, i_q_ref) {^id19}
+  connect(x_ref, position_loop.x_ref) {^id10}
+  connect(x, position_loop.x) {^id11}
+  connect(position_loop.w_ref, speed_pi.u_s) {^id12}
+  connect(w, speed_pi.u_m, weakening.w) {^id13}
+  connect(speed_pi.y, weakening.i_q_in) {^id14}
+  connect(v_dc, weakening.v_dc) {^id15}
+  connect(weakening.i_d_ref, i_d_ref) {^id16}
+  connect(weakening.i_q_ref, i_q_ref) {^id17}
 metadata {
   "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/OuterController.svg"}},
   "_links": {
@@ -72,14 +69,6 @@ metadata {
         "placement": {
           "icon": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0},
           "diagram": {"iconName": "input", "x1": -100, "y1": 116, "x2": 0, "y2": 216, "rot": 0}
-        }
-      }
-    },
-    "v_ref": {
-      "Dyad": {
-        "placement": {
-          "icon": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0},
-          "diagram": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0}
         }
       }
     },
@@ -144,26 +133,25 @@ metadata {
         }
       }
     },
-    "id11": {
+    "id10": {
       "Dyad": {
         "edges": [{"S": 1, "M": [{"x": 70, "y": 166}, {"x": 70, "y": 293}], "E": 2}],
         "renderStyle": "standard"
       }
     },
-    "id12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
-    "id13": {
+    "id11": {
       "Dyad": {
         "edges": [{"S": 1, "M": [{"x": 70, "y": 500}, {"x": 70, "y": 373}], "E": 2}],
         "renderStyle": "standard"
       }
     },
-    "id14": {
+    "id12": {
       "Dyad": {
         "edges": [{"S": 1, "M": [{"x": 345, "y": 333}, {"x": 345, "y": 290}], "E": 2}],
         "renderStyle": "standard"
       }
     },
-    "id15": {
+    "id13": {
       "Dyad": {
         "edges": [
           {"S": 1, "M": [], "E": -1},
@@ -174,25 +162,25 @@ metadata {
         "renderStyle": "standard"
       }
     },
-    "id16": {
+    "id14": {
       "Dyad": {
         "edges": [{"S": 1, "M": [{"x": 620, "y": 330}, {"x": 620, "y": 430}], "E": 2}],
         "renderStyle": "standard"
       }
     },
-    "id17": {
+    "id15": {
       "Dyad": {
         "edges": [{"S": 1, "M": [{"x": 640, "y": 833}, {"x": 640, "y": 530}], "E": 2}],
         "renderStyle": "standard"
       }
     },
-    "id18": {
+    "id16": {
       "Dyad": {
         "edges": [{"S": 1, "M": [{"x": 940, "y": 447}, {"x": 940, "y": 333}], "E": 2}],
         "renderStyle": "standard"
       }
     },
-    "id19": {
+    "id17": {
       "Dyad": {
         "edges": [{"S": 1, "M": [{"x": 940, "y": 513}, {"x": 940, "y": 666}], "E": 2}],
         "renderStyle": "standard"

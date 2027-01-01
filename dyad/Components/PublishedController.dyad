@@ -1,0 +1,90 @@
+"""
+Reproduces the published controller of the spoiler actuator, with its gains.
+
+Three proportional loops for position, speed and current are nested, and each output has a limit.
+The signals are the controller's internal voltages. The current loop turns an error of 0.13 A into
+full voltage, so the motor current follows its reference almost at once.
+"""
+component PublishedController
+  "Ram position command"
+  x_ref = RealInput() {^x_ref}
+  "Measured ram position"
+  x = RealInput() {^x}
+  "Measured motor speed"
+  w = RealInput() {^w}
+  "Measured motor current"
+  i = RealInput() {^i}
+  "Duty cycle"
+  d = RealOutput() {^d}
+  "Position gain"
+  parameter Kp::Real = 76
+  "Position sensor gain in volts per meter"
+  parameter Hp::Real = 1.6 / 0.0254
+  "Limit of the speed command in volts"
+  parameter w_lim::Real = 6.8
+  "Speed gain"
+  parameter Kv::Real = 122.5
+  "Speed sensor gain in volts per rad/s"
+  parameter Hv::Real = 0.00382
+  "Motor current limit"
+  parameter i_lim::Current = 19.3
+  "Current sensor gain in volts per amp"
+  parameter Hi::Real = 0.25
+  "Current gain"
+  parameter Ki::Real = 30
+  "Speed command in volts"
+  variable u_w::Real
+  "Current command in volts"
+  variable u_i::Real
+relations
+  u_w = min(max(Kp * Hp * (x_ref - x), -w_lim), w_lim)
+  u_i = min(max(Kv * (u_w - Hv * w), -i_lim * Hi), i_lim * Hi)
+  d = min(max(Ki * (u_i - Hi * i), -1), 1)
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuatorDemo/PublishedController.svg"}
+  },
+  "_links": {
+    "x_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "x": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 1000, "y1": 150, "x2": 1100, "y2": 250, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 150, "x2": 1050, "y2": 250, "rot": 0}
+        }
+      }
+    },
+    "w": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 1000, "y1": 350, "x2": 1100, "y2": 450, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 350, "x2": 1050, "y2": 450, "rot": 0}
+        }
+      }
+    },
+    "i": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 1000, "y1": 550, "x2": 1100, "y2": 650, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 550, "x2": 1050, "y2": 650, "rot": 0}
+        }
+      }
+    },
+    "d": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 1000, "y1": 750, "x2": 1100, "y2": 850, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 750, "x2": 1050, "y2": 850, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

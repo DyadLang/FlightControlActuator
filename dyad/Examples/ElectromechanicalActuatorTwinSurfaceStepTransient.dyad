@@ -1,6 +1,0 @@
-"Runs the same 5 degree step with the continuous twin."
-analysis ElectromechanicalActuatorTwinSurfaceStepTransient
-  extends TransientAnalysis(stop = 0.7, abstol = 1e-7, reltol = 1e-7, saveat = 1e-3)
-  model = ElectromechanicalActuatorTwin(x_start = 0, stroke = 0.1 * 5 * pi / 180, rate = 1e3, t_accel = 1e-3, with_feedforward = false, F_load = 0, K_aero = 5700)
-relations
-end

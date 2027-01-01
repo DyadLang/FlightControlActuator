@@ -55,13 +55,12 @@ double speed_pi_eI_u28_t_u29;
 /* actuator_controller_step: implementation step for the in-process runtime
  * and existing callers. Takes generated value structs and returns
  * actuator_controller_out by value. C callers should use actuator_controller_step_c. */
-actuator_controller_out actuator_controller_step(double x_ref, double v_ref, double x, double w, double v_dc, bool clock1, Config * config, actuator_controller_mem* self);
+actuator_controller_out actuator_controller_step(double x_ref, double x, double w, double v_dc, bool clock1, Config * config, actuator_controller_mem* self);
 
 // clang-format off
 /* actuator_controller_step_c: C interface. Parameters follow declaration order:
  * inputs, outputs, then state:
  *   x_ref : Float64 -> double x_ref (input value)
- *   v_ref : Float64 -> double v_ref (input value)
  *   x : Float64 -> double x (input value)
  *   w : Float64 -> double w (input value)
  *   v_dc : Float64 -> double v_dc (input value)
@@ -87,7 +86,7 @@ actuator_controller_out actuator_controller_step(double x_ref, double v_ref, dou
  * accesses, which must also obey the non-overlap requirements above.
  */
 // clang-format on
-void actuator_controller_step_c(double x_ref, double v_ref, double x, double w, double v_dc, bool clock1, Config * config, double * i_d_ref, bool * has_i_d_ref, double * i_q_ref, bool * has_i_q_ref, actuator_controller_mem * self);
+void actuator_controller_step_c(double x_ref, double x, double w, double v_dc, bool clock1, Config * config, double * i_d_ref, bool * has_i_d_ref, double * i_q_ref, bool * has_i_q_ref, actuator_controller_mem * self);
 
 void actuator_controller_reset(actuator_controller_mem* self);
 extern const size_t actuator_controller_state_size;

@@ -1,0 +1,114 @@
+"""
+Represents an inboard spoiler that the ram moves through an elastic attachment and a horn.
+
+The attachment combines the stiffness of the horn and of the structure that carries the actuator.
+"""
+component SpoilerSurface
+  "Attachment to the ram"
+  rod = Flange() {^rod}
+  attachment = TranslationalComponents.Components.SpringDamper(c = c_attach, d = d_attach) {^attachment}
+  horn = Horn(r = r_horn) {^horn}
+  panel = RotationalComponents.Components.Inertia(J = J, phi(initial = phi0), w(initial = 0)) {^panel}
+  hinge_damping = RotationalComponents.Components.Damper(d = d_hinge) {^hinge_damping}
+  wing = RotationalComponents.Components.Fixed() {^wing}
+  air_load = SpoilerAirLoad(r_horn = r_horn, F_closed = F_closed, F_knee = F_knee, F_open = F_open, ramp_time = ramp_time) {^air_load}
+  "Horn radius"
+  parameter r_horn::Length
+  "Stiffness of the horn and structure"
+  parameter c_attach::TranslationalSpringConstant
+  "Damping of the horn and structure, 1 % of critical for the panel"
+  parameter d_attach::TranslationalDampingConstant = 0.02 * sqrt(c_attach * J) / r_horn
+  "Panel inertia about the hinge"
+  parameter J::MomentOfInertia
+  "Damping of the panel's motion"
+  parameter d_hinge::RotationalDampingConstant
+  "Opening force when the spoiler is closed"
+  parameter F_closed::Dyad.Force
+  "Opening force at 10 degrees"
+  parameter F_knee::Dyad.Force
+  "Opening force at 18 degrees"
+  parameter F_open::Dyad.Force
+  "Time over which the air load comes on"
+  parameter ramp_time::Time = 0.02
+  "Initial angle"
+  parameter phi0::Angle = 0
+  "Spoiler angle in degrees"
+  variable delta_deg::Real
+relations
+  connect(rod, attachment.flange_a) {^id8}
+  connect(attachment.flange_b, horn.rod) {^id9}
+  connect(horn.hinge, panel.spline_a) {^id10}
+  connect(panel.spline_b, hinge_damping.spline_a, air_load.hinge) {^id11}
+  connect(hinge_damping.spline_b, wing.spline) {^id12}
+  delta_deg = panel.phi * 180 / pi
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/SpoilerSurface.svg"}},
+  "_links": {
+    "rod": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -30, "y1": 370, "x2": 30, "y2": 430, "rot": 0}
+        }
+      }
+    },
+    "attachment": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 120, "y1": 350, "x2": 220, "y2": 450, "rot": 0}
+        }
+      }
+    },
+    "horn": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 290, "y1": 340, "x2": 410, "y2": 460, "rot": 0}
+        }
+      }
+    },
+    "panel": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 480, "y1": 350, "x2": 580, "y2": 450, "rot": 0}
+        }
+      }
+    },
+    "hinge_damping": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 630, "y1": 510, "x2": 730, "y2": 610, "rot": 90}
+        }
+      }
+    },
+    "wing": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 640, "y1": 680, "x2": 720, "y2": 760, "rot": 0}
+        }
+      }
+    },
+    "air_load": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 790, "y1": 330, "x2": 930, "y2": 470, "rot": 0}
+        }
+      }
+    },
+    "id8": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id9": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id10": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id11": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 680, "y": 400}],
+        "renderStyle": "standard"
+      }
+    },
+    "id12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end

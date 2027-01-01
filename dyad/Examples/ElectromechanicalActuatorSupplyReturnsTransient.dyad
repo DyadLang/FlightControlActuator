@@ -1,8 +1,0 @@
-"Runs the sag with a supply that returns to 270 V after 0.3 s."
-analysis ElectromechanicalActuatorSupplyReturnsTransient
-  extends TransientAnalysis(stop = 1.8, abstol = 1e-6, reltol = 1e-6, saveat = 1e-3)
-  "Turns field weakening on"
-  parameter field_weakening::Boolean = true
-  model = ElectromechanicalActuator(V_drop = 70, t_recover = 0.8, field_weakening = field_weakening)
-relations
-end

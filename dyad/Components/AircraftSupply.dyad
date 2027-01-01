@@ -1,9 +1,8 @@
 """
 Supplies a DC voltage with an optional sag.
 
-An ideal source holds `V_nominal`, falls by `V_drop` at `t_sag` and returns at `t_recover`. Each
-change is a ramp that takes `t_edge`. The source has no impedance, so the voltage doesn't depend on
-the current drawn. The library has no DC source that sags and recovers.
+An ideal source holds `V_nominal` and falls by `V_drop` at `t_sag`, in a ramp that takes `t_edge`. The source has no impedance, so the voltage doesn't depend on
+the current drawn.
 """
 component AircraftSupply
   "Positive terminal"
@@ -16,14 +15,12 @@ component AircraftSupply
   parameter V_drop::Voltage = 0
   "Start of the sag"
   parameter t_sag::Time = 0.5
-  "End of the sag"
-  parameter t_recover::Time = 1e6
-  "Duration of each voltage change"
+  "Time in which the voltage falls"
   parameter t_edge::Time = 1e-3
   "Supply voltage"
   variable v::Voltage
 relations
-  v = V_nominal - V_drop * (min(max((time - t_sag) / t_edge, 0), 1) - min(max((time - t_recover) / t_edge, 0), 1))
+  v = V_nominal - V_drop * min(max((time - t_sag) / t_edge, 0), 1)
   dc_p.v - dc_n.v = v
   dc_p.i + dc_n.i = 0
 metadata {

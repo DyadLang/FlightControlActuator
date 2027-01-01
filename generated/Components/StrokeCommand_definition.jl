@@ -5,13 +5,11 @@
 
 
 @doc Markdown.doc"""
-   StrokeCommand(; name, x_start, stroke, rate, t_start, t_accel, with_feedforward, __overrides)
+   StrokeCommand(; name, x_start, stroke, rate, t_start, t_accel, __overrides)
 
 Commands a move of `stroke` from `x_start` at a constant `rate`.
 
-The speed rises and falls over `t_accel`, so the motor isn't asked for a sudden jump. `v_ref` is
-the matching speed for feedforward. For a step, set a very high rate, a very short `t_accel` and
-`with_feedforward = false`.
+The speed rises and falls over `t_accel`, so the command has no corners.
 
 ## Parameters:
 
@@ -22,12 +20,10 @@ the matching speed for feedforward. For a step, set a very high rate, a very sho
 | `rate`         | Commanded speed                         | m/s  |   0.1 |
 | `t_start`         | Start of the move                         | s  |   0.2 |
 | `t_accel`         | Time to reach full speed, and to stop                         | s  |   0.05 |
-| `with_feedforward`         | Sends the commanded speed to the controller as well                         | --  |   true |
 
 ## Connectors
 
  * `x_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
- * `v_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 
 ## Variables
 
@@ -36,7 +32,7 @@ the matching speed for feedforward. For a step, set a very high rate, a very sho
 | `t_up`         | Time since the speed starts to rise                         | s  |
 | `t_down`         | Time since the speed starts to fall                         | s  |
 """
-@component function StrokeCommand(; name = nothing, var"x_start"=Float64(0), var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"t_accel"=0.05, var"with_feedforward"=true, __overrides = Dict{String, Any}())
+@component function StrokeCommand(; name = nothing, var"x_start"=Float64(0), var"stroke"=0.105, var"rate"=0.1, var"t_start"=0.2, var"t_accel"=0.05, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -60,7 +56,6 @@ the matching speed for feedforward. For a step, set a very high rate, a very sho
   haskey(__overrides, "rate") && (rate = pop!(__overrides, "rate"))
   haskey(__overrides, "t_start") && (t_start = pop!(__overrides, "t_start"))
   haskey(__overrides, "t_accel") && (t_accel = pop!(__overrides, "t_accel"))
-  haskey(__overrides, "with_feedforward") && (with_feedforward = pop!(__overrides, "with_feedforward"))
 
   ### Structural Parameters (functions)
 
@@ -90,15 +85,11 @@ the matching speed for feedforward. For a step, set a very high rate, a very sho
   __local__t_accel = t_accel
   append!(__params, @parameters (t_accel::Real), [description = "Time to reach full speed, and to stop"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, t_accel, __local__t_accel)
-  __local__with_feedforward = with_feedforward
-  append!(__params, @parameters (with_feedforward::Bool), [description = "Sends the commanded speed to the controller as well"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, with_feedforward, __local__with_feedforward)
 
   ### Final Parameters (assignments)
 
   ### Final Path Parameters
   append!(__vars, @variables (x_ref(t)::Real), [output = true])
-  append!(__vars, @variables (v_ref(t)::Real), [output = true])
 
   ### Variables (declarations)
   append!(__vars, @variables (t_up(t)::Real), [description = "Time since the speed starts to rise"])
@@ -133,7 +124,6 @@ the matching speed for feedforward. For a step, set a very high rate, a very sho
   push!(__eqs, t_up ~ max(t - t_start, 0))
   push!(__eqs, t_down ~ max(t - t_start - stroke / rate, 0))
   push!(__eqs, x_ref ~ x_start + rate * (ifelse(t_up < t_accel, t_up ^ 2 / (2 * t_accel), t_up - t_accel / 2) - ifelse(t_down < t_accel, t_down ^ 2 / (2 * t_accel), t_down - t_accel / 2)))
-  push!(__eqs, v_ref ~ ifelse(with_feedforward, rate * (min(t_up / t_accel, 1) - min(t_down / t_accel, 1)), 0))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

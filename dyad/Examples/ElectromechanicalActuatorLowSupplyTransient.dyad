@@ -1,5 +1,0 @@
-"Runs the same stroke at 250 V, the lowest steady supply voltage."
-analysis ElectromechanicalActuatorLowSupplyTransient
-  extends ElectromechanicalActuatorRatedTransient(V_nominal = 250)
-relations
-end

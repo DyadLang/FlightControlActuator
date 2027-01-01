@@ -1,0 +1,24 @@
+"""
+Runs the recommended design in the sag with the outer controller as generated C.
+
+The C comes from the same blocks, so the result is the same as in `SpoilerActuatorSag`.
+"""
+example component SpoilerActuatorGeneratedC
+  extends SpoilerActuatorSag(generated_c = true)
+relations
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://FlightControlActuatorDemo/SpoilerActuatorGeneratedC.svg"},
+    "tests": {
+      "case1": {
+        "stop": 0.8,
+        "solver": "AutoImplicit",
+        "abstol": 1e-06,
+        "reltol": 1e-06,
+        "atol": {"x_mm": 0.1, "spoiler.delta_deg": 0.05},
+        "expect": {"final": {"x_mm": 0.0, "spoiler.delta_deg": 0.35}}
+      }
+    }
+  }
+}
+end

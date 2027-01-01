@@ -1,15 +1,13 @@
-# `GROUP` selects "Generated", "Stroke", "Code" or "Loops". `All` runs every group.
+# `GROUP` selects "Generated", "Link", "Sag", "Data" or "Code". `All` runs every group. The
+# groups are independent, so they can run at the same time.
 const GROUP = get(ENV, "GROUP", "All")
 
-if GROUP in ("All", "Generated")
-    include("test_generated.jl")
-end
-if GROUP in ("All", "Stroke")
-    include("test_stroke.jl")
-end
-if GROUP in ("All", "Code")
-    include("test_generated_code.jl")
-end
-if GROUP in ("All", "Loops")
-    include("test_loops.jl")
+for (group, file) in (
+        ("Generated", "test_generated.jl"),
+        ("Link", "test_link.jl"),
+        ("Sag", "test_sag.jl"),
+        ("Data", "test_data.jl"),
+        ("Code", "test_generated_code.jl"),
+    )
+    GROUP in ("All", group) && include(file)
 end

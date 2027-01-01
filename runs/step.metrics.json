@@ -1,1 +1,0 @@
-{"id": "step", "component": "FlightControlActuatorDemo.Examples.ElectromechanicalActuator", "metrics": {"max_motor_voltage": {"unit": "of the limit", "value": 1.0}, "peak_current": {"unit": "A", "value": 36.61091}, "max_voltage_command": {"unit": "of the limit", "value": 1.0}, "final_surface": {"unit": "deg", "value": 4.865934}}, "inputs": {"step_deg": 5.0}}

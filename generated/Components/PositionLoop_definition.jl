@@ -9,25 +9,23 @@
 
 Turns the ram position error into a motor speed reference.
 
-The commanded speed is added, and the result is limited to `v_max`. It works in continuous time
-and on a clock.
+The reference is limited to `v_max`. It works in continuous time and on a clock.
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
-| `w_pos`         | Position-loop bandwidth                         | rad/s  |   2 * pi * 5 |
-| `v_max`         | Ram speed limit                         | m/s  |   0.11 |
-| `k_screw`         | Motor turns in radians per meter of ram travel                         | --  |   2 * pi * 5 / 0.005 |
+| `w_pos`         | Position-loop bandwidth                         | rad/s  |   40.6 |
+| `v_max`         | Ram speed limit                         | m/s  |   0.05766 |
+| `k_screw`         | Motor turns in radians per meter of ram travel                         | --  |   30872 |
 
 ## Connectors
 
  * `x_ref` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
- * `v_ref` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `x` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `w_ref` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function PositionLoop(; name = nothing, var"w_pos"=2 * pi * 5, var"v_max"=0.11, var"k_screw"=2 * pi * 5 / 0.005, __overrides = Dict{String, Any}())
+@component function PositionLoop(; name = nothing, var"w_pos"=40.6, var"v_max"=0.05766, var"k_screw"=Float64(30872), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -77,7 +75,6 @@ and on a clock.
 
   ### Final Path Parameters
   append!(__vars, @variables (x_ref(t)::Real), [input = true])
-  append!(__vars, @variables (v_ref(t)::Real), [input = true])
   append!(__vars, @variables (x(t)::Real), [input = true])
   append!(__vars, @variables (w_ref(t)::Real), [output = true])
 
@@ -101,7 +98,7 @@ and on a clock.
   __assertions = []
 
   ### Equations
-  push!(__eqs, w_ref ~ k_screw * min(max(v_ref + w_pos * (x_ref - x), -v_max), v_max))
+  push!(__eqs, w_ref ~ k_screw * min(max(w_pos * (x_ref - x), -v_max), v_max))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

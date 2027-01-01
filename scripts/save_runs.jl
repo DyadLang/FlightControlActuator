@@ -1,84 +1,103 @@
-# Runs one case and saves its signals and metrics in runs/. Cases are independent, so they
-# can run at the same time:
+# Runs one group of cases and saves their signals and metrics in runs/. The groups are
+# independent, so they can run at the same time:
 #
-#     julia +dyad-3.6.0 -O0 --project=. scripts/save_runs.jl rated
+#     julia +dyad-3.6.0 -O0 --project=. scripts/save_runs.jl published
 #
-# Cases: rated, low_supply, sag, recovered, supply_returns, flux_error, flux_error_180V,
-# winding_1_0, winding_0_9, winding_0_8, generated_c, step, step_twin, sweep, margins. After
-# all of them, `scripts/run_record.py` collects the metrics in runs/run_record.json.
+# Groups: published, options, voltage_filter, damped, sag, sag_margin, pole_pairs, bus,
+# generated_c, simulation, rig, and branch_accel_1, branch_accel_2, branch_accel2L_1,
+# branch_accel2L_2, branch_sag_1, branch_sag_2, branch_sag2L_1 and branch_sag2L_2 for the size of
+# the damping branch. After all of them, `scripts/run_record.py` collects the metrics in
+# runs/run_record.json.
 using FlightControlActuatorDemo
 using DyadInterface: symbolic_container
 using SciMLBase: successful_retcode
-const F = FlightControlActuatorDemo.Examples
+const X = FlightControlActuatorDemo.Examples
 const RUNS = joinpath(@__DIR__, "..", "runs")
 
-const CASES = Dict(
-    "rated" => (
-        F.ElectromechanicalActuatorRatedTransient,
-        "ElectromechanicalActuator",
-        (V_nominal = 270.0,),
-    ),
-    "low_supply" => (
-        F.ElectromechanicalActuatorLowSupplyTransient,
-        "ElectromechanicalActuator",
-        (V_nominal = 250.0,),
-    ),
-    "sag" => (
-        F.ElectromechanicalActuatorSagTransient,
-        "ElectromechanicalActuator",
-        (V_drop = 70.0, field_weakening = false),
-    ),
-    "recovered" => (
-        F.ElectromechanicalActuatorRecoveredTransient,
-        "ElectromechanicalActuator",
-        (V_drop = 70.0, field_weakening = true),
-    ),
-    "supply_returns" => (
-        F.ElectromechanicalActuatorSupplyReturnsTransient,
-        "ElectromechanicalActuator",
-        (V_drop = 70.0, t_recover = 0.8, field_weakening = true),
-    ),
-    "flux_error" => (
-        F.ElectromechanicalActuatorFluxErrorTransient,
-        "ElectromechanicalActuator",
-        (V_drop = 70.0, field_weakening = true, flux_error = 0.05),
-    ),
-    "flux_error_180V" => (
-        () -> F.ElectromechanicalActuatorFluxErrorTransient(V_drop = 90.0),
-        "ElectromechanicalActuator",
-        (V_drop = 90.0, field_weakening = true, flux_error = 0.05),
-    ),
-    "winding_1_0" => (
-        () -> F.ElectromechanicalActuatorWindingTransient(turns = 1.0),
-        "ElectromechanicalActuator",
-        (V_drop = 70.0, turns = 1.0),
-    ),
-    "winding_0_9" => (
-        () -> F.ElectromechanicalActuatorWindingTransient(turns = 0.9),
-        "ElectromechanicalActuator",
-        (V_drop = 70.0, turns = 0.9),
-    ),
-    "winding_0_8" => (
-        () -> F.ElectromechanicalActuatorWindingTransient(turns = 0.8),
-        "ElectromechanicalActuator",
-        (V_drop = 70.0, turns = 0.8),
-    ),
-    "generated_c" => (
-        F.ElectromechanicalActuatorGeneratedCTransient,
-        "ElectromechanicalActuatorGeneratedC",
-        (V_drop = 70.0, field_weakening = true),
-    ),
-    "step" => (
-        F.ElectromechanicalActuatorSurfaceStepTransient,
-        "ElectromechanicalActuator",
-        (step_deg = 5.0,),
-    ),
-    "step_twin" => (
-        F.ElectromechanicalActuatorTwinSurfaceStepTransient,
-        "ElectromechanicalActuatorTwin",
-        (step_deg = 5.0,),
-    )
+const PUBLISHED = X.SpoilerActuatorTransient
+const DAMPED = X.SpoilerActuatorDampedFilterTransient
+const SLOW = 2pi * 1000
+# The recommended design in a sag from 270 V to 200 V. The values are in the Dyad model
+const SAG = X.SpoilerActuatorSagTransient
+const GENERATED = X.SpoilerActuatorGeneratedCTransient
+const PUBLISHED_SAG = (V_drop = 70.0, field_weakening = true, flux_assumed = 1.05)
+const DOUBLE_L = (L_filter = 600.0e-6,)
+
+# Time windows. The motor accelerates in the first. In the second, the ram moves at full rate
+# before the sag. The third covers the start of the sag, where the bus falls in 1 ms. In the
+# fourth, the sag has settled, the panel is almost closed and the drive draws the most power. The
+# ram stops in the fifth.
+const ACCELERATING = (0.05, 0.09)
+const STEADY = (0.2, 0.3)
+const ENTRY = (0.35, 0.45)
+const LATE = (0.55, 0.69)
+const ARRIVAL = (0.69, 0.8)
+const LIMIT = 6.0
+
+const GROUPS = Dict(
+    "published" => [
+        ("published", PUBLISHED, (;), 0.8),
+        ("published_250", PUBLISHED, (V_bus = 250.0,), 0.12),
+        ("published_2L", PUBLISHED, DOUBLE_L, 0.12),
+        ("sag_published", PUBLISHED, PUBLISHED_SAG, 0.8),
+    ],
+    "options" => [
+        ("slow_loop", PUBLISHED, (w_current = SLOW,), 0.12),
+        ("series_resistor", PUBLISHED, (R_damping = 0.65,), 0.12),
+        ("slow_loop_2L", PUBLISHED, (; w_current = SLOW, DOUBLE_L...), 0.12),
+        ("series_resistor_2L", PUBLISHED, (; R_damping = 0.65, DOUBLE_L...), 0.12),
+    ],
+    # The laboratory drive filters the measured link voltage at 600 rad/s
+    "voltage_filter" => [
+        ("voltage_filter", PUBLISHED, (w_voltage = 600.0,), 0.12),
+        ("voltage_filter_2L", PUBLISHED, (; w_voltage = 600.0, DOUBLE_L...), 0.12),
+        ("voltage_filter_sag", PUBLISHED, (; w_voltage = 600.0, PUBLISHED_SAG...), 0.8),
+    ],
+    "damped" => [
+        ("damped", DAMPED, (;), 0.8),
+        ("damped_2L", DAMPED, DOUBLE_L, 0.8),
+        ("damped_250", DAMPED, (V_bus = 250.0,), 0.12),
+        ("damped_280", DAMPED, (V_bus = 280.0,), 0.12),
+        ("damped_low_C", DAMPED, (C_filter = 20.0e-6, C_branch = 120.0e-6), 0.12),
+    ],
+    "sag" => [
+        ("sag_no_weakening", SAG, (field_weakening = false, flux_assumed = 1.0), 1.0),
+        ("sag", SAG, (;), 0.8),
+        ("sag_flux_high", SAG, (flux_error = 0.05,), 0.8),
+        ("sag_flux_low", SAG, (flux_error = -0.05,), 0.8),
+    ],
+    "sag_margin" => [
+        ("sag_2L", SAG, DOUBLE_L, 0.8),
+        ("sag_2L_small_branch", SAG, (; DOUBLE_L..., C_branch = 50.0e-6), 0.8),
+        ("sag_2L_100uF", SAG, (; DOUBLE_L..., C_branch = 100.0e-6), 0.8),
+        (
+            "sag_2L_low_C", SAG,
+            (; DOUBLE_L..., C_filter = 20.0e-6, C_branch = 120.0e-6), 0.8,
+        ),
+        # The same small branch as above, but without field weakening
+        (
+            "sag_2L_small_no_weakening", SAG,
+            (; DOUBLE_L..., C_branch = 50.0e-6, field_weakening = false, flux_assumed = 1.0),
+            1.0,
+        ),
+    ],
+    # The source gives no number of pole pairs
+    "pole_pairs" => [
+        ("sag_3_pole_pairs", SAG, (p = 3.0,), 1.0),
+        ("sag_4_pole_pairs", SAG, (p = 4.0,), 1.0),
+        ("sag_6_pole_pairs", SAG, (p = 6.0,), 0.8),
+    ],
+    # A bus with 100 µH and 50 mΩ. In series with the filter, it has the same effect on the
+    # link as a larger inductance and resistance in the filter.
+    "bus" => [
+        ("published_bus", PUBLISHED, (L_filter = 400.0e-6, R_damping = 0.17), 0.12),
+        ("series_resistor_bus", PUBLISHED, (L_filter = 400.0e-6, R_damping = 0.7), 0.12),
+        ("damped_bus", DAMPED, (L_filter = 400.0e-6, R_damping = 0.17), 0.12),
+        ("published_resistive_bus", PUBLISHED, (R_damping = 0.32,), 0.12),
+    ],
+    "generated_c" => [("generated_c", GENERATED, (;), 0.8)]
 )
+const BRANCHES = Dict("1" => [25, 40, 50, 75], "2" => [100, 125, 150, 200])
 
 json(x::AbstractString) = "\"$x\""
 json(x::Union{Bool, Integer}) = string(x)
@@ -87,183 +106,304 @@ json(x::Union{NamedTuple, Dict}) =
     "{" * join(("\"$k\": " * json(v) for (k, v) in pairs(x)), ", ") * "}"
 metric(value, unit) = Dict("value" => value, "unit" => unit)
 
-save_metrics(name, model, inputs, metrics) = write(
-    joinpath(RUNS, "$name.metrics.json"),
-    json(
-        Dict(
-            "id" => name,
-            "component" => "FlightControlActuatorDemo.Examples.$model",
-            "inputs" => inputs,
-            "metrics" => metrics,
-        ),
-    ) * "\n"
-)
+function save_metrics(name, component, inputs, metrics)
+    text = Dict(
+        "id" => name,
+        "component" => "FlightControlActuatorDemo.Examples.$component",
+        "inputs" => inputs,
+        "metrics" => metrics,
+    )
+    write(joinpath(RUNS, "$name.metrics.json"), json(text) * "\n")
+    values = sort(["$k = $(round(v["value"], sigdigits = 6))" for (k, v) in metrics])
+    println(name, ": ", join(values, ", "))
+    return flush(stdout)
+end
 
-function save_run(name)
-    analysis, model, inputs = CASES[name]
-    r = analysis()
-    s, m = r.sol, symbolic_container(r)
-    successful_retcode(s) || error("$name did not finish")
-    motor = m.machine.motor
-    signals = [
-        "time_s" => nothing, "supply_V" => m.supply.v, "ram_mm" => m.x_mm,
-        "rate_mm_s" => m.rate_mm_s,
-        "lag_mm" => m.lag_mm, "surface_deg" => m.surface.delta_deg,
-        "i_d_A" => motor.i_d, "i_q_A" => motor.i_q,
-        "voltage_use" => m.voltage_use, "copper_loss_W" => motor.P_cu,
-    ]
-    t = 0:(name == "generated_c" ? 5.0e-4 : 1.0e-3):s.t[end]
-    columns = [isnothing(x) ? collect(t) : s(t, idxs = x).u for (_, x) in signals]
-    open(joinpath(RUNS, "$name.csv"), "w") do io
-        println(io, join(first.(signals), ","))
-        for i in eachindex(t)
-            println(io, join((round(c[i], sigdigits = 7) for c in columns), ","))
+function save_csv(name, names, columns)
+    return open(joinpath(RUNS, "$name.csv"), "w") do io
+        println(io, join(names, ","))
+        for i in eachindex(first(columns))
+            println(io, join((round(c[i], sigdigits = 6) for c in columns), ","))
         end
     end
+end
+
+within(t, (a, b)) = findall(x -> a <= x < b, t)
+average(t, y) = sum((y[1:(end - 1)] .+ y[2:end]) ./ 2 .* diff(t)) / (t[end] - t[1])
+
+"""
+    energy_error(s, m)
+
+Compute the part of the bus energy (%) that the loads, the losses and the stored energy
+don't account for. It covers the filter, motor, screw and panel.
+"""
+function energy_error(s, m)
+    t = s.t
+    integral(y) = sum((y[1:(end - 1)] .+ y[2:end]) ./ 2 .* diff(t))
+    change(y) = y[end] - y[1]
+    f, motor, screw, panel = m.filter, m.drive.motor, m.screw, m.spoiler
+    p = s.ps
+    from_bus = integral(s[m.bus.v] .* s[f.inductor.i])
+    lost =
+        integral(s[f.P_loss]) +
+        integral(s[motor.P_cu]) +
+        integral(p[screw.bearing_drag.d] .* s[motor.w] .^ 2) +
+        integral(p[screw.seal_drag.d] .* s[screw.ram_mass.v] .^ 2) +
+        integral(p[screw.screw_stiffness.d] .* s[screw.screw_stiffness.v_rel] .^ 2) +
+        integral(p[panel.attachment.d] .* s[panel.attachment.v_rel] .^ 2) +
+        integral(p[panel.hinge_damping.d] .* s[panel.panel.w] .^ 2)
+    to_air = -integral(s[panel.air_load.M] .* s[panel.panel.w])
+    stored =
+        change(p[f.inductor.L] .* s[f.inductor.i] .^ 2) / 2 +
+        change(p[f.capacitor.C] .* s[f.capacitor.v] .^ 2) / 2 +
+        change(1.5 .* p[motor.Ld] .* s[motor.i_s] .^ 2) / 2 +
+        change(p[motor.J] .* s[motor.w] .^ 2) / 2 +
+        change(p[screw.ram_mass.m] .* s[screw.ram_mass.v] .^ 2) / 2 +
+        change(p[screw.screw_stiffness.c] .* s[screw.screw_stiffness.s_rel] .^ 2) / 2 +
+        change(p[panel.attachment.c] .* s[panel.attachment.s_rel] .^ 2) / 2 +
+        change(p[panel.panel.J] .* s[panel.panel.w] .^ 2) / 2
+    if hasproperty(f, :P_branch)
+        lost += integral(s[f.P_branch])
+        stored += change(p[f.branch_capacitor.C] .* s[f.branch_capacitor.v] .^ 2) / 2
+    end
+    return 100 * abs(from_bus - lost - to_air - stored) / from_bus
+end
+
+function save_stroke(name, analysis, inputs, stop)
+    r = analysis(; stop, inputs...)
+    s, m = r.sol, symbolic_container(r)
+    successful_retcode(s) || error("$name did not finish")
+    t = s.t
+    link, bus, current = s[m.filter.v_link], s[m.bus.v], s[m.drive.motor.i_s]
+    rate = s[m.rate_mm_s]
+    off = abs.(link .- bus)
+    k = within(t, ACCELERATING)
+    in_sag = analysis in (SAG, GENERATED) || haskey(inputs, :V_drop)
     metrics = Dict(
-        "peak_current" => metric(maximum(s[motor.i_s]), "A"),
-        "max_voltage_command" => metric(maximum(s[m.voltage_use]), "of the limit"),
-        "max_motor_voltage" => metric(
-            maximum(s[motor.v_s] ./ s[m.machine.inverter.v_max]),
-            "of the limit",
-        ),
-        "final_surface" => metric(s[m.surface.delta_deg][end], "deg")
+        "largest_deviation" => metric(maximum(off[k]), "V"),
+        "lowest_link" => metric(minimum(link[k]), "V"),
+        "highest_link" => metric(maximum(link[k]), "V"),
+        "peak_power" => metric(maximum(s[m.P_drive][k]), "W"),
+        "peak_current" => metric(maximum(current), "A"),
     )
-    if s.t[end] > 1
-        supply, load, loss, stored =
-            s(s.t[end], idxs = [m.E_supply, m.E_load, m.E_loss, m.E_stored])
+    # Split the deviation: the average over 1 ms is the voltage drop, and the rest is ripple
+    g = (ACCELERATING[1] - 5.0e-4):1.0e-5:(ACCELERATING[2] + 5.0e-4)
+    d = s(g, idxs = m.link_deviation).u
+    use = s(g, idxs = m.drive.inverter.use).u
+    metrics["peak_voltage_use"] = metric(100 * maximum(use), "%")
+    slow = [sum(d[(j - 50):(j + 50)]) / 101 for j in 51:(length(d) - 50)]
+    metrics["drop"] = metric(maximum(abs, slow), "V")
+    metrics["ripple"] = metric(maximum(abs, d[51:(end - 50)] .- slow), "V")
+    if stop > 0.7
+        for (label, window) in (("steady", STEADY), ("late", LATE))
+            k = within(t, window)
+            merge!(
+                metrics,
+                Dict(
+                    "$(label)_rate" => metric(average(t[k], rate[k]), "mm/s"),
+                    "$(label)_lowest_rate" => metric(minimum(rate[k]), "mm/s"),
+                    "$(label)_deviation" => metric(maximum(off[k]), "V"),
+                    "$(label)_lowest_link" => metric(minimum(link[k]), "V"),
+                    "$(label)_highest_link" => metric(maximum(link[k]), "V"),
+                    "$(label)_current" => metric(average(t[k], current[k]), "A"),
+                    "$(label)_power" =>
+                        metric(average(t[k], s[m.P_drive][k]), "W"),
+                    "$(label)_filter_loss" =>
+                        metric(average(t[k], s[m.filter.P_loss][k]), "W"),
+                    "$(label)_copper_loss" =>
+                        metric(average(t[k], s[m.drive.motor.P_cu][k]), "W"),
+                ),
+            )
+        end
+        closed = findfirst(<(1.0), s[m.x_mm])
         merge!(
             metrics,
             Dict(
-                "steady_rate" => metric(s(0.9, idxs = m.rate_mm_s), "mm/s"),
-                "steady_i_d" => metric(s(0.9, idxs = motor.i_d), "A"),
-                "steady_i_q" => metric(s(0.9, idxs = motor.i_q), "A"),
-                "steady_voltage_use" =>
-                    metric(s(0.9, idxs = m.voltage_use), "of the limit"),
-                "steady_copper_loss" => metric(s(0.9, idxs = motor.P_cu), "W"),
-                "lowest_rate_after_sag" =>
-                    metric(minimum(s(0.5:1.0e-4:1.0, idxs = m.rate_mm_s).u), "mm/s"),
-                "largest_rate" => metric(maximum(s[m.rate_mm_s]), "mm/s"),
-                "lowest_supply_current" => metric(minimum(s[m.machine.inverter.i_dc]), "A"),
-                "supply_current" => metric(s(0.9, idxs = m.machine.inverter.i_dc), "A"),
-                "largest_lag" => metric(maximum(s[m.lag_mm]), "mm"),
-                "energy_from_supply" => metric(supply, "J"),
-                "energy_error" =>
-                    metric(100abs(supply - load - loss - stored) / supply, "%")
+                "time_to_close" => metric(t[closed] - 0.05, "s"),
+                "start_angle" => metric(s[m.spoiler.delta_deg][1], "deg"),
+                "final_angle" => metric(s[m.spoiler.delta_deg][end], "deg"),
+                "final_ram" => metric(s[m.x_mm][end], "mm"),
+                "energy_error" => metric(energy_error(s, m), "%"),
             ),
         )
     end
+    # The 6 V limit is for steady state. The start of the sag and the stop of the ram are short
+    # transients, so they have their own numbers.
+    for (label, (first, last)) in (("entry", ENTRY), ("arrival", ARRIVAL))
+        (label == "entry" ? in_sag && stop > ENTRY[2] : stop > 0.7) || continue
+        g = first:1.0e-5:min(last, stop)
+        d = abs.(s(g, idxs = m.link_deviation).u)
+        merge!(
+            metrics,
+            Dict(
+                "$(label)_deviation" => metric(maximum(d), "V"),
+                "$(label)_time_outside" => metric(0.01 * count(>(LIMIT), d), "ms"),
+                "$(label)_lowest_link" =>
+                    metric(minimum(s(g, idxs = m.filter.v_link).u), "V"),
+                "$(label)_highest_link" =>
+                    metric(maximum(s(g, idxs = m.filter.v_link).u), "V"),
+            ),
+        )
+    end
+    signals = [
+        "link_V" => m.filter.v_link, "bus_V" => m.bus.v, "power_W" => m.P_drive,
+        "rate_mm_s" => m.rate_mm_s, "ram_mm" => m.x_mm,
+        "spoiler_deg" => m.spoiler.delta_deg, "i_d_A" => m.drive.motor.i_d,
+        "i_q_A" => m.drive.motor.i_q,
+    ]
+    # 20 µs in the window that matters, which resolves the 1.8 kHz oscillation. The time counts
+    # from the command, or from the sag.
+    start, zero = in_sag ? (0.6, 0.35) : (0.045, 0.05)
+    grid = start:2.0e-5:(start + 0.05)
+    values(g, x) = [s(g, idxs = last(y)).u for y in x]
+    window = values(grid, signals[1:4])
+    save_csv(
+        name,
+        ["time_ms"; first.(signals[1:4]); "deviation_V"],
+        [1000 .* (grid .- zero), window..., abs.(window[1] .- window[2])],
+    )
+    if name in ("sag", "sag_2L")
+        g = (ENTRY[1] - 2.0e-3):2.0e-5:(ENTRY[1] + 1.5e-2)
+        save_csv(
+            "$(name)_entry",
+            ["time_ms"; first.(signals[1:2])],
+            [1000 .* (g .- ENTRY[1]), values(g, signals[1:2])...],
+        )
+    end
+    if stop > 0.7
+        g = 0:1.0e-3:stop
+        save_csv(
+            "$(name)_stroke",
+            ["time_s"; first.(signals)],
+            [collect(g), values(g, signals)...],
+        )
+    end
     if name == "generated_c"
-        blocks = F.ElectromechanicalActuatorRecoveredTransient()
+        blocks = SAG(; stop, inputs...)
         b = symbolic_container(blocks)
+        g = 0:5.0e-4:stop
         d =
-            s(t, idxs = m.surface.delta_deg).u .-
-            blocks.sol(t, idxs = b.surface.delta_deg).u
+            s(g, idxs = m.spoiler.delta_deg).u .-
+            blocks.sol(g, idxs = b.spoiler.delta_deg).u
         metrics["largest_difference_from_blocks"] = metric(maximum(abs, d), "deg")
     end
-    save_metrics(name, model, inputs, metrics)
-    return println(
-        name,
-        ": ",
-        join(
-            sort(["$k = $(round(v["value"], sigdigits = 6))" for (k, v) in metrics]),
-            ", ",
-        ),
-    )
+    component = Dict(
+        PUBLISHED => "SpoilerActuator",
+        DAMPED => "SpoilerActuatorDampedFilter",
+        SAG => "SpoilerActuatorSag",
+        GENERATED => "SpoilerActuatorGeneratedC",
+    )[analysis]
+    return save_metrics(name, component, inputs, metrics)
 end
 
 """
-    save_sweep()
+    save_branch(kind, C_uF)
 
-Save the steady rate, cost and peak current for deeper sags, with and without field
-weakening.
+Save the largest difference (V) between link and bus for one branch capacitor and several
+branch resistors.
 """
-function save_sweep()
+function save_branch(kind, C_uF)
+    window = startswith(kind, "accel") ? ACCELERATING : LATE
+    analysis = startswith(kind, "accel") ? DAMPED : SAG
+    inputs = endswith(kind, "2L") ? DOUBLE_L : (;)
     metrics = Dict{String, Any}()
-    open(joinpath(RUNS, "sweep.csv"), "w") do io
-        println(
-            io,
-            "field_weakening,supply_V,rate_mm_s,i_d_A,i_q_A,copper_loss_W,voltage_use," *
-                "peak_current_A",
+    for R_branch in (1.0, 1.5, 2.0, 3.0)
+        r = analysis(; stop = window[2], C_branch = C_uF * 1.0e-6, R_branch, inputs...)
+        s, m = r.sol, symbolic_container(r)
+        k = within(s.t, window)
+        off = maximum(abs.(s[m.filter.v_link][k] .- s[m.bus.v][k]))
+        metrics["deviation_$(R_branch)_ohm"] = metric(off, "V")
+    end
+    return save_metrics(
+        "branch_$(kind)_$C_uF",
+        analysis == SAG ? "SpoilerActuatorSag" : "SpoilerActuatorDampedFilter",
+        (; C_branch = C_uF * 1.0e-6, R_branch = "1.0, 1.5, 2.0 and 3.0", inputs...),
+        metrics,
+    )
+end
+
+"Save the first 40 ms of the published simulation, with its own controller and motor model."
+function save_simulation()
+    for (name, R_damping) in (("simulation", 0.12), ("simulation_fix", 0.65))
+        r = X.PublishedActuatorTransient(; R_damping)
+        s, m = r.sol, symbolic_container(r)
+        # The published time axis starts at the command
+        t = s.t .- 0.005
+        link, w = s[m.filter.v_link], s[m.motor.rotor.w]
+        k = within(t, (0.01, 0.021))
+        middle = sum(link[k]) / length(k)
+        up = [t[j] for j in k if link[j] <= middle < link[j + 1]]
+        metrics = Dict(
+            "lowest_link" => metric(minimum(link[k]), "V"),
+            "highest_link" => metric(maximum(link[k]), "V"),
+            "time_to_1700" => metric(1000 * t[findfirst(>(1700), w)], "ms"),
+            "largest_speed" => metric(maximum(w), "rad/s"),
         )
-        for field_weakening in (false, true),
-                V_drop in (40.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0)
-
-            r = F.ElectromechanicalActuatorSagTransient(; V_drop, field_weakening)
-            s, m = r.sol, symbolic_container(r)
-            motor = m.machine.motor
-            row = [
-                270 - V_drop;
-                s(
-                    0.9,
-                    idxs = [m.rate_mm_s, motor.i_d, motor.i_q, motor.P_cu, m.voltage_use],
-                );
-                maximum(s[motor.i_s])
-            ]
-            println(
-                io,
-                field_weakening,
-                ",",
-                join((round(x, sigdigits = 6) for x in row), ","),
-            )
-            case = "$(Int(270 - V_drop))V" * (field_weakening ? "_weakened" : "")
-            for (name, value, unit) in (
-                    ("rate", row[2], "mm/s"),
-                    ("i_d", row[3], "A"),
-                    ("copper_loss", row[5], "W"),
-                    ("peak_current", row[7], "A"),
-                )
-                metrics["$(name)_$case"] = metric(value, unit)
-            end
+        if R_damping < 0.5
+            f = (length(up) - 1) / (up[end] - up[1])
+            metrics["frequency"] = metric(f, "Hz")
         end
+        g = 0.005:2.0e-5:0.04
+        save_csv(
+            name,
+            ["time_ms", "link_V", "speed_rad_s"],
+            [1000 .* (g .- 0.005), s(g, idxs = m.filter.v_link).u, s(g, idxs = m.motor.rotor.w).u],
+        )
+        save_metrics(name, "PublishedActuator", (; R_damping), metrics)
     end
-    save_metrics(
-        "sweep",
-        "ElectromechanicalActuator",
-        (V_drop = "40 to 120", field_weakening = "false and true"),
-        metrics,
-    )
-    return print(read(joinpath(RUNS, "sweep.csv"), String))
+    return
 end
 
-function save_margins()
-    include(joinpath(@__DIR__, "margins.jl"))
-    metrics = Dict{String, Any}()
-    open(joinpath(RUNS, "margins.csv"), "w") do io
-        println(io, "loop,supply_V,phase_margin_deg,gain_margin_dB,peak_sensitivity")
-        for (loop, analysis) in (
-                    ("position", F.ElectromechanicalActuatorCruisePositionMargins),
-                    ("speed", F.ElectromechanicalActuatorCruiseSpeedMargins),
-                ),
-                V in (250.0, 270.0, 280.0)
-
-            pm, gm, Ms = Base.invokelatest(classical_margins, analysis(V_nominal = V).S)
-            println(
-                io,
-                join(
-                    (
-                        loop,
-                        V,
-                        round(pm, digits = 2),
-                        round(gm, digits = 2),
-                        round(Ms, digits = 3),
-                    ),
-                    ",",
-                ),
-            )
-            metrics["$(loop)_phase_margin_$(Int(V))V"] = metric(pm, "deg")
-            metrics["$(loop)_gain_margin_$(Int(V))V"] = metric(gm, "dB")
-        end
+"Save the laboratory test, with 500 µF as measured and with 1000 µF, which the analysis calls stable."
+function save_rig()
+    for (name, C_filter) in (("rig", 500.0e-6), ("rig_1000uF", 1000.0e-6))
+        r = X.DriveTestRigTransient(; C_filter)
+        s, m = r.sol, symbolic_container(r)
+        g = 1.4:1.0e-3:2.299
+        link = s(g, idxs = m.filter.v_link).u
+        supply = s(g, idxs = m.filter.inductor.i).u
+        after = findall(>(1.5), g)
+        tail = findall(>(2.29 - 5 / 35), g)
+        level = sum(link[tail]) / length(tail)
+        y, t = link[after] .- level, g[after] .- 1.5
+        turning = [
+            j for j in 2:(length(y) - 1) if (y[j] - y[j - 1]) * (y[j + 1] - y[j]) < 0
+        ]
+        size = abs.(diff(y[turning])) ./ 2
+        middle = (t[turning[1:(end - 1)]] .+ t[turning[2:end]]) ./ 2
+        x, z = middle .- sum(middle) / length(middle), log.(max.(size, 1.0e-6))
+        growth = sum(x .* z) / sum(x .^ 2)
+        frequency = (length(turning) - 1) / 2 / (t[turning[end]] - t[turning[1]])
+        before = findall(<(1.5), g)
+        # Average over ten whole periods, because the current oscillates too
+        whole = after[turning[end - 20]:(turning[end] - 1)]
+        metrics = Dict(
+            "frequency" => metric(frequency, "Hz"),
+            "growth" => metric(growth, "1/s"),
+            "first_swing" => metric(size[1], "V"),
+            "last_swing" => metric(size[end], "V"),
+            "supply_current_before" => metric(sum(supply[before]) / length(before), "A"),
+            "supply_current_after" => metric(sum(supply[whole]) / length(whole), "A"),
+        )
+        save_csv(
+            name, ["time_s", "link_change_V", "supply_A"],
+            [collect(g) .- 1.5, link .- level, supply],
+        )
+        save_metrics(name, "DriveTestRig", (; C_filter), metrics)
     end
-    save_metrics(
-        "margins",
-        "ElectromechanicalActuatorCruise",
-        (V_nominal = "250, 270 and 280",),
-        metrics,
-    )
-    return print(read(joinpath(RUNS, "margins.csv"), String))
+    return
 end
 
 mkpath(RUNS)
-ARGS[1] == "margins" ? save_margins() :
-    ARGS[1] == "sweep" ? save_sweep() : save_run(ARGS[1])
+let group = ARGS[1]
+    if group == "simulation"
+        save_simulation()
+    elseif group == "rig"
+        save_rig()
+    elseif startswith(group, "branch")
+        _, kind, part = split(group, "_")
+        foreach(C -> save_branch(kind, C), BRANCHES[part])
+    else
+        foreach(case -> save_stroke(case...), GROUPS[group])
+    end
+end

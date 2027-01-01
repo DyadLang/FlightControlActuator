@@ -1,0 +1,46 @@
+"""
+Applies the air load on an inboard spoiler as a hinge moment that depends on its angle.
+
+The low pressure over the wing pulls the spoiler open, most strongly when it is closed. The force at
+the horn follows two straight lines between three points. `ramp_time` brings the load on at the
+start of a run.
+"""
+component SpoilerAirLoad
+  "Hinge line of the surface"
+  hinge = Spline() {^hinge}
+  "Horn radius, at which the force acts"
+  parameter r_horn::Length
+  "Opening force when the spoiler is closed"
+  parameter F_closed::Dyad.Force
+  "Opening force at the angle `phi_knee`"
+  parameter F_knee::Dyad.Force
+  "Opening force at the angle `phi_open`"
+  parameter F_open::Dyad.Force
+  "Angle at which the slope changes"
+  parameter phi_knee::Angle = 10 * pi / 180
+  "Largest angle of the published data"
+  parameter phi_open::Angle = 18 * pi / 180
+  "Time over which the load comes on"
+  parameter ramp_time::Time = 0.02
+  "Opening force at the horn"
+  variable F::Dyad.Force
+  "Opening hinge moment"
+  variable M::Torque
+relations
+  F = min(time / ramp_time, 1) * ifelse(hinge.phi < phi_knee, F_closed + (F_knee - F_closed) * hinge.phi / phi_knee, F_knee + (F_open - F_knee) * (hinge.phi - phi_knee) / (phi_open - phi_knee))
+  M = F * r_horn * cos(hinge.phi)
+  hinge.tau = -M
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/SpoilerAirLoad.svg"}},
+  "_links": {
+    "hinge": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

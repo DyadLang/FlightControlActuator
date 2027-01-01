@@ -3,21 +3,21 @@
 
 Config actuator_controller_config(void) {
     Config config = {
-        .J_total = 0.00021,
-        .Ls = 0.0005,
-        .Rs = 0.2,
+        .J_total = 2.774e-5,
+        .Ls = 0.000225,
+        .Rs = 0.25,
         .field_weakening = false,
-        .i_max = 35.0,
-        .k_screw = 6283.185307179586,
+        .i_max = 22.29,
+        .k_screw = 30872.0,
         .m_max = 0.95,
-        .p = 4.0,
-        .psi_m = 0.052,
+        .p = 5.0,
+        .psi_m = 0.0149,
         .speed_pi_Ni = 0.9,
         .speed_pi_initialization_x0 = 0.0,
         .speed_pi_wp = 1.0,
-        .v_max = 0.11,
-        .w_pos = 31.41592653589793,
-        .w_speed = 251.32741228718345,
+        .v_max = 0.05766,
+        .w_pos = 40.6,
+        .w_speed = 628.3185307179587,
         .weakening_k_v = 0.98,
     };
     return config;

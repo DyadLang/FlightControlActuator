@@ -1,0 +1,78 @@
+"""
+Turns a voltage command into a duty cycle, as the drive's processor does.
+
+The command is divided by the measured link voltage. `v_d` and `v_q` are the commands computed at
+the previous tick, so they are divided by the voltage measured at that tick. This correction makes
+the motor voltage independent of slow changes in the link voltage, and it makes the drive draw
+constant power. A low-pass filter with the bandwidth `w_filter` can smooth the measurement.
+"""
+component DutyCycle@[input clk extends Discrete]
+  "Direct-axis voltage command"
+  v_d = RealInput@[clk]() {^v_d}
+  "Quadrature-axis voltage command"
+  v_q = RealInput@[clk]() {^v_q}
+  "Measured link voltage"
+  v_dc = RealInput@[clk]() {^v_dc}
+  "Direct-axis duty cycle"
+  m_d = RealOutput@[clk]() {^m_d}
+  "Quadrature-axis duty cycle"
+  m_q = RealOutput@[clk]() {^m_q}
+  "Sample period"
+  structural parameter Ts::Real = SampleTime()
+  "Bandwidth of the filter on the measured voltage. The default leaves it unfiltered"
+  parameter w_filter::AngularVelocity = 1e6
+  "Initial link voltage"
+  parameter V0::Voltage = 270
+  "Filtered link voltage"
+  variable v_f::Voltage
+relations
+  initial v_f@(clk-1) = V0
+  v_f@clk = v_f@(clk-1) + (1 - exp(-w_filter * Ts)) * (v_dc - v_f@(clk-1))
+  m_d = v_d / v_f@(clk-1)
+  m_q = v_q / v_f@(clk-1)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/DutyCycle.svg"}},
+  "_links": {
+    "v_d": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -100, "y1": 242, "x2": 0, "y2": 342, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -50, "y1": 250, "x2": 50, "y2": 350, "rot": 0}
+        }
+      }
+    },
+    "v_q": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -100, "y1": 658, "x2": 0, "y2": 758, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -50, "y1": 550, "x2": 50, "y2": 650, "rot": 0}
+        }
+      }
+    },
+    "v_dc": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -100, "y1": 850, "x2": 0, "y2": 950, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -50, "y1": 850, "x2": 50, "y2": 950, "rot": 0}
+        }
+      }
+    },
+    "m_d": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 1000, "y1": 158, "x2": 1100, "y2": 258, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 250, "x2": 1050, "y2": 350, "rot": 0}
+        }
+      }
+    },
+    "m_q": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 1000, "y1": 742, "x2": 1100, "y2": 842, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 550, "x2": 1050, "y2": 650, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

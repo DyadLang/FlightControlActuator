@@ -1,0 +1,37 @@
+"""
+Turns the ram's travel into rotation of the surface, as a crank does.
+
+`s = r*sin(phi)`, so the leverage falls as the surface opens. It has no mass and no loss.
+"""
+component Horn
+  "Attachment to the ram"
+  rod = Flange() {^rod}
+  "Hinge line of the surface"
+  hinge = Spline() {^hinge}
+  "Horn radius"
+  parameter r::Length
+relations
+  rod.s = r * sin(hinge.phi)
+  hinge.tau = -rod.f * r * cos(hinge.phi)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/Horn.svg"}},
+  "_links": {
+    "rod": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "hinge": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

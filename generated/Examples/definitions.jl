@@ -19,7 +19,6 @@ end
 
 import BlockComponents
 import DiscreteComponents
-import DyadControlSystems
 import DyadInterface
 import ElectricDriveDemoComponents
 import ElectricalComponents
@@ -203,19 +202,15 @@ component.
 end
 
 
-include("ElectromechanicalActuatorCruisePositionMargins_definition.jl")
-include("ElectromechanicalActuatorCruiseSpeedMargins_definition.jl")
-include("ElectromechanicalActuatorCruise_definition.jl")
-include("ElectromechanicalActuatorFluxErrorTransient_definition.jl")
-include("ElectromechanicalActuatorGeneratedCTransient_definition.jl")
-include("ElectromechanicalActuatorGeneratedC_definition.jl")
-include("ElectromechanicalActuatorLowSupplyTransient_definition.jl")
-include("ElectromechanicalActuatorRatedTransient_definition.jl")
-include("ElectromechanicalActuatorRecoveredTransient_definition.jl")
-include("ElectromechanicalActuatorSagTransient_definition.jl")
-include("ElectromechanicalActuatorSupplyReturnsTransient_definition.jl")
-include("ElectromechanicalActuatorSurfaceStepTransient_definition.jl")
-include("ElectromechanicalActuatorTwinSurfaceStepTransient_definition.jl")
-include("ElectromechanicalActuatorTwin_definition.jl")
-include("ElectromechanicalActuatorWindingTransient_definition.jl")
-include("ElectromechanicalActuator_definition.jl")
+include("DriveTestRigTransient_definition.jl")
+include("DriveTestRig_definition.jl")
+include("PublishedActuatorTransient_definition.jl")
+include("PublishedActuator_definition.jl")
+include("SpoilerActuatorDampedFilterTransient_definition.jl")
+include("SpoilerActuatorDampedFilter_definition.jl")
+include("SpoilerActuatorGeneratedCTransient_definition.jl")
+include("SpoilerActuatorGeneratedC_definition.jl")
+include("SpoilerActuatorSagTransient_definition.jl")
+include("SpoilerActuatorSag_definition.jl")
+include("SpoilerActuatorTransient_definition.jl")
+include("SpoilerActuator_definition.jl")

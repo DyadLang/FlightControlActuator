@@ -1,0 +1,55 @@
+"""
+Adds a damping branch to `InputFilter`.
+
+A second capacitor in series with a resistor sits across the link. At the filter's resonance the
+resistor damps the oscillation. In steady state the second capacitor carries no current, so the
+branch has no loss and no voltage drop.
+"""
+component DampedInputFilter
+  extends InputFilter
+  branch_resistor = ElectricalComponents.Analog.Basic.Resistor(R = R_branch) {^branch_resistor}
+  branch_capacitor = ElectricalComponents.Analog.Basic.Capacitor(C = C_branch, v(initial = V0)) {^branch_capacitor}
+  "Capacitance of the damping branch"
+  parameter C_branch::Capacitance = 150e-6
+  "Resistance of the damping branch"
+  parameter R_branch::Resistance = 1.5
+  "Power lost in the damping branch"
+  variable P_branch::Power
+relations
+  connect(link_p, branch_resistor.p) {^id3}
+  connect(branch_resistor.n, branch_capacitor.p) {^id4}
+  connect(branch_capacitor.n, link_n) {^id5}
+  P_branch = branch_resistor.v * branch_resistor.i
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/DampedInputFilter.svg"}},
+  "_links": {
+    "branch_resistor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 770, "y1": 340, "x2": 870, "y2": 440, "rot": 90}
+        }
+      }
+    },
+    "branch_capacitor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 770, "y1": 540, "x2": 870, "y2": 640, "rot": 90}
+        }
+      }
+    },
+    "id3": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 820, "y": 200}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id4": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id5": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 820, "y": 800}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

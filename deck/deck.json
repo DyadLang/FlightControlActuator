@@ -3,166 +3,257 @@
  "call": "discovery",
  "forbidden_words": [],
  "typed_numbers": {
-  "270 V": "supply, dyad/Examples/ElectromechanicalActuator.dyad",
-  "200 V": "270 V less V_drop = 70 V, dyad/Examples/ElectromechanicalActuatorSagTransient.dyad",
-  "20 kN": "F_load, dyad/Examples/ElectromechanicalActuator.dyad",
-  "100 mm/s": "rate, dyad/Examples/ElectromechanicalActuator.dyad",
-  "40 A": "i_rated, dyad/Examples/ElectromechanicalActuator.dyad",
-  "150 V": "input of the sweep",
-  "170 V": "input of the sweep",
-  "180 V": "input of the sweep",
-  "230 V": "input of the sweep",
-  "0.5 ms": "sample time of the C code, README",
-  "0.000001°": "limit above the saved difference of 1.6e-8 degrees, runs/generated_c.metrics.json",
-  "0.9 s": "time of the steady reading, dyad/Examples/ElectromechanicalActuatorSagTransient.dyad",
-  "MIL-STD-704F": "name of the standard, README",
-  "704": "name of the standard, README",
-  "25 %": "1/0.8: current for the same torque with 0.8 times the flux",
-  "1.0, 0.9 and 0.8": "inputs of the runs",
-  "0.8": "input of the run",
-  "5 %": "flux_error, input of the run",
-  "105 mm": "stroke, NASA report, README",
-  "20010039533": "number of the NASA report",
-  "0.5": "start of the sag, t_sag in the model",
-  "0.5 %": "acceptance limit of 99.5 mm/s for a requirement of 100 mm/s"
+  "270 V": "bus voltage, dyad/Examples/PartialSpoilerActuator.dyad",
+  "270": "bus voltage",
+  "1 ms": "t_edge, dyad/Components/AircraftSupply.dyad",
+  "200 V": "270 V less V_drop = 70 V, input of the sag runs",
+  "6 V": "ripple amplitude limit on a 270 V bus, MIL-STD-704F table IV",
+  "264 V": "270 V less 6 V",
+  "55 mm/s": "95 % of the published speed limit of 57.66 mm/s, rounded up, data/SOURCES.md",
+  "1.3 kW": "0.22 ohm x 25 uF x (270 V)^2 / 300 uH = 1336 W",
+  "0.65 Ω": "increased damping resistance, data/SOURCES.md",
+  "2 kHz": "current-loop bandwidth, dyad/Examples/PartialSpoilerActuator.dyad",
+  "150 µF": "C_branch, dyad/Components/DampedInputFilter.dyad",
+  "1.5 Ω": "R_branch, dyad/Components/DampedInputFilter.dyad",
+  "100 µF": "input of the run sag_2L_100uF",
+  "200 µF": "input of the branch runs",
+  "50 µF": "input of the run sag_2L_small_branch",
+  "25 µF": "filter capacitance, data/SOURCES.md",
+  "300 µH": "filter inductance, data/SOURCES.md",
+  "20 %": "capacitor tolerance used in the runs damped_low_C and sag_2L_low_C",
+  "5 %": "flux_assumed and flux_error, inputs of the runs",
+  "0.5 ms": "sample time of the C code, dyad/Components/DigitalOuterController.dyad",
+  "0.001°": "limit above the saved difference, runs/generated_c.metrics.json",
+  "704": "name of the standard",
+  "MIL-STD-704F": "name of the standard",
+  "145 V to 385 V": "read from figure 4.31 of the thesis, data/SOURCES.md",
+  "2011": "year of the thesis",
+  "1999": "year of the thesis",
+  "six times": "150 uF / 25 uF",
+  "five": "p, dyad/Examples/PartialSpoilerActuator.dyad",
+  "50, 75, 100 and 150 µF": "inputs of the request",
+  "600e-6": "input of the request",
+  "0.55 s": "window of the request",
+  "0.69 s": "window of the request"
  },
  "slides": [
   {
    "type": "title",
-   "title": "Supply Voltage Sag Analysis of a Flight-Control Actuator",
-   "subtitle": "System simulation of the supply, motor, controller, screw drive and control surface",
+   "title": "Supply Stability Analysis of an Electric Spoiler Actuator",
+   "subtitle": "System simulation of the 270 V supply, input filter, motor drive, ball screw and spoiler",
    "presenter": "Dyad technical demonstration",
-   "model": "ElectromechanicalActuator",
-   "alt": "Dyad model of a flight-control actuator",
-   "live": "media/diagrams/ElectromechanicalActuator.svg"
+   "model": "SpoilerActuatorDampedFilter",
+   "alt": "Dyad model of an electric spoiler actuator",
+   "live": "media/diagrams/SpoilerActuatorDampedFilter.svg"
   },
   {
    "type": "replay",
-   "eyebrow": "Simulated flight-control actuator",
-   "title": "An aircraft control surface loses speed",
-   "scenario": "An electric actuator moves a control surface on an aircraft against a load of 20 kN. During the movement, the supply voltage decreases from 270 V to 200 V.",
-   "ask": "The ram is the rod that pushes the surface. Watch its speed. It must stay at 100 mm/s. The outline shows the commanded position.",
-   "end": "The actuator still has power. Why does the ram slow down?",
-   "say": "All motion comes from saved simulation results. The shapes are simplified and not to scale. The minimum speed includes a tolerance of 0.5 %.",
+   "eyebrow": "Simulated spoiler actuator",
+   "title": "The supply of a spoiler motor oscillates",
+   "setting": "A spoiler is a panel on the top of an aircraft wing. An electric motor turns a screw that opens and closes the panel. The spoiler helps to control roll and to decrease lift.",
+   "scenario": "The spoiler is open in flight. The actuator receives a command to close it, and the motor accelerates. The aircraft supplies a constant 270 V.",
+   "ask": "A filter connects the aircraft supply to the motor electronics. Watch the voltage after the filter. It must stay within 6 V of the supply.",
+   "end": "The supply voltage is constant. Why does the voltage after the filter oscillate?",
+   "say": "The curve comes from saved simulation results. The picture is the model diagram. The marked part is the filter.",
    "critical": {
-    "name": "Ram speed",
-    "unit": "mm/s",
-    "y": "rate_mm_s",
+    "name": "Link voltage",
+    "unit": "V",
+    "y": "link_V",
     "must": ">=",
-    "limit": 99.5,
-    "limit_label": "Minimum speed",
-    "digits": 1,
-    "ymin": 0,
-    "ymax": 120
+    "limit": 264,
+    "limit_label": "Lower limit",
+    "digits": 0,
+    "ymin": 150,
+    "ymax": 390
    },
    "time": {
-    "x": "time_s",
-    "unit": "s",
-    "from": 0.34,
-    "to": 1.0,
-    "seconds": 10
+    "x": "time_ms",
+    "unit": "ms",
+    "from": -3,
+    "to": 42,
+    "seconds": 12
    },
    "cases": [
     {
-     "run": "sag",
-     "label": "Actuator",
-     "end": "Steady speed {{sag.steady_rate|0}} mm/s"
+     "run": "published",
+     "label": "Published filter",
+     "end": "Lowest voltage {{published.lowest_link|0}} V"
     }
    ],
    "scene": {
-    "kind": "custom",
-    "file": "media/actuator_scene.js",
-    "name": "Actuator and control surface",
-    "signals": {
-     "ram": "ram_mm",
-     "angle": "surface_deg",
-     "lag": "lag_mm",
-     "supply": "supply_V"
+    "kind": "diagram",
+    "model": "SpoilerActuator",
+    "part": {
+     "name": "Input filter",
+     "box": [
+      25,
+      59,
+      14.5,
+      18
+     ]
     }
    },
-   "alt": "Three-dimensional replay of the ram and the control surface while the supply voltage decreases"
+   "alt": "Replay of the voltage after the input filter while the motor accelerates"
   },
   {
    "type": "problem",
    "eyebrow": "Motivation",
-   "title": "Ram rate of an actuator during a supply voltage sag",
-   "problem": "The motor voltage must increase with the ram speed (the ram rate). At 100 mm/s with a 20 kN load, the motor needs more than 200 V can give. During this decrease in supply voltage (a voltage sag), the ram rate of the flight-control actuator falls to {{sag.steady_rate|0}} mm/s.",
+   "title": "Link voltage stability of an electric spoiler actuator",
+   "problem": "The motor drive takes constant power. When its input voltage (the link voltage) decreases, its current increases. The filter between the aircraft supply (the bus) and the drive then oscillates more.",
    "relation": {
-    "expr": "v_q = R_s i_q + ω_e (ψ_m + L_s i_d)",
-    "say": "q-axis motor voltage v_q. The electrical speed ω_e increases with the ram rate. A negative i_d decreases v_q."
+    "expr": "P_max = R · C · V² / L",
+    "where": [
+     {
+      "symbol": "P_max",
+      "name": "stable power limit",
+      "unit": "W"
+     },
+     {
+      "symbol": "R",
+      "name": "filter resistance",
+      "unit": "Ω"
+     },
+     {
+      "symbol": "C",
+      "name": "filter capacitance",
+      "unit": "F"
+     },
+     {
+      "symbol": "V",
+      "name": "link voltage",
+      "unit": "V"
+     },
+     {
+      "symbol": "L",
+      "name": "filter inductance",
+      "unit": "H"
+     }
+    ],
+    "say": "The published filter: 1.3 kW. The drive: up to {{damped.peak_power|0}} W."
    },
-   "requirement": "The steady ram rate must be 100 mm/s with a 20 kN load after the supply voltage decreases from 270 V to 200 V.",
+   "requirement": "Apart from short transients, the link voltage must stay within 6 V of the bus, also with twice the filter inductance. In a sag to 200 V, the ram must move at 55 mm/s or more.",
    "why": [
     {
-     "name": "A low surface rate adds phase lag",
-     "say": "If the surface is slower than the command, the stability margin of the flight-control loop decreases."
+     "name": "The standard limits the voltage ripple",
+     "say": "MIL-STD-704F permits 6 V of ripple on a 270 V bus. Here, this limit applies to the link."
     },
     {
-     "name": "The supply voltage is not constant",
-     "say": "MIL-STD-704F defines limits for abnormal voltage transients on a 270 V system."
+     "name": "High voltage loads the electronics",
+     "say": "The simulated link voltage reaches {{published.highest_link|0}} V. This loads the capacitor and the transistors."
     },
     {
-     "name": "A recovery method can increase the motor loss",
-     "say": "Field weakening adds d-axis current. The additional current heats the motor."
+     "name": "Tolerances decrease the stability margin",
+     "say": "Twice the inductance decreases the power limit by half."
     }
    ]
   },
   {
    "type": "intro",
    "eyebrow": "Model and analyses",
-   "title": "System model and scope of analysis",
+   "title": "System models and scope of analysis",
    "views": [
     {
-     "name": "Actuator",
-     "model": "ElectromechanicalActuator",
-     "image": "media/diagrams/ElectromechanicalActuator.png",
-     "say": "A 270 V supply feeds a permanent-magnet motor. The motor drives a control surface through a gear and a screw. The controller contains position, speed and current loops.",
-     "alt": "The actuator model",
-     "live": "media/diagrams/ElectromechanicalActuator.svg"
+     "name": "Published filter",
+     "model": "SpoilerActuator",
+     "image": "media/diagrams/SpoilerActuator.png",
+     "live": "media/diagrams/SpoilerActuator.svg",
+     "say": "Bus, input filter, motor drive, ball screw and spoiler, with published parameters.",
+     "alt": "Spoiler actuator with the published filter"
     },
     {
-     "name": "Actuator with C code",
-     "model": "ElectromechanicalActuatorGeneratedC",
-     "image": "media/diagrams/ElectromechanicalActuatorGeneratedC.png",
-     "say": "The top level is the same. In the controller, C code replaces the position loop, the speed loop and field weakening.",
-     "alt": "The actuator model with the generated C code",
-     "live": "media/diagrams/ElectromechanicalActuatorGeneratedC.svg"
+     "name": "Damped filter",
+     "model": "SpoilerActuatorDampedFilter",
+     "image": "media/diagrams/SpoilerActuatorDampedFilter.png",
+     "live": "media/diagrams/SpoilerActuatorDampedFilter.svg",
+     "say": "The same actuator with a damping branch: a resistor and a second capacitor.",
+     "alt": "Spoiler actuator with the damped filter"
+    },
+    {
+     "name": "Design for the sag",
+     "model": "SpoilerActuatorSag",
+     "image": "media/diagrams/SpoilerActuatorSag.png",
+     "live": "media/diagrams/SpoilerActuatorSag.svg",
+     "say": "The damped filter and field weakening in a bus sag to 200 V.",
+     "alt": "Spoiler actuator in the sag"
+    },
+    {
+     "name": "Laboratory test",
+     "model": "DriveTestRig",
+     "image": "media/diagrams/DriveTestRig.png",
+     "say": "The same drive model with the data of a published test.",
+     "alt": "Model of the laboratory test"
     }
    ],
    "analyses": [
     {
-     "name": "Full stroke at 270 V",
-     "say": "Transient simulation at 100 mm/s with a 20 kN load.",
+     "name": "Acceleration at 270 V",
+     "say": "Five designs, with nominal and twice the inductance.",
      "runs": [
-      "rated"
+      "published",
+      "slow_loop",
+      "series_resistor",
+      "voltage_filter",
+      "damped",
+      "published_2L",
+      "slow_loop_2L",
+      "series_resistor_2L",
+      "voltage_filter_2L",
+      "damped_2L",
+      "published_250",
+      "damped_250",
+      "damped_280",
+      "damped_low_C",
+      "published_bus",
+      "series_resistor_bus",
+      "damped_bus",
+      "published_resistive_bus",
+      "published_stroke",
+      "damped_stroke",
+      "damped_2L_stroke"
      ]
     },
     {
-     "name": "Voltage sag",
-     "say": "The same stroke with a sag to 200 V, and a sweep from 150 V to 230 V.",
+     "name": "Bus sag to 200 V",
+     "say": "With and without field weakening, and with C code.",
      "runs": [
+      "sag_no_weakening",
       "sag",
-      "recovered",
-      "sweep",
-      "sweep_off",
-      "sweep_on",
-      "flux_error_180V"
-     ]
-    },
-    {
-     "name": "Change of the motor winding",
-     "say": "The sag to 200 V with fewer winding turns.",
-     "runs": [
-      "winding_1_0",
-      "winding_0_9",
-      "winding_0_8"
-     ]
-    },
-    {
-     "name": "Test of the C code",
-     "say": "The sag to 200 V with the generated controller code.",
-     "runs": [
+      "sag_flux_high",
+      "sag_flux_low",
+      "sag_2L",
+      "sag_2L_low_C",
+      "sag_2L_small_branch",
+      "sag_2L_small_no_weakening",
+      "sag_2L_100uF",
+      "sag_published",
+      "voltage_filter_sag",
+      "sag_3_pole_pairs",
+      "sag_4_pole_pairs",
+      "sag_6_pole_pairs",
+      "sag_entry",
+      "sag_2L_entry",
+      "sag_stroke",
+      "sag_2L_stroke",
       "generated_c"
+     ]
+    },
+    {
+     "name": "Size of the damping branch",
+     "say": "Eight capacitors from 25 µF to 200 µF.",
+     "runs": [
+      "branch_size"
+     ]
+    },
+    {
+     "name": "Comparison with published data",
+     "say": "A published simulation and a laboratory test.",
+     "runs": [
+      "simulation",
+      "simulation_fix",
+      "rig",
+      "rig_1000uF",
+      "rig_swings",
+      "rig_measured"
      ]
     }
    ]
@@ -171,133 +262,113 @@
    "type": "product",
    "eyebrow": "Model representation",
    "title": "The diagram and the source code define the same model",
-   "model": "ElectromechanicalActuator",
-   "image": "media/diagrams/ElectromechanicalActuator.png",
-   "source": "dyad/Examples/ElectromechanicalActuator.dyad",
-   "alt": "Dyad model of the actuator",
+   "model": "SpoilerActuatorDampedFilter",
+   "image": "media/diagrams/SpoilerActuatorDampedFilter.png",
+   "source": "dyad/Examples/SpoilerActuatorDampedFilter.dyad",
+   "alt": "Dyad model of the spoiler actuator with the damped filter",
    "parts": [
     {
-     "name": "Supply",
+     "name": "Input filter",
      "box": [
-      5,
-      55.5,
-      11.5,
+      25,
+      59,
+      14.5,
       18
      ],
-     "say": "Supplies 270 V. The parameter V_drop sets the depth of the voltage sag.",
-     "code": "supply = FlightControlActuatorDemo.Components.AircraftSupply(V_nominal = V_nominal, V_drop = V_drop, t_sag = t_sag, t_recover = t_recover) {^supply}",
-     "ask": "Decrease the supply voltage to 200 V during the stroke."
+     "say": "The filter is one part in the diagram. Each filter design is a separate component with the same terminals.",
+     "code": "filter = FlightControlActuatorDemo.Components.DampedInputFilter(L = L_filter, C = C_filter, R_damping = R_damping, C_branch = C_branch, R_branch = R_branch, V0 = V_bus) {^filter}",
+     "ask": "Replace the input filter with a damped filter."
     },
     {
-     "name": "Controller",
+     "name": "Motor drive",
      "box": [
-      22.5,
-      7.5,
-      15.5,
-      25.5
+      46,
+      52,
+      17,
+      27
      ],
-     "say": "Contains the position loop, the speed loop and field weakening. The controller operates at a fixed sample time.",
-     "code": "controller = FlightControlActuatorDemo.Components.ActuatorController(digital = digital, generated_c = generated_c, field_weakening = field_weakening, i_max = i_ref_max, k_screw = k_screw, J_total = J_total, p = p, Rs = Rs_turns, Ls = Ls_turns, psi_m = psi_turns, m_max = m_max, i_q0 = i_q0) {^controller}",
-     "ask": "Show where the controller uses the supply voltage."
+     "say": "Two electrical connections join the drive to the filter. The drive current and the link voltage affect each other through them.",
+     "code": "connect(filter.link_p, drive.dc_p) {^id4}",
+     "ask": "Show which part sets the power of the drive."
     },
     {
-     "name": "Mechanical parts",
+     "name": "Common parts",
      "box": [
-      53,
-      50,
-      36,
-      28
+      67,
+      63,
+      29,
+      18
      ],
-     "say": "The motor turns the gear and the screw. The ram moves the control surface.",
-     "code": "connect(screw_drive.carriage, surface.rod, ram_position.flange) {^id17}",
-     "ask": "Change the lead of the screw and repeat the simulation."
+     "say": "The actuator models share the drive, the screw and the spoiler. One line adds them to this model.",
+     "code": "extends PartialSpoilerActuator",
+     "ask": "Change the stiffness of the screw and repeat the simulation."
     }
    ]
   },
   {
    "type": "workflow",
    "eyebrow": "Modeling workflow",
-   "title": "From component models to the voltage limit",
+   "title": "From the published parameters to a filter with margin",
    "steps": [
     {
      "name": "Assemble the system",
      "feature": "Component libraries",
-     "say": "Connect the supply, motor, screw drive, control surface and controller. JuliaHub wrote some components for this demonstration.",
-     "image": "media/diagrams/ElectromechanicalActuator.png",
-     "alt": "The assembled actuator model"
+     "say": "Connect the bus, filter, motor drive, screw and spoiler. JuliaHub wrote some of these components for this demonstration.",
+     "image": "media/diagrams/SpoilerActuator.png",
+     "alt": "The assembled spoiler actuator"
     },
     {
-     "name": "Simulate the full stroke",
+     "name": "Simulate the acceleration",
      "feature": "Transient analysis",
-     "say": "At 270 V, the steady ram rate is {{rated.steady_rate|0}} mm/s with a 20 kN load.",
+     "do": "SpoilerActuatorTransient()",
+     "say": "The link voltage varies from {{published.lowest_link|0}} V to {{published.highest_link|0}} V while the motor accelerates.",
      "chart": {
-      "title": "Ram rate during a full stroke at 270 V",
-      "xlabel": "Time (s)",
-      "ylabel": "Ram rate (mm/s)",
-      "ymin": 0,
-      "ymax": 120,
+      "title": "Link voltage during the motor acceleration at 270 V",
+      "xlabel": "Time after the command (ms)",
+      "ylabel": "Link voltage (V)",
+      "ymin": 150,
+      "ymax": 390,
       "series": [
        {
-        "run": "rated",
-        "x": "time_s",
-        "y": "rate_mm_s",
-        "label": "270 V"
+        "run": "published",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Published filter"
        }
       ]
      }
     },
     {
-     "name": "Apply the voltage sag",
+     "name": "Replace the filter",
+     "feature": "Interchangeable components",
+     "say": "Add a resistor and a second capacitor across the link. The other parts of the actuator do not change.",
+     "image": "media/diagrams/DampedInputFilter.png",
+     "alt": "The damped input filter"
+    },
+    {
+     "name": "Verify the margin",
      "feature": "Analysis parameters",
-     "say": "At 200 V, the motor uses all of the available voltage. The ram rate decreases.",
-     "do": "ElectromechanicalActuatorSagTransient()",
+     "do": "SpoilerActuatorDampedFilterTransient(L_filter = 600e-6)",
+     "say": "With twice the inductance, the largest deviation is {{damped_2L.largest_deviation|1}} V.",
      "chart": {
-      "title": "Voltage use during a full stroke",
-      "xlabel": "Time (s)",
-      "ylabel": "Voltage use (fraction of available)",
-      "ymin": 0,
-      "ymax": 1.2,
+      "title": "Link voltage at 270 V with twice the filter inductance",
+      "xlabel": "Time after the command (ms)",
+      "ylabel": "Link voltage (V)",
+      "ymin": 90,
+      "ymax": 440,
       "series": [
        {
-        "run": "sag",
-        "x": "time_s",
-        "y": "voltage_use",
-        "label": "Sag to 200 V"
+        "run": "published_2L",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Published filter",
+        "muted": true
        },
        {
-        "run": "rated",
-        "x": "time_s",
-        "y": "voltage_use",
-        "label": "270 V",
-        "muted": true
-       }
-      ]
-     }
-    },
-    {
-     "name": "Enable field weakening",
-     "feature": "Parameter change, same model",
-     "say": "A negative d-axis current decreases the necessary motor voltage. The steady ram rate returns to {{recovered.steady_rate|0}} mm/s.",
-     "do": "ElectromechanicalActuatorSagTransient(field_weakening = true)",
-     "chart": {
-      "title": "Motor currents during the sag to 200 V",
-      "xlabel": "Time (s)",
-      "ylabel": "Motor current (A)",
-      "ymin": -35,
-      "ymax": 35,
-      "series": [
-       {
-        "run": "recovered",
-        "x": "time_s",
-        "y": "i_d_A",
-        "label": "d-axis current"
-       },
-       {
-        "run": "recovered",
-        "x": "time_s",
-        "y": "i_q_A",
-        "label": "q-axis current",
-        "muted": true
+        "run": "damped_2L",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Damped filter"
        }
       ]
      }
@@ -305,139 +376,341 @@
    ]
   },
   {
-   "type": "live",
-   "eyebrow": "Live demonstration",
-   "title": "Field weakening compared with a new motor winding",
+   "type": "result",
+   "eyebrow": "Comparison of four designs",
+   "title": "Only the damping branch keeps the link voltage within 6 V of the bus",
+   "start": 0,
    "chart": {
-    "title": "Motor copper loss during the sag to 200 V",
-    "xlabel": "Time (s)",
-    "ylabel": "Motor copper loss (W)",
-    "ymin": 0,
-    "ymax": 250,
+    "title": "Link voltage during the motor acceleration at 270 V",
+    "xlabel": "Time after the command (ms)",
+    "ylabel": "Link voltage (V)",
+    "ymin": 150,
+    "ymax": 390,
+    "target": {
+     "value": 264,
+     "label": "Lower limit, 264 V"
+    },
     "variants": [
      {
-      "label": "Before",
-      "say": "Original winding, field weakening on.",
+      "label": "Original",
+      "say": "The filter oscillates until the acceleration ends.",
       "metrics": [
        {
-        "value": "{{recovered.steady_rate|0}}",
-        "unit": "mm/s",
-        "label": "Steady ram rate"
+        "value": "{{published.largest_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation from the bus voltage"
        },
        {
-        "value": "{{recovered.steady_copper_loss|0}}",
-        "unit": "W",
-        "label": "Motor copper loss"
+        "value": "{{published_2L.largest_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation with twice the inductance"
        }
       ],
       "series": [
        {
-        "run": "recovered",
-        "x": "time_s",
-        "y": "copper_loss_W",
-        "label": "Field weakening"
+        "run": "published",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Published filter"
+       }
+      ]
+     },
+     {
+      "label": "V filter",
+      "say": "The drive filters the measured link voltage. This needs no new parts, but when the bus falls to 200 V, the deviation is {{voltage_filter_sag.entry_deviation|0}} V.",
+      "metrics": [
+       {
+        "value": "{{voltage_filter.largest_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation from the bus voltage"
+       },
+       {
+        "value": "{{voltage_filter_2L.largest_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation with twice the inductance"
+       }
+      ],
+      "series": [
+       {
+        "run": "published",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Published filter",
+        "muted": true
+       },
+       {
+        "run": "voltage_filter",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Filtered measurement"
+       }
+      ]
+     },
+     {
+      "label": "Resistor",
+      "say": "More resistance adds damping, but the motor current flows through the resistor and causes a voltage drop.",
+      "metrics": [
+       {
+        "value": "{{series_resistor.largest_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation from the bus voltage"
+       },
+       {
+        "value": "{{series_resistor_2L.largest_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation with twice the inductance"
+       }
+      ],
+      "series": [
+       {
+        "run": "published",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Published filter",
+        "muted": true
+       },
+       {
+        "run": "series_resistor",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "0.65 Ω in series"
+       }
+      ]
+     },
+     {
+      "label": "Branch",
+      "say": "The resistor damps the oscillation. The second capacitor blocks the constant current.",
+      "metrics": [
+       {
+        "value": "{{damped.largest_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation from the bus voltage"
+       },
+       {
+        "value": "{{damped_2L.largest_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation with twice the inductance"
+       }
+      ],
+      "series": [
+       {
+        "run": "published",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Published filter",
+        "muted": true
+       },
+       {
+        "run": "damped",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Damping branch"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "live",
+   "eyebrow": "Live demonstration",
+   "title": "Smallest damping capacitor for the bus sag",
+   "form": "agent",
+   "action": "In FlightControlActuatorDemo, run SpoilerActuatorSagTransient with L_filter = 600e-6. Find the smallest C_branch of 50, 75, 100 and 150 µF that keeps link_deviation within 6 V from 0.55 s to 0.69 s. Do not change the source files.",
+   "chart": {
+    "title": "Link voltage in the sag to 200 V with twice the filter inductance",
+    "xlabel": "Time after the start of the sag (ms)",
+    "ylabel": "Link voltage (V)",
+    "ymin": 175,
+    "ymax": 220,
+    "variants": [
+     {
+      "label": "Before",
+      "say": "Damping branch with 50 µF. The link voltage oscillates.",
+      "metrics": [
+       {
+        "value": "{{sag_2L_small_branch.late_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation from the bus voltage"
+       }
+      ],
+      "series": [
+       {
+        "run": "sag_2L_small_branch",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "50 µF"
        }
       ]
      },
      {
       "label": "After",
-      "say": "0.8 times the turns, no field weakening.",
+      "say": "Damping branch with 100 µF, the smallest of the four values that meets the limit.",
       "metrics": [
        {
-        "value": "{{winding_0_8.steady_rate|0}}",
-        "unit": "mm/s",
-        "label": "Steady ram rate"
-       },
-       {
-        "value": "{{winding_0_8.steady_copper_loss|0}}",
-        "unit": "W",
-        "label": "Motor copper loss"
+        "value": "{{sag_2L_100uF.late_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation from the bus voltage"
        }
       ],
       "series": [
        {
-        "run": "winding_0_8",
-        "x": "time_s",
-        "y": "copper_loss_W",
-        "label": "New winding"
+        "run": "sag_2L_small_branch",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "50 µF",
+        "muted": true
        },
        {
-        "run": "recovered",
-        "x": "time_s",
-        "y": "copper_loss_W",
-        "label": "Field weakening",
-        "muted": true
+        "run": "sag_2L_100uF",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "100 µF"
        }
       ]
      }
     ]
-   },
-   "form": "agent",
-   "action": "In FlightControlActuatorDemo, run ElectromechanicalActuatorWindingTransient with turns = 1.0, 0.9 and 0.8. For each run, report the ram rate and the motor copper loss at 0.9 s. Do not change the source files."
+   }
   },
   {
    "type": "result",
-   "eyebrow": "Operating limit",
-   "title": "Field weakening keeps the steady ram rate down to 180 V",
+   "eyebrow": "Size of the damping branch",
+   "title": "Twice the filter inductance sets the size of the damping capacitor",
    "start": 0,
    "chart": {
-    "title": "Steady ram rate against supply voltage",
-    "xlabel": "Supply voltage during the sag (V)",
-    "ylabel": "Steady ram rate (mm/s)",
-    "ymin": 50,
-    "ymax": 110,
+    "title": "Largest link voltage deviation against branch capacitance",
+    "xlabel": "Branch capacitance (µF)",
+    "ylabel": "Largest deviation (V)",
+    "ymin": 0,
+    "ymax": 25,
+    "target": {
+     "value": 6,
+     "label": "Limit, 6 V"
+    },
     "variants": [
      {
-      "label": "Weakening off",
-      "say": "The ram rate decreases with the supply voltage.",
+      "label": "Nominal",
+      "say": "With the nominal inductance, a small capacitor is sufficient in the two conditions.",
       "metrics": [
        {
-        "value": "{{sweep.rate_180V|0}}",
-        "unit": "mm/s",
-        "label": "Steady ram rate at 180 V"
-       },
-       {
-        "value": "{{sweep.copper_loss_180V|0}}",
-        "unit": "W",
-        "label": "Copper loss at 180 V"
+        "value": "{{branch_size.smallest_branch_nominal|0}}",
+        "unit": "µF",
+        "label": "Smallest capacitor that meets the limit"
        }
       ],
       "series": [
        {
-        "run": "sweep_off",
-        "x": "supply_V",
-        "y": "rate_mm_s",
-        "label": "Field weakening off"
+        "run": "branch_size",
+        "x": "C_branch_uF",
+        "y": "accel_V",
+        "label": "Acceleration"
+       },
+       {
+        "run": "branch_size",
+        "x": "C_branch_uF",
+        "y": "sag_V",
+        "label": "Bus sag"
        }
       ]
      },
      {
-      "label": "Weakening on",
-      "say": "Below 180 V, the ram rate decreases. The motor data in the controller are exact.",
+      "label": "Twice",
+      "say": "With twice the inductance, a larger capacitor is necessary. A tolerance of 20 % then gives 150 µF.",
       "metrics": [
        {
-        "value": "{{sweep.rate_180V_weakened|0}}",
-        "unit": "mm/s",
-        "label": "Steady ram rate at 180 V"
-       },
-       {
-        "value": "{{sweep.copper_loss_180V_weakened|0}}",
-        "unit": "W",
-        "label": "Copper loss at 180 V"
+        "value": "{{branch_size.smallest_branch|0}}",
+        "unit": "µF",
+        "label": "Smallest capacitor that meets the limit"
        }
       ],
       "series": [
        {
-        "run": "sweep_on",
-        "x": "supply_V",
-        "y": "rate_mm_s",
-        "label": "Field weakening on"
+        "run": "branch_size",
+        "x": "C_branch_uF",
+        "y": "accel2L_V",
+        "label": "Acceleration"
        },
        {
-        "run": "sweep_off",
-        "x": "supply_V",
-        "y": "rate_mm_s",
-        "label": "Field weakening off",
+        "run": "branch_size",
+        "x": "C_branch_uF",
+        "y": "sag2L_V",
+        "label": "Bus sag"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "result",
+   "eyebrow": "Known exceptions",
+   "title": "The link voltage exceeds the 6 V limit in two short transients",
+   "start": 0,
+   "chart": {
+    "title": "Link voltage at the start of the bus sag",
+    "xlabel": "Time after the start of the sag (ms)",
+    "ylabel": "Voltage (V)",
+    "ymin": 170,
+    "ymax": 280,
+    "variants": [
+     {
+      "label": "Nominal",
+      "say": "The bus voltage falls in 1 ms, and the filter follows with a short oscillation. When the ram stops, the deviation is {{sag.arrival_deviation|1}} V.",
+      "metrics": [
+       {
+        "value": "{{sag.entry_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation"
+       },
+       {
+        "value": "{{sag.entry_time_outside|1}}",
+        "unit": "ms",
+        "label": "Time outside the 6 V limit"
+       }
+      ],
+      "series": [
+       {
+        "run": "sag_entry",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Link"
+       },
+       {
+        "run": "sag_entry",
+        "x": "time_ms",
+        "y": "bus_V",
+        "label": "Bus",
+        "muted": true
+       }
+      ]
+     },
+     {
+      "label": "Twice",
+      "say": "With twice the inductance, the deviation is larger. The deviation is also {{sag_2L.arrival_deviation|1}} V for {{sag_2L.arrival_time_outside|1}} ms when the ram stops.",
+      "metrics": [
+       {
+        "value": "{{sag_2L.entry_deviation|1}}",
+        "unit": "V",
+        "label": "Largest deviation"
+       },
+       {
+        "value": "{{sag_2L.entry_time_outside|1}}",
+        "unit": "ms",
+        "label": "Time outside the 6 V limit"
+       }
+      ],
+      "series": [
+       {
+        "run": "sag_2L_entry",
+        "x": "time_ms",
+        "y": "link_V",
+        "label": "Link"
+       },
+       {
+        "run": "sag_2L_entry",
+        "x": "time_ms",
+        "y": "bus_V",
+        "label": "Bus",
         "muted": true
        }
       ]
@@ -452,35 +725,39 @@
    "items": [
     {
      "name": "Unified system model",
-     "claim": "One simulation contains the electrical, mechanical and control equations",
+     "claim": "The air load on the spoiler changes the electrical stability",
      "metrics": [
       {
-       "value": "{{sag.steady_rate|0}} mm/s",
-       "label": "Steady ram rate at 200 V"
+       "value": "{{sag.steady_power|0}}",
+       "unit": "W",
+       "label": "Drive power before the sag"
       },
       {
-       "value": "{{recovered.steady_i_d|0}} A",
-       "label": "d-axis current with field weakening"
+       "value": "{{sag.late_power|0}}",
+       "unit": "W",
+       "label": "Drive power near the closed position"
       }
      ],
-     "say": "The ram rate and the motor current are results of the same simulation. No data transfer between tools is necessary.",
-     "proof": "In the 270 V and 200 V strokes, the supply energy agrees with the load work, the losses and the stored energy."
+     "say": "The air load increases while the spoiler closes. With a 50 µF branch and twice the inductance, the filter is stable at first. Then the power increases, and the filter oscillates.",
+     "proof": "In the full strokes, the bus energy agrees with the load work, the losses and the stored energy."
     },
     {
-     "name": "Parameter studies",
-     "claim": "One model compares a control change with a motor change",
+     "name": "Interchangeable components",
+     "claim": "Each filter design is one part in the diagram",
      "metrics": [
       {
-       "value": "{{recovered.steady_copper_loss|0}} W",
-       "label": "Copper loss with field weakening"
+       "value": "{{published.largest_deviation|0}}",
+       "unit": "V",
+       "label": "Largest deviation, published filter"
       },
       {
-       "value": "{{winding_0_8.steady_copper_loss|0}} W",
-       "label": "Copper loss with the new winding"
+       "value": "{{damped.largest_deviation|1}}",
+       "unit": "V",
+       "label": "Largest deviation, damped filter"
       }
      ],
-     "say": "Field weakening and the winding turns are analysis parameters. The supply, the load and the mechanical parts do not change.",
-     "proof": "The steady ram rate is {{recovered.steady_rate|0}} mm/s in the two simulations."
+     "say": "The models share the drive, the screw, the spoiler and the controller. Only the filter is different.",
+     "proof": "The same motor drive component also represents the laboratory test."
     },
     {
      "name": "C code generation",
@@ -488,128 +765,133 @@
      "metrics": [
       {
        "value": "0.5 ms",
+       "unit": "",
        "label": "Sample time of the C code"
       },
       {
-       "value": "0.000001°",
-       "label": "Upper limit of the angle difference in the saved 200 V simulation"
+       "value": "0.001°",
+       "unit": "",
+       "label": "Upper limit of the angle difference in the saved sag simulation"
       }
      ],
      "say": "A Julia script in this project generates the C code with the SynchToolkit package. The C code then operates in the actuator model.",
-     "proof": "A test compares the C code with the Dyad controller in the 200 V sag. The C code does not include the current loop and is not certified."
+     "proof": "A test compares the C code with the Dyad controller. The C code does not include the current loop and is not certified."
     }
    ]
   },
   {
    "type": "proof",
-   "eyebrow": "Data and limits",
-   "title": "Source of the actuator data and limits of the analysis",
+   "eyebrow": "Comparison with measured data",
+   "title": "The drive model agrees with the frequency of a measured oscillation within {{rig.frequency_error|0}} %",
    "metrics": [
     {
-     "value": "270 V",
-     "unit": "",
-     "label": "Supply voltage, as in the NASA flight test"
+     "value": "{{rig_measured.frequency|1}}",
+     "unit": "Hz",
+     "label": "Measured frequency"
     },
     {
-     "value": "105 mm",
-     "unit": "",
-     "label": "Ram stroke, as in the NASA flight test"
+     "value": "{{rig.frequency|1}}",
+     "unit": "Hz",
+     "label": "Simulated frequency"
     }
    ],
-   "reference": "NASA flight-test report NTRS 20010039533 for the size. MIL-STD-704F for the supply limits.",
-   "limits": "No measured data for a voltage sag. The motor data are examples. With 5 % more magnet flux than the controller data, the rate at 180 V is {{flux_error_180V.steady_rate|0}} mm/s.",
+   "reference": "Laboratory test: A.-B. Awan, INPL Nancy, 2011. Actuator and filter: K. P. Louganski, Virginia Tech, 1999.",
+   "limits": "We did not adjust parameters. The simulated oscillation is larger. The laboratory test has a much lower frequency than the actuator. No measured data for the link voltage of the actuator.",
    "chart": {
-    "title": "Steady ram rate against supply voltage",
-    "xlabel": "Supply voltage during the sag (V)",
-    "ylabel": "Steady ram rate (mm/s)",
-    "ymin": 50,
-    "ymax": 110,
+    "title": "Amplitude of the link voltage oscillation after a load step",
+    "xlabel": "Time after the load step (s)",
+    "ylabel": "Amplitude (V)",
+    "ymin": 0,
+    "ymax": 10,
     "series": [
      {
-      "run": "sweep_off",
-      "x": "supply_V",
-      "y": "rate_mm_s",
-      "label": "Field weakening off"
+      "run": "rig_measured",
+      "x": "time_s",
+      "y": "swing_V",
+      "label": "Measured",
+      "points_only": true
      },
      {
-      "run": "sweep_on",
-      "x": "supply_V",
-      "y": "rate_mm_s",
-      "label": "Field weakening on"
+      "run": "rig_swings",
+      "x": "time_s",
+      "y": "swing_V",
+      "label": "Simulated"
      }
     ]
    }
   },
   {
    "type": "replay",
-   "eyebrow": "Simulated stroke with a 20 kN load",
-   "title": "Fewer winding turns keep the ram rate at 100 mm/s",
-   "ask": "The same stroke and the same voltage sag, with two motor windings. The only difference is the number of winding turns.",
-   "say": "All motion comes from saved simulation results. The shapes are simplified. Field weakening also returns the steady rate to {{recovered.steady_rate|0}} mm/s, after a short decrease to {{recovered.lowest_rate_after_sag|0}} mm/s.",
+   "eyebrow": "Simulated acceleration at 270 V",
+   "title": "A damping branch prevents the oscillation of the link voltage",
+   "ask": "The same actuator and the same command. The only difference is the damping branch in the filter.",
+   "say": "The curves come from saved simulation results. The two pictures show the model with the damping branch. The marked part is the filter.",
    "critical": {
-    "name": "Ram rate",
-    "unit": "mm/s",
-    "y": "rate_mm_s",
+    "name": "Link voltage",
+    "unit": "V",
+    "y": "link_V",
     "must": ">=",
-    "limit": 99.5,
-    "limit_label": "Minimum rate",
-    "digits": 1,
-    "ymin": 0,
-    "ymax": 120
+    "limit": 264,
+    "limit_label": "Lower limit",
+    "digits": 0,
+    "ymin": 150,
+    "ymax": 390
    },
    "time": {
-    "x": "time_s",
-    "unit": "s",
-    "from": 0.34,
-    "to": 1.0,
-    "seconds": 10
+    "x": "time_ms",
+    "unit": "ms",
+    "from": -3,
+    "to": 42,
+    "seconds": 12
    },
    "cases": [
     {
-     "run": "winding_1_0",
-     "label": "Original winding",
-     "end": "Steady rate {{winding_1_0.steady_rate|0}} mm/s"
+     "run": "published",
+     "label": "Published filter",
+     "end": "Lowest voltage {{published.lowest_link|0}} V"
     },
     {
-     "run": "winding_0_8",
-     "label": "0.8 times the turns",
-     "end": "Steady rate {{winding_0_8.steady_rate|0}} mm/s"
+     "run": "damped",
+     "label": "With damping branch",
+     "end": "Lowest voltage {{damped.lowest_link|0}} V"
     }
    ],
    "scene": {
-    "kind": "custom",
-    "file": "media/actuator_scene.js",
-    "name": "Actuator and control surface",
-    "signals": {
-     "ram": "ram_mm",
-     "angle": "surface_deg",
-     "lag": "lag_mm",
-     "supply": "supply_V"
+    "kind": "diagram",
+    "model": "SpoilerActuatorDampedFilter",
+    "part": {
+     "name": "Input filter",
+     "box": [
+      25,
+      59,
+      14.5,
+      18
+     ]
     }
    },
-   "alt": "Three-dimensional replay of the ram and the control surface with two motor windings"
+   "alt": "Replay of the link voltage with the two filters"
   },
   {
    "type": "conclusion",
-   "title": "Field weakening or a new winding keeps the steady ram rate of 100 mm/s at a 200 V supply",
+   "title": "A 150 µF damping branch keeps the link voltage of the spoiler actuator stable",
    "findings": [
     {
-     "value": "{{sag.steady_rate|0}}",
+     "value": "{{damped.largest_deviation|1}}",
+     "unit": "V",
+     "label": "Largest deviation with the damping branch, compared with {{published.largest_deviation|0}} V with the published filter"
+    },
+    {
+     "value": "{{damped_2L.largest_deviation|1}}",
+     "unit": "V",
+     "label": "Largest deviation with twice the filter inductance"
+    },
+    {
+     "value": "{{sag.late_lowest_rate|0}}",
      "unit": "mm/s",
-     "label": "Steady ram rate at 200 V with the original design"
-    },
-    {
-     "value": "{{recovered.steady_copper_loss|0}}",
-     "unit": "W",
-     "label": "Copper loss at 100 mm/s with field weakening"
-    },
-    {
-     "value": "{{winding_0_8.steady_copper_loss|0}}",
-     "unit": "W",
-     "label": "Copper loss at 100 mm/s with 0.8 times the winding turns"
+     "label": "Lowest ram rate at 200 V with field weakening, compared with {{sag_no_weakening.late_lowest_rate|0}} mm/s without it"
     }
    ],
-   "meaning": "With the original actuator, the rate decreases during the voltage sag with a 20 kN load. Field weakening keeps the motor but increases the motor loss. The new winding needs 25 % more current for the same torque. The model does not calculate the motor temperature."
+   "meaning": "The deviation is more than 6 V for up to {{sag_2L.entry_time_outside|2}} ms when the bus voltage falls or the ram stops. The branch needs six times the original filter capacitance. In the sag, field weakening restores the rate, but the motor copper loss increases from {{sag_no_weakening.late_copper_loss|0}} W to {{sag.late_copper_loss|0}} W. This rate assumes five pole pairs. The model does not include switching ripple or temperature."
   }
  ]
 }

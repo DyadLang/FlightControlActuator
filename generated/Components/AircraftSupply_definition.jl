@@ -5,13 +5,12 @@
 
 
 @doc Markdown.doc"""
-   AircraftSupply(; name, V_nominal, V_drop, t_sag, t_recover, t_edge, __overrides)
+   AircraftSupply(; name, V_nominal, V_drop, t_sag, t_edge, __overrides)
 
 Supplies a DC voltage with an optional sag.
 
-An ideal source holds `V_nominal`, falls by `V_drop` at `t_sag` and returns at `t_recover`. Each
-change is a ramp that takes `t_edge`. The source has no impedance, so the voltage doesn't depend on
-the current drawn. The library has no DC source that sags and recovers.
+An ideal source holds `V_nominal` and falls by `V_drop` at `t_sag`, in a ramp that takes `t_edge`. The source has no impedance, so the voltage doesn't depend on
+the current drawn.
 
 ## Parameters:
 
@@ -20,8 +19,7 @@ the current drawn. The library has no DC source that sags and recovers.
 | `V_nominal`         | Normal voltage                         | V  |   270 |
 | `V_drop`         | Fall in voltage during the sag                         | V  |   0 |
 | `t_sag`         | Start of the sag                         | s  |   0.5 |
-| `t_recover`         | End of the sag                         | s  |   1e6 |
-| `t_edge`         | Duration of each voltage change                         | s  |   1e-3 |
+| `t_edge`         | Time in which the voltage falls                         | s  |   1e-3 |
 
 ## Connectors
 
@@ -34,7 +32,7 @@ the current drawn. The library has no DC source that sags and recovers.
 | ------------ | ----------------------------------- | ------ |
 | `v`         | Supply voltage                         | V  |
 """
-@component function AircraftSupply(; name = nothing, var"V_nominal"=Float64(270), var"V_drop"=Float64(0), var"t_sag"=0.5, var"t_recover"=Float64(1000000.0), var"t_edge"=0.001, __overrides = Dict{String, Any}())
+@component function AircraftSupply(; name = nothing, var"V_nominal"=Float64(270), var"V_drop"=Float64(0), var"t_sag"=0.5, var"t_edge"=0.001, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -56,7 +54,6 @@ the current drawn. The library has no DC source that sags and recovers.
   haskey(__overrides, "V_nominal") && (V_nominal = pop!(__overrides, "V_nominal"))
   haskey(__overrides, "V_drop") && (V_drop = pop!(__overrides, "V_drop"))
   haskey(__overrides, "t_sag") && (t_sag = pop!(__overrides, "t_sag"))
-  haskey(__overrides, "t_recover") && (t_recover = pop!(__overrides, "t_recover"))
   haskey(__overrides, "t_edge") && (t_edge = pop!(__overrides, "t_edge"))
 
   ### Structural Parameters (functions)
@@ -81,11 +78,8 @@ the current drawn. The library has no DC source that sags and recovers.
   __local__t_sag = t_sag
   append!(__params, @parameters (t_sag::Real), [description = "Start of the sag"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, t_sag, __local__t_sag)
-  __local__t_recover = t_recover
-  append!(__params, @parameters (t_recover::Real), [description = "End of the sag"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, t_recover, __local__t_recover)
   __local__t_edge = t_edge
-  append!(__params, @parameters (t_edge::Real), [description = "Duration of each voltage change"])
+  append!(__params, @parameters (t_edge::Real), [description = "Time in which the voltage falls"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, t_edge, __local__t_edge)
 
   ### Final Parameters (assignments)
@@ -119,7 +113,7 @@ the current drawn. The library has no DC source that sags and recovers.
   __assertions = []
 
   ### Equations
-  push!(__eqs, v ~ V_nominal - V_drop * (min(max((t - t_sag) / t_edge, 0), 1) - min(max((t - t_recover) / t_edge, 0), 1)))
+  push!(__eqs, v ~ V_nominal - V_drop * min(max((t - t_sag) / t_edge, 0), 1))
   push!(__eqs, dc_p.v - dc_n.v ~ v)
   push!(__eqs, dc_p.i + dc_n.i ~ 0)
 

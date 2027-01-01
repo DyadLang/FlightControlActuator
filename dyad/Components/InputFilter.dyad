@@ -1,0 +1,147 @@
+"""
+Keeps the inverter's switching ripple off the aircraft bus.
+
+A series inductor and a capacitor form a low-pass filter. At 20 kHz the default values attenuate
+the ripple by about 40 dB. `damping_resistor` is the only part that is there to damp the filter's
+own resonance, near 1.8 kHz.
+"""
+component InputFilter
+  "Positive terminal on the bus side"
+  bus_p = Pin() {^bus_p}
+  "Negative terminal on the bus side"
+  bus_n = Pin() {^bus_n}
+  "Positive terminal on the drive side, called the link"
+  link_p = Pin() {^link_p}
+  "Negative terminal on the drive side"
+  link_n = Pin() {^link_n}
+  damping_resistor = ElectricalComponents.Analog.Basic.Resistor(R = R_damping) {^damping_resistor}
+  inductor = ElectricalComponents.Analog.Basic.Inductor(L = L, i(initial = I0)) {^inductor}
+  winding_resistance = ElectricalComponents.Analog.Basic.Resistor(R = R_winding) {^winding_resistance}
+  capacitor = ElectricalComponents.Analog.Basic.Capacitor(C = C, v(initial = V0)) {^capacitor}
+  capacitor_resistance = ElectricalComponents.Analog.Basic.Resistor(R = R_capacitor) {^capacitor_resistance}
+  "Filter inductance"
+  parameter L::Inductance = 300e-6
+  "Filter capacitance"
+  parameter C::Capacitance = 25e-6
+  "Resistance added in series to damp the filter"
+  parameter R_damping::Resistance = 0.12
+  "Resistance of the inductor winding"
+  parameter R_winding::Resistance = 0.1
+  "Series resistance of the capacitor"
+  parameter R_capacitor::Resistance = 0.01
+  "Initial capacitor voltage"
+  parameter V0::Voltage = 270
+  "Initial inductor current"
+  parameter I0::Current = 0
+  "Voltage at the drive"
+  variable v_link::Voltage
+  "Power lost in the filter"
+  variable P_loss::Power
+relations
+  connect(bus_p, damping_resistor.p) {^id10}
+  connect(damping_resistor.n, inductor.p) {^id11}
+  connect(inductor.n, winding_resistance.p) {^id12}
+  connect(winding_resistance.n, capacitor.p, link_p) {^id13}
+  connect(capacitor.n, capacitor_resistance.p) {^id14}
+  connect(capacitor_resistance.n, bus_n, link_n) {^id15}
+  v_link = link_p.v - link_n.v
+  P_loss = damping_resistor.v * damping_resistor.i + winding_resistance.v * winding_resistance.i + capacitor_resistance.v * capacitor_resistance.i
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/InputFilter.svg"}},
+  "_links": {
+    "bus_p": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "pos", "x1": -50, "y1": 150, "x2": 50, "y2": 250, "rot": 0},
+          "diagram": {"iconName": "pos", "x1": -30, "y1": 170, "x2": 30, "y2": 230, "rot": 0}
+        }
+      }
+    },
+    "bus_n": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "neg", "x1": -50, "y1": 750, "x2": 50, "y2": 850, "rot": 0},
+          "diagram": {"iconName": "neg", "x1": -30, "y1": 770, "x2": 30, "y2": 830, "rot": 0}
+        }
+      }
+    },
+    "link_p": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "pos", "x1": 950, "y1": 150, "x2": 1050, "y2": 250, "rot": 0},
+          "diagram": {"iconName": "pos", "x1": 970, "y1": 170, "x2": 1030, "y2": 230, "rot": 0}
+        }
+      }
+    },
+    "link_n": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "neg", "x1": 950, "y1": 750, "x2": 1050, "y2": 850, "rot": 0},
+          "diagram": {"iconName": "neg", "x1": 970, "y1": 770, "x2": 1030, "y2": 830, "rot": 0}
+        }
+      }
+    },
+    "damping_resistor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 100, "y1": 150, "x2": 200, "y2": 250, "rot": 0}
+        }
+      }
+    },
+    "inductor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 260, "y1": 150, "x2": 360, "y2": 250, "rot": 0}
+        }
+      }
+    },
+    "winding_resistance": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 420, "y1": 150, "x2": 520, "y2": 250, "rot": 0}
+        }
+      }
+    },
+    "capacitor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 570, "y1": 340, "x2": 670, "y2": 440, "rot": 90}
+        }
+      }
+    },
+    "capacitor_resistance": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 570, "y1": 540, "x2": 670, "y2": 640, "rot": 90}
+        }
+      }
+    },
+    "id10": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id13": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 620, "y": 200}],
+        "renderStyle": "standard"
+      }
+    },
+    "id14": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id15": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 620, "y": 800}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

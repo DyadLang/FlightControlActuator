@@ -1,0 +1,158 @@
+"""
+Represents the ball screw of the actuator, from the motor shaft to the ram.
+
+The gear and the screw together turn the motor `ratio` radians for each meter of ram travel. The
+screw and its nut are elastic. Bearing drag acts on the motor shaft and seal drag on the ram.
+
+Not included: backlash and the loss in the gear teeth.
+"""
+component ScrewActuator
+  "Motor shaft"
+  shaft = Spline() {^shaft}
+  "Ram"
+  ram = Flange() {^ram}
+  bearing_drag = RotationalComponents.Components.Damper(d = d_bearing, w_rel(initial = 0)) {^bearing_drag}
+  screw = TranslationalComponents.Components.IdealGearR2T(ratio = ratio) {^screw}
+  screw_stiffness = TranslationalComponents.Components.SpringDamper(c = c_screw, d = d_screw, s_rel(initial = 0)) {^screw_stiffness}
+  ram_mass = TranslationalComponents.Components.Mass(m = m_ram, s(initial = s0), v(initial = 0)) {^ram_mass}
+  seal_drag = TranslationalComponents.Components.Damper(d = d_ram) {^seal_drag}
+  housing_r = RotationalComponents.Components.Fixed() {^housing_r}
+  housing_t = TranslationalComponents.Components.Fixed() {^housing_t}
+  "Motor rotation per ram travel"
+  parameter ratio::Real(units = "rad/m")
+  "Drag on the motor shaft"
+  parameter d_bearing::RotationalDampingConstant
+  "Stiffness of the screw and nut"
+  parameter c_screw::TranslationalSpringConstant
+  "Damping of the screw and nut, 1 % of critical for the ram mass"
+  parameter d_screw::TranslationalDampingConstant = 0.02 * sqrt(c_screw * m_ram)
+  "Ram mass"
+  parameter m_ram::Dyad.Mass
+  "Drag on the ram"
+  parameter d_ram::TranslationalDampingConstant
+  "Initial ram position"
+  parameter s0::Length = 0
+relations
+  connect(shaft, screw.spline, bearing_drag.spline_a) {^id10}
+  connect(screw.flange, screw_stiffness.flange_a) {^id11}
+  connect(screw_stiffness.flange_b, ram_mass.flange_a) {^id12}
+  connect(ram_mass.flange_b, ram, seal_drag.flange_a) {^id13}
+  connect(bearing_drag.spline_b, screw.support_r, housing_r.spline) {^id14}
+  connect(screw.support_t, seal_drag.flange_b, housing_t.flange) {^id15}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://FlightControlActuatorDemo/ScrewActuator.svg"}},
+  "_links": {
+    "shaft": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -30, "y1": 370, "x2": 30, "y2": 430, "rot": 0}
+        }
+      }
+    },
+    "ram": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 970, "y1": 370, "x2": 1030, "y2": 430, "rot": 0}
+        }
+      }
+    },
+    "bearing_drag": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 100, "y1": 510, "x2": 200, "y2": 610, "rot": 90}
+        }
+      }
+    },
+    "screw": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 250, "y1": 350, "x2": 350, "y2": 450, "rot": 0}
+        }
+      }
+    },
+    "screw_stiffness": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 430, "y1": 350, "x2": 530, "y2": 450, "rot": 0}
+        }
+      }
+    },
+    "ram_mass": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 610, "y1": 350, "x2": 710, "y2": 450, "rot": 0}
+        }
+      }
+    },
+    "seal_drag": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 770, "y1": 510, "x2": 870, "y2": 610, "rot": 90}
+        }
+      }
+    },
+    "housing_r": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 170, "y1": 720, "x2": 250, "y2": 800, "rot": 0}
+        }
+      }
+    },
+    "housing_t": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 520, "y1": 720, "x2": 600, "y2": 800, "rot": 0}
+        }
+      }
+    },
+    "id10": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 150, "y": 400}],
+        "renderStyle": "standard"
+      }
+    },
+    "id11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id13": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 820, "y": 400}],
+        "renderStyle": "standard"
+      }
+    },
+    "id14": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [{"x": 150, "y": 670}], "E": -1},
+          {"S": -1, "M": [{"x": 265, "y": 670}], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 210, "y": 670}],
+        "renderStyle": "standard"
+      }
+    },
+    "id15": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [{"x": 335, "y": 670}], "E": -1},
+          {"S": -1, "M": [{"x": 820, "y": 670}], "E": 2},
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 560, "y": 670}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

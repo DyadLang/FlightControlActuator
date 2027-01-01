@@ -1,194 +1,109 @@
 # Reference data
 
-Detailed results, parts, parameters and sources of the actuator. The [README](../README.md) gives the summary, and the
-[technical notes](notes.md) discuss the engineering.
+Detailed results, model parts and tests. The [README](../README.md) gives the summary, and the [technical notes](notes.md) discuss the engineering. [`data/SOURCES.md`](../data/SOURCES.md) lists the published data and each conversion.
 
-## Detailed results
+## Time windows
 
-![Supply, ram rate, voltage use and motor currents for three runs](../media/sag_comparison.svg)
+The command to close the spoiler starts at 0.05 s. The sag starts at 0.35 s.
 
-| Case (20 kN load, 100 mm/s command) | Steady rate | Lowest rate after the sag | Voltage use | d-axis / q-axis current | Copper loss |
-|---|---|---|---|---|---|
-| 270 V | 100.0 mm/s | – | 90 % | 0 / 11.4 A | 39 W |
-| 250 V, lowest normal supply | 100.0 mm/s | – | 98 % | 0 / 11.4 A | 39 W |
-| Sag to 200 V | **81.7 mm/s** | 73.8 mm/s | 100 % | 0 / 11.3 A | 38 W |
-| Sag to 200 V, field weakening on | **100.0 mm/s** | 95.9 mm/s | 98 % | −21.5 / 11.4 A | 178 W |
+| Window | Time | What happens |
+|---|---|---|
+| Acceleration | 0.05 s to 0.09 s | The motor accelerates at its current limit, at 270 V |
+| Start of the sag | 0.35 s to 0.45 s | The bus falls from 270 V to 200 V in 1 ms |
+| Late in the stroke | 0.55 s to 0.69 s | The air load and the drive power are highest |
+| Stop of the ram | 0.69 s to 0.80 s | The speed falls to zero |
 
-At 200 V the inverter runs out of voltage and the actuator slows down. Field weakening is
-one parameter. It costs 139 W more copper loss on top of about 2.3 kW from the supply. For
-this stroke that is about 0.1 kJ. The C code generated from the same controller then flies
-the same sag, and the surface angle differs by less than 10⁻⁶ degrees.
+## Acceleration at 270 V
 
-**The motor winding decides this result.** The magnet flux of 0.052 Wb is a design choice.
-It just meets the rate at 250 V, so a loss of rate at 200 V is expected. With 0.8 times the
-turns, the actuator doesn't slow down at 200 V. See [other
-ways](#other-ways-to-recover-the-rate).
+The drop is the largest average deviation over 1 ms. The ripple is the rest. The two peaks can occur at different times.
 
-The command moves the surface from −30° to +30°. Under load the attachment flexes, and the
-surface ends at 29.5°. The steady rate is read at 0.9 s, 0.4 s after the sag starts. The ram
-speeds up in 50 ms and overshoots to 106.8 mm/s, below the controller's 110 mm/s limit. The
-result tables come from `runs/run_record.json`.
+| Run | Deviation | Drop | Ripple | Peak power |
+|---|---|---|---|---|
+| `published` | 105.0 V | 12.5 V | 113.7 V | 4123 W |
+| `slow_loop` | 11.8 V | 4.2 V | 12.5 V | 4612 W |
+| `series_resistor` | 17.6 V | 13.1 V | 13.3 V | 4480 W |
+| `voltage_filter` | 10.8 V | 3.9 V | 11.0 V | 4592 W |
+| `damped` | 4.5 V | 3.9 V | 3.8 V | 4592 W |
+| `published_2L` | 173.5 V | 33.9 V | 207.3 V | 3449 W |
+| `slow_loop_2L` | 108.2 V | 20.4 V | 127.2 V | 4063 W |
+| `series_resistor_2L` | 29.8 V | 14.6 V | 21.6 V | 4330 W |
+| `voltage_filter_2L` | 13.1 V | 4.2 V | 12.3 V | 4592 W |
+| `damped_2L` | 5.5 V | 4.2 V | 3.6 V | 4592 W |
+| `published_250` | 113.8 V | 12.9 V | 123.2 V | 3614 W |
+| `damped_250` | 4.8 V | 4.0 V | 4.1 V | 4293 W |
+| `damped_280` | 4.3 V | 3.8 V | 3.7 V | 4592 W |
+| `damped_low_C` | 4.9 V | 3.9 V | 4.2 V | 4592 W |
+| `published_bus` | 118.8 V | 22.7 V | 138.8 V | 3846 W |
+| `series_resistor_bus` | 18.8 V | 14.0 V | 13.5 V | 4463 W |
+| `damped_bus` | 5.0 V | 4.9 V | 3.8 V | 4592 W |
+| `published_resistive_bus` | 20.5 V | 7.9 V | 20.0 V | 4541 W |
 
-### How deep can the sag be?
+## Full strokes
 
-| Supply | Rate without field weakening | Peak current | Rate with field weakening | d-axis current | Copper loss | Peak current |
+| Run | Deviation, late | Lowest rate, late | Peak current | Copper loss, late | Start of the sag | Stop of the ram |
 |---|---|---|---|---|---|---|
-| 230 V | 94.2 mm/s | 21.7 A | 100.0 mm/s | −8.2 A | 59 W | 21.7 A |
-| 200 V | 81.7 mm/s | 30.1 A | 100.0 mm/s | −21.5 A | 178 W | 25.8 A |
-| 190 V | 77.6 mm/s | 40.0 A | 100.0 mm/s | −26.0 A | 242 W | 30.3 A |
-| 180 V | 73.4 mm/s | **49.7 A** | 100.0 mm/s | −30.5 A | 318 W | 35.0 A |
-| 170 V | 69.2 mm/s | **59.3 A** | 97.4 mm/s | −33.1 A | 368 W | 35.0 A |
-| 160 V | 65.1 mm/s | **68.5 A** | 91.4 mm/s | −33.1 A | 368 W | 37.0 A |
-| 150 V | 60.9 mm/s | **77.3 A** | 85.5 mm/s | −33.1 A | 368 W | **40.3 A** |
+| `damped` | 2.1 V | 57.2 mm/s | 22.3 A | 45 W | – | 3.1 V, 0.0 ms |
+| `damped_2L` | 2.1 V | 57.2 mm/s | 22.3 A | 45 W | – | 6.6 V, 0.2 ms |
+| `sag_no_weakening` | 1.9 V | 45.1 mm/s | 34.5 A | 35 W | 13.9 V, 1.9 ms | 2.8 V, 0.0 ms |
+| `sag` | 2.8 V | 55.7 mm/s | 22.7 A | 183 W | 10.2 V, 1.2 ms | 4.7 V, 0.0 ms |
+| `sag_flux_high` | 2.9 V | 56.2 mm/s | 22.5 A | 179 W | 11.6 V, 1.6 ms | 5.6 V, 0.0 ms |
+| `sag_flux_low` | 2.8 V | 55.1 mm/s | 22.7 A | 185 W | 9.6 V, 1.0 ms | 5.3 V, 0.0 ms |
+| `sag_2L` | 2.8 V | 55.7 mm/s | 22.7 A | 183 W | 17.6 V, 2.0 ms | 9.8 V, 0.5 ms |
+| `sag_2L_low_C` | 2.8 V | 55.7 mm/s | 22.7 A | 183 W | 16.5 V, 2.0 ms | 10.0 V, 0.5 ms |
+| `sag_2L_100uF` | 4.1 V | 55.7 mm/s | 22.7 A | 183 W | 16.6 V, 1.8 ms | 10.3 V, 0.6 ms |
+| `sag_2L_small_branch` | 18.5 V | 51.7 mm/s | 22.7 A | 152 W | 16.7 V, 1.5 ms | 16.2 V, 18.3 ms |
+| `sag_2L_small_no_weakening` | 1.9 V | 45.1 mm/s | 31.4 A | 35 W | 19.4 V, 3.2 ms | 3.9 V, 0.0 ms |
+| `sag_published` | 35.1 V | 52.4 mm/s | 26.3 A | 151 W | 14.8 V, 2.9 ms | 36.3 V, 17.9 ms |
+| `voltage_filter_sag` | 2.9 V | 55.7 mm/s | 67.1 A | 182 W | 215.1 V, 4.8 ms | 14.3 V, 0.9 ms |
+| `sag_3_pole_pairs` | 2.5 V | 50.2 mm/s | 23.3 A | 186 W | 9.8 V, 36.5 ms | 4.3 V, 0.0 ms |
+| `sag_4_pole_pairs` | 2.7 V | 52.8 mm/s | 23.0 A | 186 W | 9.6 V, 1.5 ms | 4.8 V, 0.0 ms |
+| `sag_6_pole_pairs` | 2.9 V | 57.2 mm/s | 22.7 A | 151 W | 9.9 V, 1.2 ms | 4.5 V, 0.0 ms |
+| `generated_c` | 2.8 V | 55.7 mm/s | 22.7 A | 183 W | 10.0 V, 1.1 ms | 5.0 V, 0.0 ms |
 
-**Use the model down to 200 V without field weakening, and down to 170 V with it.** In
-deeper sags the current reaches the 40 A rating when the supply falls, or passes it (bold),
-and a real drive would trip. With field weakening, the rate holds down to about 175 V. Below
-that, the 35 A limit on the current reference is reached, and the rate falls gradually.
+The two last columns give the largest deviation and the time outside 6 V.
 
-The peak currents depend on how fast the supply falls, 1 ms here. A faster fall gives higher
-peaks. They also depend on how the controller shares the voltage between the two axes.
+## Size of the damping branch
 
-### Other ways to recover the rate
+Largest deviation with 1.5 Ω, for the acceleration at 270 V and late in the sag. `runs/branch_size.metrics.json` also has 1, 2 and 3 Ω.
 
-- **A winding with fewer turns.** The parameter `turns` changes the winding and the data in
-  both controllers. The resistance and the inductance follow its square, and the flux
-  follows it directly. These are simulations of the sag to 200 V without field weakening:
-
-  | Turns | Steady rate | Copper loss | q-axis current |
-  |---|---|---|---|
-  | 1.0 | 81.7 mm/s | 38 W | 11.3 A |
-  | 0.9 | 91.0 mm/s | 38 W | 12.6 A |
-  | 0.8 | 100.0 mm/s | 39 W | 14.2 A |
-
-  With 0.8 times the turns, the motor runs cooler in the sag than with field weakening, at
-  39 W instead of 178 W. But it's a new motor. It needs 25 % more current for the same
-  torque, also at 270 V, and gives 20 % less torque at 40 A.
-- **More of the inverter's voltage.** The controller uses 95 % of the linear range. All of
-  it gives 86 mm/s, and six-step operation gives 95 mm/s, estimated from the motor
-  equations. Neither is enough alone.
-
-Field weakening needs no new hardware, and it also covers sags that are too deep for the
-0.8-turn winding.
+| Capacitance | Acceleration | Sag | Acceleration, twice the inductance | Sag, twice the inductance |
+|---|---|---|---|---|
+| 25 µF | 9.1 V | 20.7 V | 11.1 V | 23.1 V |
+| 40 µF | 6.0 V | 2.9 V | 8.9 V | 19.5 V |
+| 50 µF | 5.0 V | 2.8 V | 7.8 V | 18.5 V |
+| 75 µF | 4.7 V | 2.9 V | 5.9 V | 13.0 V |
+| 100 µF | 4.6 V | 2.8 V | 5.8 V | 4.1 V |
+| 125 µF | 4.5 V | 2.8 V | 5.7 V | 2.8 V |
+| 150 µF | 4.5 V | 2.8 V | 5.5 V | 2.8 V |
+| 200 µF | 4.4 V | 2.8 V | 5.1 V | 2.8 V |
 
 ## Parts of the model
 
-`ElectromechanicalActuator` connects these parts:
+- `AircraftSupply`: ideal DC bus with a sag.
+- `InputFilter` and `DampedInputFilter`: the published filter, and the same filter with a damping branch.
+- `MotorDrive`: motor, inverter, sensors and a current loop that samples every 25 µs. The controller sends duty cycles, and the inverter multiplies them by the link voltage. The motor and the current controller come from [ElectricDriveDemoComponents](https://github.com/DyadLang/ElectricDriveDemoComponents).
+- `ScrewActuator`: ball screw with stiffness, drag and ram mass.
+- `SpoilerSurface`: horn, attachment stiffness, panel and air load.
+- `DigitalOuterController`: position loop, speed loop and field weakening, sampled every 0.5 ms.
 
-- `AircraftSupply`: ideal DC source with a voltage sag.
-- `CurrentControlledPMSM` from
-  [ElectricDriveDemoComponents](https://github.com/DyadLang/ElectricDriveDemoComponents):
-  permanent-magnet motor in d/q coordinates, averaged inverter and a 20 kHz current
-  controller.
-- `LeadScrewDriveTrain`, also from that library: 5:1 gearbox and 5 mm lead ball screw, with
-  friction for 90 % efficiency at 20 kN.
-- `ControlSurface`: surface inertia, 0.1 m horn and a flexible attachment.
-- `ActuatorController`: 5 Hz position loop, 40 Hz speed loop and field weakening, sampled at
-  2 kHz.
-
-The controller has three interchangeable forms: sampled Dyad blocks, the generated C, and a
-continuous twin for stability margins.
-
-## Stability margins
-
-From the continuous twin, linearized at a steady 100 mm/s against 20 kN, where no limit is
-active.
-
-| Loop | Phase margin | Gain margin |
-|---|---|---|
-| Position | 88° | 27.7 dB |
-| Speed, position loop open | 64° | 16.4 dB |
-
-The supply voltage doesn't change these margins. The model assumes that the inverter
-delivers exactly the commanded voltage while it is below the limit, as if it corrected
-perfectly for the DC voltage. A real inverter does this less well. These margins don't
-describe the 200 V case, where the limit is active. Judge that case from the time response.
-
-For a 5° surface step, the sampled controller and the twin end within 0.001° of each other.
-The surface stops at 4.87°, because the attachment flexes under the aerodynamic load.
+`PartialSpoilerActuator` connects everything except the filter. `SpoilerActuator` and `SpoilerActuatorDampedFilter` add one. `SpoilerActuatorSag` is the recommended design in a sag. `PublishedActuator` and `DriveTestRig` repeat published work.
 
 ## Generated C
 
-`c/` holds the outer controller as C, generated from the Dyad component `OuterController`.
-After you change the controller, regenerate it:
+`c/` holds the outer controller as C, generated from the Dyad component `OuterController`. After you change the controller, regenerate it:
 
 ```
 julia +dyad-3.6.0 --project=. scripts/generate_c.jl
 ```
 
-`ElectromechanicalActuatorGeneratedCTransient` compiles the C and runs it inside the
-actuator model, once per 0.5 ms tick. It needs a C compiler (`cc`, or the one in `CC`). The
-20 kHz current controller isn't exported.
+`SpoilerActuatorGeneratedCTransient` compiles the C and runs it in the actuator model. The largest difference in the spoiler angle is 0.0008°. The current loop isn't exported, and the code isn't certified.
 
 ## Accuracy
 
-The load of 20 kN is about a third of the maximum load of the actuator in the NASA report.
-The published data show that the sizes are realistic. They don't validate the rate during a
-sag: we found no public measurement of an actuator during a supply sag. The automated tests
-check only that the equations are implemented correctly.
+The solver tolerances are 10⁻⁶. In the full strokes, the energy from the bus agrees with the work, the losses and the stored energy within 0.01 %. The controllers hold their references between samples, and the inverter is averaged, so there is no switching ripple.
 
-**If the controllers have the wrong motor data.** Field weakening is computed from motor
-data, without feedback from the voltage. With 5 % more magnet flux than both controllers
-assume, the rate at 200 V still holds at 100.0 mm/s, but the drive then uses all of its
-voltage and copper loss rises to 221 W. With 10 % more, the rate falls to 88 mm/s. In a
-deeper sag to 180 V, 5 % more is already enough to lower it, to 94 mm/s. Production drives
-usually add a voltage feedback loop for this.
-
-**One criterion isn't met as written.** The voltage command should never exceed the inverter
-limit. When the supply falls 70 V in 1 ms, the controller still uses a voltage sample from
-before the fall, so the command passes the limit by 3.5 % for less than 1 ms. The inverter
-clips it, and the motor voltage never exceeds the limit. The peak motor current stays below
-the 40 A rating in every case at 200 V.
-
-## Left out
-
-PWM ripple, inverter losses, iron loss, supply impedance, motor heating, backlash, gearbox
-inertia, magnetic saturation, redundancy and failure monitoring. These matter most for the
-sag:
-
-- **Supply.** It is ideal, so the sag doesn't deepen when the actuator draws more current.
-  In the recovered case that is 12.0 A instead of 8.4 A: about 2.9 A to hold the power at a
-  lower voltage, and 0.7 A for the extra copper loss. It also takes current back, up to 24 A
-  for about 1 ms when the sag starts without field weakening. A real aircraft supply may
-  not, and the inverter's capacitor and any blocking diode change what the inverter sees.
-- **Inverter shutdown.** At full rate the motor's line-to-line voltage peaks at 226 V, above
-  the 200 V supply. If the inverter switches off during the sag, the motor feeds current
-  back through the diodes and brakes the ram.
-- **Magnets and heat.** A lasting negative d-axis current can demagnetize hot magnets. It
-  also heats the winding: moving back and forth at full rate through a 7 s sag would add up
-  to 1 kJ.
-- **Horn.** It is linear, so ram travel over horn radius is the surface angle, also at 30°.
-
-## Parameters
-
-| Parameter | Value | Source |
-|---|---|---|
-| Supply | 270 V, 250–280 V in steady state | MIL-STD-704F |
-| Sag | 200 V for less than 7 s, 1 ms fall | Design choice inside the abnormal limits of MIL-STD-704F. It isn't a normal transient |
-| Load and rate | 20 kN at 100 mm/s | Design choice |
-| Stroke | 105 mm, −30° to +30° at the surface | NASA report, about 4.125 in |
-| Screw | 5 mm lead, 6×10⁻⁵ kg·m², 90 % efficient at 20 kN | Design choice |
-| Motor | 4 pole pairs, 0.2 Ω, 0.5 mH, 0.052 Wb, 2×10⁻⁴ kg·m², 40 A peak | Design choice |
-| Usable voltage | 95 % of the linear modulation range, and field weakening plans with 98 % of that | Design choice |
-| Largest current reference | 35 A | 12.5 % below the rating, for overshoot |
-| Surface | 3 kg·m², 0.1 m horn, 2×10⁷ N/m attachment | Design choice |
+Left out: bus impedance (except in the runs `*_bus`), switching ripple, inverter losses, heating, backlash, magnetic saturation and failure modes.
 
 ## Tests and saved runs
 
-The environment variable `GROUP` selects one group of tests: `Generated`, `Stroke`, `Code`
-or `Loops`. The groups can run at the same time. `scripts/save_runs.jl` saves the runs,
-`scripts/run_record.py` checks them against the acceptance numbers, and
-`scripts/plot_runs.py` draws the plot above. After `scripts/run_record.py`, run
-`scripts/deck_data.py` to split the sweep for the charts in the deck.
-
-## References
-
-- Jensen, Jenney, Raymond and Dawson, *Flight Test Experience with an Electromechanical
-  Actuator on the F-18 Systems Research Aircraft*, NASA, [NTRS
-  20010039533](https://ntrs.nasa.gov/citations/20010039533). Used only to check that the
-  sizes are realistic.
-- MIL-STD-704F, *Aircraft Electric Power Characteristics*.
-
-## Running the analyses
-
-The first run compiles the model and takes a few minutes. Later runs take about 10 seconds.
+The environment variable `GROUP` selects one group of tests: `Generated`, `Link`, `Sag`, `Data` or `Code`. The groups can run at the same time. `scripts/save_runs.jl` saves the runs in groups, and `scripts/run_record.py` collects them and checks the acceptance numbers.
